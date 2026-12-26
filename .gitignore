@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+results/*.log
+results/nomic_strat500_cache.npz
+results/nomic_strat500_keys.json
+results/models/*.pth
+results/_tmp_*.json
+tex/*.aux
+tex/*.log
+tex/*.out
+tex/*.toc
+tex/*.bbl
+tex/*.blg
+tex/*.fls
+tex/*.fdb_latexmk
+tex/*.synctex.gz

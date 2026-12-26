@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering
+\caption{Detection performance of Coraza WAF v3 + OWASP CRS v4 before and after adding automatically generated SecLang rules (WebSpotter Table VI parity; candidate rules vetted strictly against benign \texttt{train.jsonl}).}
+\label{tab:waf_rules}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{l|c|cccc|c|cccc}
+\toprule
+\multirow{2}{*}{\textbf{WAF Rule Configuration}} & \multicolumn{5}{c|}{\textbf{FPAD (10,609 Attacks + 5,588 Benign)}} & \multicolumn{5}{c}{\textbf{CVE (9,248 Attacks + 5,588 Benign)}} \\
+ & \textbf{\#Rules} & \textbf{Pre} & \textbf{Rec} & \textbf{F1} & \textbf{FPR} & \textbf{\#Rules} & \textbf{Pre} & \textbf{Rec} & \textbf{F1} & \textbf{FPR} \\
+\midrule
+Coraza + OWASP CRS v4 (Before) & 0 & 1.000 & 0.687 & 0.814 & 0.018\% & 0 & 1.000 & 0.881 & 0.936 & 0.018\% \\
+\midrule
++ WebSpotter w/o T.E. (1\%) & 1059 & 0.994 & 0.917 & 0.954 & 1.092\% & 239 & 0.987 & 0.995 & 0.991 & 2.094\% \\
++ SecVec-Released (0\% Lbl.) & 674 & 0.997 & 0.834 & 0.908 & 0.501\% & 29 & 0.999 & 0.913 & 0.954 & 0.143\% \\
++ SecVec-Scratch (1\% Lbl.) & 1157 & 0.988 & 0.919 & 0.952 & 2.094\% & 127 & 0.998 & 0.992 & 0.995 & 0.340\% \\
+\textbf{+ WS+SecVec Hybrid (1\%)} & 995 & 0.998 & 0.919 & \textbf{0.957} & 0.429\% & 140 & 0.998 & 0.998 & \textbf{0.998} & 0.322\% \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\par\noindent\scriptsize Note: Following WebSpotter \S VI-B, each cluster yields parameter-scoped SecLang rules (\texttt{ARGS\_GET:<k>}, \texttt{ARGS\_POST:<k>}, \texttt{REQUEST\_FILENAME}) vetted strictly against training-split benign traffic (\texttt{FPAD/train.jsonl}, label=0) to prevent single mislocalized path tokens from causing test-time FP cascades.
+\end{table*}

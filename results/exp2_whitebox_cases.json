@@ -1,0 +1,987 @@
+[
+  {
+    "case_id": "case1_encoded_sqli",
+    "title": "Multi-Encoded SQLi Attack (Where + Why + Causal Proof)",
+    "input": "id=1%2527%20/*!50000UNION*/%20SELECT%20username,password%20FROM%20users%20WHERE%201=1--+",
+    "payload_evidence": {
+      "prediction": {
+        "label": "AtkSQLi",
+        "cn_name": "SQL 注入",
+        "cwe": "CWE-89",
+        "attack_id": "T1190",
+        "attack_tactic": "TA0001",
+        "cn_description": "SQL 数据库注入（UNION 联合查询、布尔/时间盲注、报错回显注入、堆叠查询与内联注释绕过）",
+        "explanation_cn": "[CWE-89] 100.0% 概率为 SQL 注入（校准可信度 100.0% · T4_Critical 极高可信）：SQL 数据库注入（UNION 联合查询、布尔/时间盲注、报错回显注入、堆叠查询与内联注释绕过）；白盒触发依据：多原语交叉确认锚(1.00)、SQL联合/堆叠子原语(1.00)、SQL查询原语(1.00)；原型相似度 90.8%，攻击意图明确且误报率极低，可直接用于高优告警或联动规则阻断。",
+        "confidence": 0.9999917,
+        "credibility": 0.9999917,
+        "tier": "T4_Critical",
+        "attack_prob": 0.9999996,
+        "proto_similarity": 0.9079948,
+        "evaluated_dim": 128,
+        "is_attack": true,
+        "is_ood": false,
+        "meta": {
+          "name": "AtkSQLi",
+          "cn_name": "SQL 注入",
+          "category": "attack",
+          "is_attack": true,
+          "severity": 4,
+          "cwe": "CWE-89",
+          "attack_id": "T1190",
+          "attack_tactic": "TA0001",
+          "description": "SQL Injection (Union, Boolean/Time Blind, Error-based, Stacked)",
+          "cn_description": "SQL 数据库注入（UNION 联合查询、布尔/时间盲注、报错回显注入、堆叠查询与内联注释绕过）"
+        },
+        "top_k": [
+          {
+            "label": "AtkSQLi",
+            "confidence": 0.9999917,
+            "proto_sim": 0.9079948,
+            "meta": {
+              "name": "AtkSQLi",
+              "cn_name": "SQL 注入",
+              "category": "attack",
+              "is_attack": true,
+              "severity": 4,
+              "cwe": "CWE-89",
+              "attack_id": "T1190",
+              "attack_tactic": "TA0001",
+              "description": "SQL Injection (Union, Boolean/Time Blind, Error-based, Stacked)",
+              "cn_description": "SQL 数据库注入（UNION 联合查询、布尔/时间盲注、报错回显注入、堆叠查询与内联注释绕过）"
+            }
+          },
+          {
+            "label": "AtkAuthTamper",
+            "confidence": 0.0000020375785,
+            "proto_sim": 0.78562796,
+            "meta": {
+              "name": "AtkAuthTamper",
+              "cn_name": "认证凭据与 JWT 篡改",
+              "category": "attack",
+              "is_attack": true,
+              "severity": 3,
+              "cwe": "CWE-287",
+              "attack_id": "T1550.001",
+              "attack_tactic": "TA0008",
+              "description": "Authentication Token Tampering (JWT alg:none, forged claims, malformed bearer)",
+              "cn_description": "身份认证令牌伪造与降级篡改（JWT alg:none 签名剥离、特权声明伪造及畸形 Bearer 凭据绕过）"
+            }
+          },
+          {
+            "label": "AtkCRLF",
+            "confidence": 0.0000018768601,
+            "proto_sim": 0.69723266,
+            "meta": {
+              "name": "AtkCRLF",
+              "cn_name": "CRLF 响应拆分与头部注入",
+              "category": "attack",
+              "is_attack": true,
+              "severity": 2,
+              "cwe": "CWE-113",
+              "attack_id": "T1190",
+              "attack_tactic": "TA0001",
+              "description": "CRLF / HTTP Response Splitting (%0d%0a header injection)",
+              "cn_description": "HTTP 回车换行注入与响应拆分（%0d%0a / 孤立换行符伪造 Set-Cookie、Location 或篡改响应头）"
+            }
+          }
+        ],
+        "top_drivers": [
+          {
+            "index": 82,
+            "tier": 2,
+            "name": "multi_prim_confirm",
+            "cn_name": "多原语交叉确认锚",
+            "group": "t2_ext_payload",
+            "kind": "whitebox",
+            "value": 1,
+            "contribution": 2.621298
+          },
+          {
+            "index": 64,
+            "tier": 2,
+            "name": "sub_sqli_union_stack",
+            "cn_name": "SQL联合/堆叠子原语",
+            "group": "t2_ext_payload",
+            "kind": "whitebox",
+            "value": 1,
+            "contribution": 1.2826382
+          },
+          {
+            "index": 24,
+            "tier": 1,
+            "name": "prim_sql_dml",
+            "cn_name": "SQL查询原语",
+            "group": "t1_attack_primitive",
+            "kind": "whitebox",
+            "value": 1,
+            "contribution": 1.254382
+          },
+          {
+            "index": 20,
+            "tier": 1,
+            "name": "comment_null_signal",
+            "cn_name": "注释与截断信号",
+            "group": "t1_encoding_syntax",
+            "kind": "whitebox",
+            "value": 1,
+            "contribution": 0.67782265
+          },
+          {
+            "index": 15,
+            "tier": 1,
+            "name": "token_switch_rate",
+            "cn_name": "词元切换密度",
+            "group": "t1_scale_entropy",
+            "kind": "whitebox",
+            "value": 0.49885058,
+            "contribution": 0.5339182
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "driver": {
+            "index": 82,
+            "tier": 2,
+            "name": "multi_prim_confirm",
+            "cn_name": "多原语交叉确认锚",
+            "group": "t2_ext_payload",
+            "kind": "whitebox",
+            "value": 1,
+            "contribution": 2.621298
+          },
+          "byte_start": 20,
+          "byte_end": 39,
+          "chain": "sql_union_core",
+          "track": "decoded",
+          "value_without_span": 0
+        },
+        {
+          "driver": {
+            "index": 64,
+            "tier": 2,
+            "name": "sub_sqli_union_stack",
+            "cn_name": "SQL联合/堆叠子原语",
+            "group": "t2_ext_payload",
+            "kind": "whitebox",
+            "value": 1,
+            "contribution": 1.2826382
+          },
+          "byte_start": 20,
+          "byte_end": 39,
+          "chain": "sql_union_core",
+          "track": "decoded",
+          "value_without_span": 0
+        },
+        {
+          "driver": {
+            "index": 24,
+            "tier": 1,
+            "name": "prim_sql_dml",
+            "cn_name": "SQL查询原语",
+            "group": "t1_attack_primitive",
+            "kind": "whitebox",
+            "value": 1,
+            "contribution": 1.254382
+          },
+          "byte_start": 20,
+          "byte_end": 39,
+          "chain": "sql_union_core",
+          "track": "decoded",
+          "value_without_span": 0
+        },
+        {
+          "driver": {
+            "index": 82,
+            "tier": 2,
+            "name": "multi_prim_confirm",
+            "cn_name": "多原语交叉确认锚",
+            "group": "t2_ext_payload",
+            "kind": "whitebox",
+            "value": 1,
+            "contribution": 2.621298
+          },
+          "byte_start": 20,
+          "byte_end": 88,
+          "chain": "sql_union_from",
+          "track": "decoded",
+          "value_without_span": 0
+        },
+        {
+          "driver": {
+            "index": 64,
+            "tier": 2,
+            "name": "sub_sqli_union_stack",
+            "cn_name": "SQL联合/堆叠子原语",
+            "group": "t2_ext_payload",
+            "kind": "whitebox",
+            "value": 1,
+            "contribution": 1.2826382
+          },
+          "byte_start": 20,
+          "byte_end": 88,
+          "chain": "sql_union_from",
+          "track": "decoded",
+          "value_without_span": 0
+        },
+        {
+          "driver": {
+            "index": 24,
+            "tier": 1,
+            "name": "prim_sql_dml",
+            "cn_name": "SQL查询原语",
+            "group": "t1_attack_primitive",
+            "kind": "whitebox",
+            "value": 1,
+            "contribution": 1.254382
+          },
+          "byte_start": 20,
+          "byte_end": 88,
+          "chain": "sql_union_from",
+          "track": "decoded",
+          "value_without_span": 0
+        },
+        {
+          "driver": {
+            "index": 82,
+            "tier": 2,
+            "name": "multi_prim_confirm",
+            "cn_name": "多原语交叉确认锚",
+            "group": "t2_ext_payload",
+            "kind": "whitebox",
+            "value": 1,
+            "contribution": 2.621298
+          },
+          "byte_start": 30,
+          "byte_end": 88,
+          "chain": "sql_select_from",
+          "track": "decoded",
+          "value_without_span": 0
+        },
+        {
+          "driver": {
+            "index": 64,
+            "tier": 2,
+            "name": "sub_sqli_union_stack",
+            "cn_name": "SQL联合/堆叠子原语",
+            "group": "t2_ext_payload",
+            "kind": "whitebox",
+            "value": 1,
+            "contribution": 1.2826382
+          },
+          "byte_start": 30,
+          "byte_end": 88,
+          "chain": "sql_select_from",
+          "track": "decoded",
+          "value_without_span": 0.28
+        },
+        {
+          "driver": {
+            "index": 24,
+            "tier": 1,
+            "name": "prim_sql_dml",
+            "cn_name": "SQL查询原语",
+            "group": "t1_attack_primitive",
+            "kind": "whitebox",
+            "value": 1,
+            "contribution": 1.254382
+          },
+          "byte_start": 30,
+          "byte_end": 88,
+          "chain": "sql_select_from",
+          "track": "decoded",
+          "value_without_span": 0.28
+        }
+      ]
+    },
+    "payload_result": {
+      "risk_score": 0.9999995827674866,
+      "risk_source": "payload_evidence",
+      "confidence": {
+        "label": "AtkSQLi",
+        "score": 0.9999917
+      },
+      "family": "AtkSQLi",
+      "attribution": "model",
+      "evidence": {
+        "start": 20,
+        "end": 88,
+        "localized": true,
+        "decoded": true,
+        "chain": "sql_union_from"
+      },
+      "coverage": {
+        "complete": true,
+        "input_bytes": 88,
+        "payload_bytes": 88,
+        "segments": 1
+      },
+      "uncertainty": 0,
+      "alert": true,
+      "review": false,
+      "protocol_anomaly": false,
+      "policy_violation": 0
+    },
+    "key_whitebox_dims": [
+      {
+        "index": 5,
+        "name": "uri_path_like",
+        "kind": "whitebox",
+        "value": 0.72
+      },
+      {
+        "index": 8,
+        "name": "payload_len_log",
+        "kind": "whitebox",
+        "value": 0.5396286
+      },
+      {
+        "index": 9,
+        "name": "shannon_entropy",
+        "kind": "whitebox",
+        "value": 0.5993929
+      },
+      {
+        "index": 11,
+        "name": "symbol_richness",
+        "kind": "whitebox",
+        "value": 0.4
+      },
+      {
+        "index": 12,
+        "name": "symbol_density",
+        "kind": "whitebox",
+        "value": 0.2159091
+      },
+      {
+        "index": 15,
+        "name": "token_switch_rate",
+        "kind": "whitebox",
+        "value": 0.49885058
+      },
+      {
+        "index": 16,
+        "name": "url_encode_density",
+        "kind": "whitebox",
+        "value": 0.4090909
+      },
+      {
+        "index": 17,
+        "name": "nested_encode_depth",
+        "kind": "whitebox",
+        "value": 0.9
+      },
+      {
+        "index": 20,
+        "name": "comment_null_signal",
+        "kind": "whitebox",
+        "value": 1
+      },
+      {
+        "index": 21,
+        "name": "weird_whitespace",
+        "kind": "whitebox",
+        "value": 1
+      },
+      {
+        "index": 23,
+        "name": "head_tail_diverge",
+        "kind": "whitebox",
+        "value": 0.1590909
+      },
+      {
+        "index": 24,
+        "name": "prim_sql_dml",
+        "kind": "whitebox",
+        "value": 1
+      },
+      {
+        "index": 25,
+        "name": "prim_sql_func",
+        "kind": "whitebox",
+        "value": 0.28
+      },
+      {
+        "index": 26,
+        "name": "prim_tautology",
+        "kind": "whitebox",
+        "value": 0.16
+      },
+      {
+        "index": 64,
+        "name": "sub_sqli_union_stack",
+        "kind": "whitebox",
+        "value": 1
+      },
+      {
+        "index": 65,
+        "name": "sub_sqli_time_error",
+        "kind": "whitebox",
+        "value": 0.28
+      },
+      {
+        "index": 82,
+        "name": "multi_prim_confirm",
+        "kind": "whitebox",
+        "value": 1
+      }
+    ],
+    "http_result": {
+      "risk_score": 0.9996684610472456,
+      "risk_source": "http_request",
+      "family": "AtkSQLi",
+      "attribution": "behavior",
+      "evidence": {
+        "start": 21,
+        "end": 106,
+        "localized": false,
+        "decoded": true,
+        "field": {
+          "index": 0,
+          "location": "query",
+          "component": "value",
+          "container": "query",
+          "role": 1,
+          "rank": 1,
+          "layers": 2
+        }
+      },
+      "coverage": {
+        "complete": true,
+        "input_bytes": 168,
+        "payload_bytes": 96,
+        "fields": 2,
+        "selected": 2
+      },
+      "uncertainty": 16,
+      "alert": true,
+      "review": false,
+      "protocol_anomaly": false,
+      "policy_violation": 0
+    },
+    "http_shadow": {
+      "action": "OBSERVE",
+      "status": 64,
+      "reasons": 69632,
+      "issues": 0,
+      "source": "behavior",
+      "behavior": 4,
+      "basis": 0,
+      "track": 1,
+      "family": "AtkSQLi",
+      "index": 0,
+      "location": "query",
+      "rank": 1,
+      "role": 1,
+      "container": "query",
+      "encoding_depth": 2,
+      "field_risk": 1,
+      "request_hit": true,
+      "request_high": true,
+      "value_high": true,
+      "value_tested": true,
+      "scored": true,
+      "request_score": 0.9996684610472456,
+      "value_score": 0.9994033278454237
+    }
+  },
+  {
+    "case_id": "case2_hard_benign_doc",
+    "title": "Hard-Benign Technical Article (White-Box Suppressor Exoneration)",
+    "input": "CREATE TABLE IF NOT EXISTS tenant_events_44 (\n    event_id BIGSERIAL PRIMARY KEY,\n    org_id VARCHAR(64) NOT NULL,\n    select_mode VARCHAR(32) NOT NULL DEFAULT 'standard',\n    payload_json JSONB NOT NULL,\n    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP\n);\nCREATE INDEX idx_tenant_events_44_org ON tenant_events_44(org_id, created_at DESC);",
+    "payload_evidence": {
+      "prediction": {
+        "label": "BenignCodeJS",
+        "cn_name": "正常前端压缩包或工程源码",
+        "cn_description": "生产环境前端打包产物（.min.js / Webpack / Vite）或多语言工程源代码",
+        "explanation_cn": "[正常 · T0_Benign] 100.0% 概率为 正常前端压缩包或工程源码（攻击总概率 0.0%）：生产环境前端打包产物（.min.js / Webpack / Vite）或多语言工程源代码；白盒触发依据：多语言工程源码抑制器(0.96)、JS压缩混淆代码抑制器(0.89)、Payload长度对数(0.71)；原型相似度 97.2%，特征与正常样本基线高度吻合。",
+        "confidence": 0.99999696,
+        "credibility": 0,
+        "tier": "T0_Benign",
+        "attack_prob": 4.5346826e-7,
+        "proto_similarity": 0.9718088,
+        "evaluated_dim": 128,
+        "is_attack": false,
+        "is_ood": false,
+        "meta": {
+          "name": "BenignCodeJS",
+          "cn_name": "正常前端压缩包或工程源码",
+          "category": "benign",
+          "is_attack": false,
+          "severity": 0,
+          "description": "Minified/bundled production JS (.min.js, Webpack/Vite) or multi-language source code",
+          "cn_description": "生产环境前端打包产物（.min.js / Webpack / Vite）或多语言工程源代码"
+        },
+        "top_k": [
+          {
+            "label": "BenignCodeJS",
+            "confidence": 0.99999696,
+            "proto_sim": 0.9718088,
+            "meta": {
+              "name": "BenignCodeJS",
+              "cn_name": "正常前端压缩包或工程源码",
+              "category": "benign",
+              "is_attack": false,
+              "severity": 0,
+              "description": "Minified/bundled production JS (.min.js, Webpack/Vite) or multi-language source code",
+              "cn_description": "生产环境前端打包产物（.min.js / Webpack / Vite）或多语言工程源代码"
+            }
+          },
+          {
+            "label": "BenignConfigLog",
+            "confidence": 0.0000015763007,
+            "proto_sim": 0.3735878,
+            "meta": {
+              "name": "BenignConfigLog",
+              "cn_name": "正常配置日志与无威胁文本块",
+              "category": "benign",
+              "is_attack": false,
+              "severity": 0,
+              "description": "Benign YAML/TOML/INI/Nginx/systemd configuration block, structured application log, or operational non-threat text block (no threat)",
+              "cn_description": "正常 YAML/TOML/INI/Nginx/systemd 配置文件块、结构化应用/审计日志或常规运维非威胁文本块（无威胁、无 CWE）"
+            }
+          },
+          {
+            "label": "BenignMarkupDoc",
+            "confidence": 3.8196123e-7,
+            "proto_sim": 0.4579563,
+            "meta": {
+              "name": "BenignMarkupDoc",
+              "cn_name": "正常技术文档或富文本 HTML",
+              "category": "benign",
+              "is_attack": false,
+              "severity": 0,
+              "description": "Long technical Markdown article, tutorial blog post, or clean CMS rich-text HTML",
+              "cn_description": "含代码围栏的 Markdown 技术文章、教程博客或干净 CMS 富文本 HTML"
+            }
+          }
+        ],
+        "top_drivers": [
+          {
+            "index": 78,
+            "tier": 2,
+            "name": "suppress_source_code",
+            "cn_name": "多语言工程源码抑制器",
+            "group": "t2_benign_suppress",
+            "kind": "whitebox",
+            "value": 0.9608,
+            "contribution": 1.7554348
+          },
+          {
+            "index": 77,
+            "tier": 2,
+            "name": "suppress_minified_js",
+            "cn_name": "JS压缩混淆代码抑制器",
+            "group": "t2_benign_suppress",
+            "kind": "whitebox",
+            "value": 0.89248,
+            "contribution": 1.4000669
+          },
+          {
+            "index": 8,
+            "tier": 1,
+            "name": "payload_len_log",
+            "cn_name": "Payload长度对数",
+            "group": "t1_scale_entropy",
+            "kind": "whitebox",
+            "value": 0.7056131,
+            "contribution": 0.7154939
+          },
+          {
+            "index": 9,
+            "tier": 1,
+            "name": "shannon_entropy",
+            "cn_name": "全局信息熵",
+            "group": "t1_scale_entropy",
+            "kind": "whitebox",
+            "value": 0.6339639,
+            "contribution": 0.509126
+          },
+          {
+            "index": 11,
+            "tier": 1,
+            "name": "symbol_richness",
+            "cn_name": "符号丰度",
+            "group": "t1_scale_entropy",
+            "kind": "whitebox",
+            "value": 0.3,
+            "contribution": 0.33572394
+          }
+        ]
+      }
+    },
+    "payload_result": {
+      "risk_score": 0,
+      "risk_source": "payload_evidence",
+      "confidence": {
+        "label": "BenignCodeJS",
+        "score": 0.99999696
+      },
+      "attribution": "model",
+      "evidence": {
+        "start": 0,
+        "end": 353,
+        "localized": false,
+        "decoded": false
+      },
+      "coverage": {
+        "complete": true,
+        "input_bytes": 353,
+        "payload_bytes": 353,
+        "segments": 1
+      },
+      "uncertainty": 0,
+      "alert": false,
+      "review": false,
+      "protocol_anomaly": false,
+      "policy_violation": 0
+    },
+    "key_whitebox_dims": [
+      {
+        "index": 1,
+        "name": "alpha_ident_purity",
+        "kind": "whitebox",
+        "value": 0.24985835
+      },
+      {
+        "index": 8,
+        "name": "payload_len_log",
+        "kind": "whitebox",
+        "value": 0.7056131
+      },
+      {
+        "index": 9,
+        "name": "shannon_entropy",
+        "kind": "whitebox",
+        "value": 0.6339639
+      },
+      {
+        "index": 10,
+        "name": "entropy_local_jump",
+        "kind": "whitebox",
+        "value": 0.16258146
+      },
+      {
+        "index": 11,
+        "name": "symbol_richness",
+        "kind": "whitebox",
+        "value": 0.3
+      },
+      {
+        "index": 15,
+        "name": "token_switch_rate",
+        "kind": "whitebox",
+        "value": 0.3897727
+      },
+      {
+        "index": 19,
+        "name": "bracket_nesting",
+        "kind": "whitebox",
+        "value": 0.28
+      },
+      {
+        "index": 77,
+        "name": "suppress_minified_js",
+        "kind": "whitebox",
+        "value": 0.89248
+      },
+      {
+        "index": 78,
+        "name": "suppress_source_code",
+        "kind": "whitebox",
+        "value": 0.9608
+      }
+    ],
+    "http_result": {
+      "risk_score": 0.0008514108778446357,
+      "risk_source": "http_request",
+      "evidence": {
+        "start": 0,
+        "end": 0,
+        "localized": false,
+        "decoded": false
+      },
+      "coverage": {
+        "complete": true,
+        "input_bytes": 470,
+        "payload_bytes": 353,
+        "fields": 1,
+        "selected": 1
+      },
+      "uncertainty": 0,
+      "alert": false,
+      "review": false,
+      "protocol_anomaly": false,
+      "policy_violation": 0
+    },
+    "http_shadow": {
+      "action": "ALLOW",
+      "status": 0,
+      "reasons": 1,
+      "issues": 0,
+      "source": "",
+      "behavior": 0,
+      "basis": 0,
+      "track": 0,
+      "family": "",
+      "index": 0,
+      "location": "",
+      "rank": 0,
+      "role": 0,
+      "container": "",
+      "encoding_depth": 0,
+      "field_risk": 0,
+      "request_hit": false,
+      "request_high": false,
+      "value_high": false,
+      "value_tested": false,
+      "scored": true,
+      "request_score": 0.0008514108778446357,
+      "value_score": 0
+    }
+  },
+  {
+    "case_id": "case3_incomplete_capture",
+    "title": "Truncated Chunked HTTP Request (Coverage \u0026 Abstention Contract)",
+    "input": "q=search_term\u0026filter=active",
+    "payload_evidence": {
+      "prediction": {
+        "label": "BenignAlphaIdent",
+        "cn_name": "正常字母标识符",
+        "cn_description": "纯字母枚举值、单词或常规业务字段标识符",
+        "explanation_cn": "[正常 · T0_Benign] 74.3% 概率为 正常字母标识符（攻击总概率 0.2%）：纯字母枚举值、单词或常规业务字段标识符；白盒触发依据：合规结构化数据抑制器(0.90)、结构化KV/JSON度(0.92)、纯字母/标识符度(0.30)；原型相似度 95.7%，特征与正常样本基线高度吻合。",
+        "confidence": 0.7431878,
+        "credibility": 0,
+        "tier": "T0_Benign",
+        "attack_prob": 0.0017659146,
+        "proto_similarity": 0.9566972,
+        "evaluated_dim": 128,
+        "is_attack": false,
+        "is_ood": false,
+        "meta": {
+          "name": "BenignAlphaIdent",
+          "cn_name": "正常字母标识符",
+          "category": "benign",
+          "is_attack": false,
+          "severity": 0,
+          "description": "Clean alphabetic word, enum, or identifier",
+          "cn_description": "纯字母枚举值、单词或常规业务字段标识符"
+        },
+        "top_k": [
+          {
+            "label": "BenignAlphaIdent",
+            "confidence": 0.7431878,
+            "proto_sim": 0.9566972,
+            "meta": {
+              "name": "BenignAlphaIdent",
+              "cn_name": "正常字母标识符",
+              "category": "benign",
+              "is_attack": false,
+              "severity": 0,
+              "description": "Clean alphabetic word, enum, or identifier",
+              "cn_description": "纯字母枚举值、单词或常规业务字段标识符"
+            }
+          },
+          {
+            "label": "BenignStructured",
+            "confidence": 0.24970701,
+            "proto_sim": 0.98002976,
+            "meta": {
+              "name": "BenignStructured",
+              "cn_name": "正常结构化数据",
+              "category": "benign",
+              "is_attack": false,
+              "severity": 0,
+              "description": "Benign JSON, XML, GraphQL, or key-value parameter",
+              "cn_description": "配平的业务 JSON、XML、GraphQL 查询或常规键值对参数"
+            }
+          },
+          {
+            "label": "BenignMarkupDoc",
+            "confidence": 0.004512161,
+            "proto_sim": 0.98797417,
+            "meta": {
+              "name": "BenignMarkupDoc",
+              "cn_name": "正常技术文档或富文本 HTML",
+              "category": "benign",
+              "is_attack": false,
+              "severity": 0,
+              "description": "Long technical Markdown article, tutorial blog post, or clean CMS rich-text HTML",
+              "cn_description": "含代码围栏的 Markdown 技术文章、教程博客或干净 CMS 富文本 HTML"
+            }
+          }
+        ],
+        "top_drivers": [
+          {
+            "index": 81,
+            "tier": 2,
+            "name": "suppress_clean_struct",
+            "cn_name": "合规结构化数据抑制器",
+            "group": "t2_benign_suppress",
+            "kind": "whitebox",
+            "value": 0.9,
+            "contribution": 0.9842854
+          },
+          {
+            "index": 4,
+            "tier": 1,
+            "name": "structured_data_like",
+            "cn_name": "结构化KV/JSON度",
+            "group": "t1_morphology",
+            "kind": "whitebox",
+            "value": 0.92,
+            "contribution": 0.46566626
+          },
+          {
+            "index": 1,
+            "tier": 1,
+            "name": "alpha_ident_purity",
+            "cn_name": "纯字母/标识符度",
+            "group": "t1_morphology",
+            "kind": "whitebox",
+            "value": 0.29814816,
+            "contribution": 0.35030493
+          },
+          {
+            "index": 9,
+            "tier": 1,
+            "name": "shannon_entropy",
+            "cn_name": "全局信息熵",
+            "group": "t1_scale_entropy",
+            "kind": "whitebox",
+            "value": 0.47626013,
+            "contribution": 0.3079795
+          },
+          {
+            "index": 8,
+            "tier": 1,
+            "name": "payload_len_log",
+            "cn_name": "Payload长度对数",
+            "group": "t1_scale_entropy",
+            "kind": "whitebox",
+            "value": 0.40060115,
+            "contribution": 0.26245925
+          }
+        ]
+      }
+    },
+    "payload_result": {
+      "risk_score": 0,
+      "risk_source": "payload_evidence",
+      "confidence": {
+        "label": "BenignAlphaIdent",
+        "score": 0.7431878
+      },
+      "attribution": "model",
+      "evidence": {
+        "start": 0,
+        "end": 27,
+        "localized": false,
+        "decoded": false
+      },
+      "coverage": {
+        "complete": true,
+        "input_bytes": 27,
+        "payload_bytes": 27,
+        "segments": 1
+      },
+      "uncertainty": 0,
+      "alert": false,
+      "review": false,
+      "protocol_anomaly": false,
+      "policy_violation": 0
+    },
+    "key_whitebox_dims": [
+      {
+        "index": 1,
+        "name": "alpha_ident_purity",
+        "kind": "whitebox",
+        "value": 0.29814816
+      },
+      {
+        "index": 4,
+        "name": "structured_data_like",
+        "kind": "whitebox",
+        "value": 0.92
+      },
+      {
+        "index": 8,
+        "name": "payload_len_log",
+        "kind": "whitebox",
+        "value": 0.40060115
+      },
+      {
+        "index": 9,
+        "name": "shannon_entropy",
+        "kind": "whitebox",
+        "value": 0.47626013
+      },
+      {
+        "index": 11,
+        "name": "symbol_richness",
+        "kind": "whitebox",
+        "value": 0.15
+      },
+      {
+        "index": 15,
+        "name": "token_switch_rate",
+        "kind": "whitebox",
+        "value": 0.32307693
+      },
+      {
+        "index": 81,
+        "name": "suppress_clean_struct",
+        "kind": "whitebox",
+        "value": 0.9
+      }
+    ],
+    "http_result": {
+      "risk_score": 0.001117226949368591,
+      "risk_source": "http_request",
+      "evidence": {
+        "start": 0,
+        "end": 0,
+        "localized": false,
+        "decoded": false
+      },
+      "coverage": {
+        "complete": false,
+        "input_bytes": 103,
+        "payload_bytes": 13,
+        "fields": 2,
+        "selected": 2,
+        "issues": 32
+      },
+      "uncertainty": 15,
+      "alert": false,
+      "review": true,
+      "protocol_anomaly": true,
+      "policy_violation": 0
+    },
+    "http_shadow": {
+      "action": "REVIEW",
+      "status": 67,
+      "reasons": 31,
+      "issues": 32,
+      "source": "",
+      "behavior": 0,
+      "basis": 0,
+      "track": 0,
+      "family": "",
+      "index": 0,
+      "location": "",
+      "rank": 0,
+      "role": 0,
+      "container": "",
+      "encoding_depth": 0,
+      "field_risk": 0,
+      "request_hit": false,
+      "request_high": false,
+      "value_high": false,
+      "value_tested": false,
+      "scored": true,
+      "request_score": 0.001117226949368591,
+      "value_score": 0
+    }
+  }
+]

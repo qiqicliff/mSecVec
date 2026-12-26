@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\caption{Statistics of all evaluation datasets (WebSpotter Table VII style).}
+\label{tab:datasets}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l|c|rrr|l}
+\toprule
+\textbf{Dataset} & \textbf{Cls} & \textbf{\# Train} & \textbf{\# Test} & \textbf{\# Test Atk} & \textbf{Scope} \\
+\midrule
+Wild-GitHub & 23 & 7,479 & 3,554 & 1,709 & 14 CWE + 5 hard-neg + 54KB \\
+External-OOD & 24 & -- & 19,964 & 12,100 & Cross-source OOD (0\% overlap) \\
+HackSkills/PATT & 22 & -- & 34 & 26 & Curated cross-family probes \\
+\midrule
+FPAD & 5 & 37,779 & 16,197 & 10,609 & HTTP + MSU loc.\ labels \\
+FPAD-OOD & 4 & -- & 21,180 & 21,180 & Unseen attack payloads \\
+CVE (2021--24) & 5 & 42,449 & 9,248 & 9,248 & 238 train / 499 unseen test CVEs \\
+PKDD & 8 & 40,092 & 10,024 & 3,041 & Full headers + random benign \\
+CSIC 2010 & 2 & 25,701 & 8,576 & 3,935 & Syntactic + business anomalies \\
+\midrule
+WCP 20k Panel & 8 & -- & 20,000 & 10,000 & Real-time CPU \& parity bench \\
+WCP Shadow 173k & 8 & -- & 173,924 & 73,924 & Production shadow triage \\
+Evasion Suite & 7 & -- & 4,000 & 4,000 & 7 systematic obfuscations \\
+Protocol Twins & 2 & -- & 40 & 22 & Syntax/ORM/protocol pairs \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

@@ -1,0 +1,32 @@
+\begin{table*}[t]
+\centering
+\caption{Overall malicious payload localization performance and pure-CPU single-thread explanation latency on FPAD, FPAD-OOD, and CVE (\texttt{strat500}, 3 seeds; WebSpotter Tables I--IV parity).}
+\label{tab:localization}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l|c|cccc|cccc|cccc|r}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \textbf{Loc.} & \multicolumn{4}{c|}{\textbf{FPAD}} & \multicolumn{4}{c|}{\textbf{FPAD-OOD}} & \multicolumn{4}{c|}{\textbf{CVE (Zero-Day)}} & \textbf{CPU Lat.} \\
+ & \textbf{Lbl.} & \textbf{Pre} & \textbf{Rec} & \textbf{F1} & \textbf{Jac} & \textbf{Pre} & \textbf{Rec} & \textbf{F1} & \textbf{Jac} & \textbf{Pre} & \textbf{Rec} & \textbf{F1} & \textbf{Jac} & \textbf{(ms/req)} \\
+\midrule
+VG (Saliency) & 0\% & 0.958 & 0.909 & 0.918 & 0.900 & 0.940 & 0.883 & 0.893 & 0.867 & 0.922 & 0.861 & 0.874 & 0.850 & 17.0 \\
+IG (AbsDot) & 0\% & 0.981 & 0.929 & 0.938 & 0.920 & 0.958 & 0.880 & 0.901 & 0.878 & 0.908 & 0.847 & 0.863 & 0.844 & 352.9 \\
+CADE (Ablation) & 0\% & 0.891 & 0.880 & 0.875 & 0.860 & 0.878 & 0.854 & 0.844 & 0.821 & 0.883 & 0.831 & 0.839 & 0.823 & 65.1 \\
+LIME (50 samples) & 0\% & 0.966 & 0.918 & 0.923 & 0.903 & 0.938 & 0.879 & 0.890 & 0.864 & 0.902 & 0.858 & 0.868 & 0.852 & 2,172 \\
+KernelSHAP & 0\% & 0.946 & 0.913 & 0.912 & 0.890 & 0.925 & 0.873 & 0.880 & 0.855 & 0.888 & 0.849 & 0.856 & 0.840 & 263.1 \\
+\textbf{SecVec-Released (0\%)} & 0\% & 0.795 & 0.836 & 0.801 & 0.777 & 0.786 & 0.801 & 0.777 & 0.749 & 0.824 & 0.846 & 0.816 & 0.790 & \textbf{0.79} \\
+\midrule
+CLS (Nomic-137M) & 1\% & 0.832 & 0.919 & 0.860 & 0.831 & 0.812 & 0.908 & 0.843 & 0.809 & 0.386 & 0.963 & 0.504 & 0.384 & 4,245 \\
+WebSpotter w/o T.E. & 1\% & 0.927 & 0.968 & 0.929 & 0.906 & 0.900 & 0.924 & 0.894 & 0.867 & 0.874 & 0.890 & 0.867 & 0.842 & 353.0 \\
+WebSpotter (IG+Nomic) & 1\% & 0.985 & 0.994 & \textbf{0.987} & 0.981 & 0.954 & 0.960 & 0.953 & 0.942 & 0.759 & 0.943 & 0.806 & 0.744 & 4,598 \\
+SecVec-Scratch (128d) & 1\% & 0.901 & 0.979 & 0.923 & 0.892 & 0.895 & 0.961 & 0.914 & 0.885 & 0.791 & 0.928 & 0.820 & 0.771 & 2.42 \\
+\textbf{WS+SecVec Hybrid} & 1\% & 0.956 & 0.982 & 0.960 & 0.943 & 0.944 & 0.963 & 0.947 & 0.930 & 0.873 & 0.930 & \textbf{0.882} & 0.855 & 353.3 \\
+\midrule
+\textbf{SecVec-Scratch (128d)} & 100\% & 0.979 & 0.996 & 0.984 & 0.977 & 0.964 & 0.973 & \textbf{0.966} & 0.960 & 0.853 & 0.931 & 0.863 & 0.830 & 1.26 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\par\noindent\scriptsize Note: CPU Lat.\ measures single-thread end-to-end explanation latency per request on FPAD (including TextCNN IG attribution + Nomic-137M encoding where applicable). WS+SecVec Hybrid replaces 137M Nomic (4,245 ms/req) with 128d SecVec HTTPParam (0.15 ms/req), achieving 13.0$\times$ CPU speedup over WebSpotter while improving zero-day CVE localization F1 by +7.6pp (0.806 $\to$ 0.882). SecVec-Scratch (128d) runs in 2.4 ms/req (1,900$\times$ faster than WebSpotter).
+\end{table*}

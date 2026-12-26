@@ -1,0 +1,32 @@
+\begin{table*}[t]
+\centering
+\caption{Pure-CPU single-thread runtime latency, throughput, and Go heap allocation comparison across detectors and explainers (Intel Broadwell 2.0 GHz KVM, 1 thread).}
+\label{tab:online_perf}
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{l|rrrr|rr|rr}
+\toprule
+\textbf{Engine / Model (1 Thread)} & \textbf{Mean} & \textbf{P50} & \textbf{P95} & \textbf{P99} & \textbf{QPS} & \textbf{Mbps} & \textbf{Allocs/Req} & \textbf{B/Req} \\
+\midrule
+\textbf{SecVec HTTP Detect (CGO)} & 525.3 $\mu$s & 162.1 $\mu$s & 1.19 ms & 4.02 ms & 1,903.8 & 27.7 & 0.0088 & 3.4 \\
+SecVec HTTP Shadow (CGO) & 476.5 $\mu$s & 161.4 $\mu$s & 1.14 ms & 3.55 ms & 2,098.5 & 30.5 & 0.0137 & 85.3 \\
+SecVec HTTP Detect (Pure-Go) & 572.6 $\mu$s & 169.1 $\mu$s & 1.31 ms & 5.20 ms & 1,746.5 & 25.4 & 0.0088 & 3.4 \\
+SecVec HTTP Shadow (Pure-Go) & 552.7 $\mu$s & 185.1 $\mu$s & 1.38 ms & 4.04 ms & 1,809.4 & 26.3 & 0.0089 & 3.4 \\
+SecVec Payload 64d / 128d (CGO) & 927.3 $\mu$s / 1.04 ms & -- & -- & -- & 1,078 / 959 & 31.3 / 27.8 & 0.007 & -- \\
+\midrule
+Coraza WAF v3 + CRS v4 (PL1) & 33.04 ms & 7.72 ms & 136.88 ms & 286.79 ms & 30.3 & 0.44 & 5,628 & 610,086 \\
+Coraza WAF v3 + CRS v4 (PL2) & 70.49 ms & 16.07 ms & 295.50 ms & 676.30 ms & 14.2 & 0.21 & 7,854 & 914,843 \\
+Coraza WAF v3 + CRS v4 (PL3) & 110.23 ms & 25.55 ms & 462.51 ms & 991.36 ms & 9.1 & 0.13 & 8,722 & 1,022,754 \\
+\midrule
+TF-IDF (3--5g) + LR & 6.53 ms & 3.56 ms & 39.46 ms & 45.09 ms & 153.21 & -- & -- & -- \\
+TF-IDF + SVD + HGB & 23.06 ms & 16.86 ms & 55.96 ms & 63.11 ms & 43.36 & -- & -- & -- \\
+TextCNN (128d, max\_len=700) & 12.83 ms & 8.90 ms & 37.41 ms & 48.49 ms & 77.96 & -- & -- & -- \\
+Bi-LSTM (max\_len=700) & 15.02 ms & 9.12 ms & 44.97 ms & 47.16 ms & 66.60 & -- & -- & -- \\
+TextCNN (512d, WebSpotter) & 65.05 ms & 64.21 ms & 91.79 ms & 117.63 ms & 15.37 & -- & -- & -- \\
+Nomic-embed-v1.5 (137M, 1 MSU) & 1676.47 ms & 1757.23 ms & 2338.64 ms & 2547.07 ms & 0.60 & -- & -- & -- \\
+WebSpotter IG Attribution (50 steps) & 9337.90 ms & 9194.79 ms & 10376.22 ms & 10554.87 ms & 0.11 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\par\noindent\scriptsize Note: CGO vs.\ Pure-Go backend parity is 100.000\% exact on both WCP 20k HTTP (20,000/20,000) and Wild-GitHub 128d payloads (3,554/3,554). At 6 CPU workers, SecVec HTTP (CGO) scales to 5,394 QPS (78.4 Mbps) with 0 GC cycles and 320 MB peak RSS.
+\end{table*}
