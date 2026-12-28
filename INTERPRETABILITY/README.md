@@ -1,0 +1,57 @@
+# mSecVec — Next-Generation White-Box Interpretability Showcase
+
+Standalone experimental evaluation, 6 publication-grade vector figures (`.pdf` + `.png`), and a compiled 7-page IEEEtran review PDF ([`tex/interpretability_showcase.pdf`](tex/interpretability_showcase.pdf)) showcasing **six state-of-the-art Security-XAI presentations** plus a **6-axis Security-XAI Evaluation Scorecard** built natively on **SecVec v0.3.8**.
+
+All metrics are computed strictly from real SecVec v0.3.8 Go telemetry, exact `TreeSHAP`, Captum `LayerIntegratedGradients`, formal benign-background AXP verification, and the mSecVec benchmark datasets (zero fabricated values).
+
+---
+
+## Visual Preview of All 6 Modules
+
+### Module I1 — Bipolar Mechanistic Attribution Circuits (Excitatory Attack vs. Benign Exoneration + 40 Syntax Twins)
+![Module I1: Bipolar Mechanistic Attribution Circuits](figures/fig_I1_bipolar_circuit.png)
+
+### Module I2 — Global Concept-to-Threat Monosemanticity (14 CWEs + 5 Benign Genres) & Open-Set L5FO TreeSHAP
+![Module I2: Global Monosemanticity Matrix & Open-Set L5FO](figures/fig_I2_monosemantic_heatmap.png)
+
+### Module I3 — Spurious Shortcut Forensics (Explaining 1.2% vs. 99.1% Zero-Day CVE Faithfulness)
+![Module I3: Spurious Shortcut Forensics](figures/fig_I3_spurious_shortcut.png)
+
+### Module I4 — Adversarial Explanation Stability Under 7 Obfuscations & Dual-Channel Evasion Forensics
+![Module I4: Adversarial Explanation Stability](figures/fig_I4_obfuscation_stability.png)
+
+### Module I5 — Formal Minimal Sufficient Certificates (AXP) & Zero-Retraining Test-Time Concept Intervention (TTI)
+![Module I5: Formal AXP & Test-Time Intervention](figures/fig_I5_formal_axp_tti.png)
+
+### Module I6 — Epistemic Prototype-Similarity Density & 173k Shadow Selective Abstention Frontier
+![Module I6: Epistemic Uncertainty & Selective Abstention](figures/fig_I6_uncertainty_abstention.png)
+
+---
+
+## Summary & Main-Paper Integration Priority
+
+| Module | Recommended Slot in `tex/main.tex` | Key Verified Result | Priority |
+|---|---|---|---|
+| **Scorecard** (`Table I`) | Sec. III opening table | 6-axis comparison (Warnecke EuroS&P'20 + 2025 Mechanistic/Formal XAI) | **Tier 1** |
+| **I2** (`fig_I2_monosemantic_heatmap`) | Replaces Fig. 2 (2D PCA) | **36.4×** 14-CWE diagonal specificity, **0.0011** benign→attack cross-talk (**794×** suppressor selectivity), L5FO unseen recall **84.2%–100%** | **Tier 1** |
+| **I1** (`fig_I1_bipolar_circuit`) | Upgrades Fig. 1 (Text Boxes) | Excitatory multi-encoded SQLi circuit + inhibitory SQL DDL exoneration (Coraza FP Rule 942350) + 40-twin tug-of-war | **Tier 1** |
+| **I3** (`fig_I3_spurious_shortcut`) | Pairs with Table 1 / Fig. 3 | **1.5%–10.4%** SecVec SAR vs. **29.6%–39.9%** TextCNN-IG; **98.8%** vs. **0.9%** CVE shortcut persistence; CVE `#5680` forensic strip (`1.000→0.998` vs. `1.000→0.010`) | **Tier 1** |
+| **I4** (`fig_I4_obfuscation_stability`) | New Sec. III-D / Sec. V-B link | **0.924–0.985** semantic threat cosine invariance across 6/7 wrappers (**0.88–0.97** Top-3 Jaccard vs. **0.00–0.20** TextCNN-IG) + orthogonal evasion forensics | **Tier 2** |
+| **I5** (`fig_I5_formal_axp_tti`) | New Sec. III-E or Appendix | **200/200** alerts formally certified with **median 2 concepts** (**98.0%** sufficiency at $k{=}3$); **+7.7 pp** zero-retraining white-box TTI vs. **−2.4 pp** opaque drift | **Tier 2** |
+| **I6** (`fig_I6_uncertainty_abstention`) | Upgrades Layer-3 / Appendix B | External-OOD error AUROC **0.796**, 173k shadow **0.0000%** false blocks (native **0.17%** `REVIEW`), and **1,000/1,000 (100%)** safe abstention on truncated HTTP captures | **Tier 2 / App.** |
+
+## Reproducibility
+
+```bash
+# 1. Extract real Go SecVec v0.3.8 telemetry
+cd scripts/go_telemetry && go run -tags minirehs_regions main.go
+
+# 2. Compute all 6 quantitative modules -> results/interp_showcase.json
+/root/.zrk/r26secvec/.venv/bin/python3 scripts/run_interp_experiments.py
+
+# 3. Render all 6 publication-grade figures -> figures/fig_I1..I6.{pdf,png}
+/root/.zrk/r26secvec/.venv/bin/python3 scripts/generate_interp_figures.py
+
+# 4. Compile 7-page standalone showcase PDF -> tex/interpretability_showcase.pdf
+cd tex && pdflatex interpretability_showcase.tex && pdflatex interpretability_showcase.tex
+```

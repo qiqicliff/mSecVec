@@ -14,3 +14,8 @@ tex/*.blg
 tex/*.fls
 tex/*.fdb_latexmk
 tex/*.synctex.gz
+INTERPRETABILITY/tex/*.aux
+INTERPRETABILITY/tex/*.log
+INTERPRETABILITY/tex/*.out
+INTERPRETABILITY/results/*.f32
+INTERPRETABILITY/results/go_interp_telemetry.json
