@@ -6,12 +6,24 @@ All metrics are computed strictly from real SecVec v0.3.8 Go telemetry, exact `T
 
 ---
 
-## Architecture Flowchart — Single-Pass Co-Emission Three-Track Pipeline (Where / Why / When)
+## Architecture Flowcharts — Single-Pass Co-Emission Three-Track Pipeline (Where / Why / When)
 
-### 中文版架构流程图（同源单遍扫描三轨输出）
+### Version A (Recommended Concise Core): Code-Faithful `yaklang/secvec` v0.3.8 Core Three-Track Pipeline
+
+#### 中文核心方法版（对应 `github.com/yaklang/secvec` 真实入口与核心结构体）
+![SecVec Core Three-Track Pipeline (ZH)](figures/fig_I0_secvec_core_pipeline_zh.png)
+
+#### English IEEE Core Version (Vector PDF: [`fig_I0_secvec_core_pipeline.pdf`](figures/fig_I0_secvec_core_pipeline.pdf))
+![SecVec Core Three-Track Pipeline (EN)](figures/fig_I0_secvec_core_pipeline.png)
+
+---
+
+### Version B (Detailed 5-Stage Engineering View): Full Swimlane Component Decomposition
+
+#### 中文详细五阶段版
 ![Single-Pass Co-Emission Three-Track Architecture (ZH)](figures/fig_I0_single_pass_three_track_zh.png)
 
-### English IEEE Publication Version (Vector PDF: [`fig_I0_single_pass_three_track.pdf`](figures/fig_I0_single_pass_three_track.pdf))
+#### English IEEE Detailed Version (Vector PDF: [`fig_I0_single_pass_three_track.pdf`](figures/fig_I0_single_pass_three_track.pdf))
 ![Single-Pass Co-Emission Three-Track Architecture (EN)](figures/fig_I0_single_pass_three_track.png)
 
 ---
@@ -60,7 +72,8 @@ cd scripts/go_telemetry && go run -tags minirehs_regions main.go
 # 2. Compute all 6 quantitative modules -> results/interp_showcase.json
 /root/.zrk/r26secvec/.venv/bin/python3 scripts/run_interp_experiments.py
 
-# 3. Render the Single-Pass Three-Track architecture flowcharts (EN + ZH) and all 6 module figures
+# 3. Render both Core & Detailed Three-Track flowcharts (EN + ZH) and all 6 module figures
+/root/.zrk/r26secvec/.venv/bin/python3 scripts/generate_core_pipeline_flowchart.py
 /root/.zrk/r26secvec/.venv/bin/python3 scripts/generate_architecture_flowchart.py
 /root/.zrk/r26secvec/.venv/bin/python3 scripts/generate_interp_figures.py
 
