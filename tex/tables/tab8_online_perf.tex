@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\caption{Pure-CPU single-thread runtime latency, throughput, and Go heap allocation comparison across standard configurations (Intel Broadwell 2.0\,GHz KVM, 1 thread).}
+\label{tab:online_perf}
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{l|rrrr|rr|rr}
+\toprule
+\textbf{Engine / Model (1 Thread)} & \textbf{Mean} & \textbf{P50} & \textbf{P95} & \textbf{P99} & \textbf{QPS} & \textbf{Mbps} & \textbf{Allocs/Req} & \textbf{B/Req} \\
+\midrule
+\textbf{SecVec HTTP (CGO)} & \textbf{525.3 $\mu$s} & \textbf{162.1 $\mu$s} & 1.19 ms & 4.02 ms & \textbf{1,903.8} & \textbf{27.7} & \textbf{0.0088} & \textbf{3.4} \\
+SecVec HTTP (Pure-Go) & 572.6 $\mu$s & 169.1 $\mu$s & 1.31 ms & 5.20 ms & 1,746.5 & 25.4 & 0.0088 & 3.4 \\
+SecVec Payload (128d, CGO) & 1.04 ms & -- & -- & -- & 958.7 & 27.8 & 0.0070 & -- \\
+\midrule
+Coraza CRS v4 & 33.04 ms & 7.72 ms & 136.88 ms & 286.79 ms & 30.3 & 0.44 & 5,628 & 610,086 \\
+TF-IDF + LR & 6.53 ms & 3.56 ms & 39.46 ms & 45.09 ms & 153.21 & -- & -- & -- \\
+TextCNN (WebSpotter) & 65.05 ms & 64.21 ms & 91.79 ms & 117.63 ms & 15.37 & -- & -- & -- \\
+Bi-LSTM & 15.02 ms & 9.12 ms & 44.97 ms & 47.16 ms & 66.60 & -- & -- & -- \\
+Nomic-137M (1 MSU) & 1676.47 ms & 1757.23 ms & 2338.64 ms & 2547.07 ms & 0.60 & -- & -- & -- \\
+WebSpotter (IG-50) & 9337.90 ms & 9194.79 ms & 10376.22 ms & 10554.87 ms & 0.11 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\par\noindent\scriptsize Note: CGO vs.\ Pure-Go backend parity is 100.000\% exact on both WCP 20k HTTP (20,000/20,000) and Wild-GitHub 128d payloads (3,554/3,554). At 6 CPU workers, SecVec HTTP (CGO) scales to 5,394 QPS (78.4\,Mbps) with 0 GC pauses and a flat 320\,MB peak RSS.
+\end{table*}

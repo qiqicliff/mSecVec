@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{Large-scale WCP shadow deployment (173,924 requests, top) and 20k balanced panel comparison vs.\ Coraza CRS v4 (bottom).}
+\caption{Large-scale WCP production shadow deployment of SecVec across 173,924 HTTP requests.}
 \label{tab:wcp_shadow}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
@@ -19,16 +19,9 @@ XXE Injection & 70 & 4 & 46 & 0 & 20 & 94.29\% \\
 Shellshock & 48 & 0 & 48 & 0 & 0 & 100.00\% \\
 \midrule
 \textbf{All 173,924} & \textbf{173,924} & \multicolumn{4}{c|}{Pre=0.998, Rec=0.998, F1=\textbf{0.998}} & \textbf{0.12\%} FPR \\
-\midrule\midrule
-\textbf{WCP 20k Panel} & \textbf{FP} & \textbf{Pre} & \textbf{Rec} & \textbf{F1} & \textbf{FPR} & \textbf{Speedup} \\
-\midrule
-Coraza PL1 & 2,966 & 0.751 & 0.896 & 0.817 & 29.66\% & 1.0$\times$ \\
-Coraza PL2 & 6,381 & 0.594 & 0.934 & 0.727 & 63.81\% & 0.5$\times$ \\
-Coraza PL3 & 6,984 & 0.588 & 0.998 & 0.740 & 69.84\% & 0.3$\times$ \\
-\textbf{SecVec-Rel.} & 14 & 0.999 & 0.997 & 0.998 & 0.14\% & \textbf{62.8$\times$} \\
 \bottomrule
 \end{tabular}%
 }
 \vspace{2pt}
-\par\noindent\scriptsize $\star$ \texttt{BLOCK} denotes \texttt{WOULD\_BLOCK} in shadow mode: SecVec triggers \textbf{0 / 100,000} false \texttt{WOULD\_BLOCK} actions while routing 304 ambiguous/incomplete benign requests safely to \texttt{REVIEW}.
+\par\noindent\scriptsize $\star$ \texttt{BLOCK} denotes \texttt{WOULD\_BLOCK} in shadow mode: SecVec emits \textbf{0 / 100,000} false \texttt{WOULD\_BLOCK} verdicts while routing 304 ambiguous or incomplete benign captures safely to \texttt{REVIEW}.
 \end{table}

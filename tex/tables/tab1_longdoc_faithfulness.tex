@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\caption{Long-document 54\,KB needle byte-span localization (Wild-GitHub, 200 needles) and causal faithfulness verification (Deletion Flip Comprehensiveness \& Insertion Keep Sufficiency).}
+\label{tab:longdoc_faithfulness}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l|cccc|cc|cc|cc|cc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{4}{c|}{\textbf{54\,KB Needle Overlap (Hit / Overlap)}} & \multicolumn{2}{c|}{\textbf{Wild-GitHub}} & \multicolumn{2}{c|}{\textbf{FPAD}} & \multicolumn{2}{c|}{\textbf{FPAD-OOD}} & \multicolumn{2}{c}{\textbf{CVE (Zero-Day)}} \\
+ & \textbf{1--8\,KB} & \textbf{8--32\,KB} & \textbf{$>$32\,KB} & \textbf{All (IoU)} & \textbf{DelFlip} & \textbf{InsKeep} & \textbf{DelFlip} & \textbf{InsKeep} & \textbf{DelFlip} & \textbf{InsKeep} & \textbf{DelFlip} & \textbf{InsKeep} \\
+\midrule
+WebSpotter (TextCNN+IG) & 12/15 (0) & 111/122 (0) & 61/63 (0) & 0/200 (0.000) & 0.021 & 1.000 & 0.808 & 1.000 & 0.813 & 1.000 & 0.012 & 1.000 \\
+\textbf{SecVec} & \textbf{15/15 (15)} & \textbf{122/122 (122)} & \textbf{63/63 (63)} & \textbf{200/200 (0.270)} & \textbf{0.717} & 0.992 & \textbf{0.939} & 0.998 & \textbf{0.923} & 1.000 & \textbf{0.991} & 1.000 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\par\noindent\scriptsize Note: On 200 long documents (up to 54\,KB), WebSpotter's TextCNN-IG achieves 0/200 byte-span overlap because needles lie beyond \texttt{max\_len=700}; its 184/200 hits rely on document-prefix artifacts. On zero-day CVE, erasing WebSpotter's localized MSUs flips TextCNN on only 1.2\% of requests (spurious route/template shortcuts), whereas erasing SecVec's attributed evidence flips 99.1\% of SecVec alerts.
+\end{table*}
