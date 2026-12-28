@@ -1,12 +1,22 @@
 # mSecVec — Next-Generation White-Box Interpretability Showcase
 
-Standalone experimental evaluation, 6 publication-grade vector figures (`.pdf` + `.png`), and a compiled 7-page IEEEtran review PDF ([`tex/interpretability_showcase.pdf`](tex/interpretability_showcase.pdf)) showcasing **six state-of-the-art Security-XAI presentations** plus a **6-axis Security-XAI Evaluation Scorecard** built natively on **SecVec v0.3.8**.
+Standalone experimental evaluation, **1 architectural three-track flowchart (EN + ZH)**, **6 publication-grade vector figures** (`.pdf` + `.png`), and a compiled IEEEtran review PDF ([`tex/interpretability_showcase.pdf`](tex/interpretability_showcase.pdf)) showcasing **SecVec v0.3.8's Single-Pass Co-Emission Three-Track Architecture** and **six state-of-the-art Security-XAI presentations** plus a **6-axis Security-XAI Evaluation Scorecard**.
 
 All metrics are computed strictly from real SecVec v0.3.8 Go telemetry, exact `TreeSHAP`, Captum `LayerIntegratedGradients`, formal benign-background AXP verification, and the mSecVec benchmark datasets (zero fabricated values).
 
 ---
 
-## Visual Preview of All 6 Modules
+## Architecture Flowchart — Single-Pass Co-Emission Three-Track Pipeline (Where / Why / When)
+
+### 中文版架构流程图（同源单遍扫描三轨输出）
+![Single-Pass Co-Emission Three-Track Architecture (ZH)](figures/fig_I0_single_pass_three_track_zh.png)
+
+### English IEEE Publication Version (Vector PDF: [`fig_I0_single_pass_three_track.pdf`](figures/fig_I0_single_pass_three_track.pdf))
+![Single-Pass Co-Emission Three-Track Architecture (EN)](figures/fig_I0_single_pass_three_track.png)
+
+---
+
+## Visual Preview of All 6 Quantitative Modules
 
 ### Module I1 — Bipolar Mechanistic Attribution Circuits (Excitatory Attack vs. Benign Exoneration + 40 Syntax Twins)
 ![Module I1: Bipolar Mechanistic Attribution Circuits](figures/fig_I1_bipolar_circuit.png)
@@ -32,6 +42,7 @@ All metrics are computed strictly from real SecVec v0.3.8 Go telemetry, exact `T
 
 | Module | Recommended Slot in `tex/main.tex` | Key Verified Result | Priority |
 |---|---|---|---|
+| **Arch. (I0)** (`fig_I0_single_pass_three_track`) | New Sec. II / Sec. III overview figure | Single-pass 5-stage serial spine × 3 parallel logical tracks (WHERE / WHY / WHEN) + counterfactual loop + workspace reset | **Tier 1** |
 | **Scorecard** (`Table I`) | Sec. III opening table | 6-axis comparison (Warnecke EuroS&P'20 + 2025 Mechanistic/Formal XAI) | **Tier 1** |
 | **I2** (`fig_I2_monosemantic_heatmap`) | Replaces Fig. 2 (2D PCA) | **36.4×** 14-CWE diagonal specificity, **0.0011** benign→attack cross-talk (**794×** suppressor selectivity), L5FO unseen recall **84.2%–100%** | **Tier 1** |
 | **I1** (`fig_I1_bipolar_circuit`) | Upgrades Fig. 1 (Text Boxes) | Excitatory multi-encoded SQLi circuit + inhibitory SQL DDL exoneration (Coraza FP Rule 942350) + 40-twin tug-of-war | **Tier 1** |
@@ -49,9 +60,10 @@ cd scripts/go_telemetry && go run -tags minirehs_regions main.go
 # 2. Compute all 6 quantitative modules -> results/interp_showcase.json
 /root/.zrk/r26secvec/.venv/bin/python3 scripts/run_interp_experiments.py
 
-# 3. Render all 6 publication-grade figures -> figures/fig_I1..I6.{pdf,png}
+# 3. Render the Single-Pass Three-Track architecture flowcharts (EN + ZH) and all 6 module figures
+/root/.zrk/r26secvec/.venv/bin/python3 scripts/generate_architecture_flowchart.py
 /root/.zrk/r26secvec/.venv/bin/python3 scripts/generate_interp_figures.py
 
-# 4. Compile 7-page standalone showcase PDF -> tex/interpretability_showcase.pdf
+# 4. Compile standalone showcase PDF -> tex/interpretability_showcase.pdf
 cd tex && pdflatex interpretability_showcase.tex && pdflatex interpretability_showcase.tex
 ```

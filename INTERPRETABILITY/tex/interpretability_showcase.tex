@@ -50,11 +50,18 @@ Mechanistic interpretability, concept bottleneck models, formal abductive explan
 \end{IEEEkeywords}
 
 % ==============================================================================
-\section{Principled Six-Axis Security-XAI Positioning}
+\section{Single-Pass Co-Emission Architecture \& Six-Axis Positioning}
 \label{sec:overview}
 % ==============================================================================
 
-Security practitioners deploying ML-based WAFs and NDR sensors require far more than post-hoc token heatmaps. Extending Warnecke \emph{et al.}'s security-XAI evaluation criteria~\cite{warnecke2020} with 2024--2026 mechanistic, formal, and interventional benchmarks~\cite{anthropic2025,koh2020cbm,izza2025axp,jacobs2022trustee}, Table~\ref{tab:xai_scorecard} contrasts five architectural paradigms across six operational axes using exact measurements from the mSecVec benchmark suite. Unlike rule-based WAFs (brittle, zero benign exoneration) or black-box neural pipelines paired with post-hoc explainers (TextCNN + IG/LIME/SHAP/WebSpotter~\cite{webspotter}), \textbf{SecVec} routes every verdict through an explicit, deterministic 100d white-box concept layer---simultaneously unlocking bipolar exoneration circuits, monosemantic global auditability, obfuscation-invariant explanations, formal minimal-sufficient certificates, zero-retraining causal intervention, and coverage-aware abstention at \textbf{1.22\,ms/req} on pure CPU.
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig_I0_single_pass_three_track.pdf}
+    \caption{\textbf{SecVec v0.3.8 Single-Pass Co-Emission Three-Track Architecture:} One deterministic linear pass across five serial stages (S1--S5) inside a reusable per-lane \texttt{HTTPRegionWorkspace} simultaneously updates three decoupled logical tracks---\textbf{Track~1 (WHERE)} exact byte-span and field provenance, \textbf{Track~2 (WHY)} 128d white-box semantic projection, classification, and counterfactual span-ablation verification, and \textbf{Track~3 (WHEN)} capture completeness, budget saturation, and epistemic OOD abstention---emitting a single detached audit object with zero second scan and zero backpropagation.}
+    \label{fig:I0}
+\end{figure*}
+
+Security practitioners deploying ML-based WAFs and NDR sensors require far more than post-hoc token heatmaps. As illustrated in Fig.~\ref{fig:I0}, \textbf{SecVec v0.3.8} achieves native glass-box interpretability through a \emph{single-pass co-emission} architecture: while traversing an incoming HTTP wire message or long document once linearly across five sequential stages inside a reusable per-lane workspace, it maintains three parallel, mutually decoupled logical tracks---exact wire-byte/field provenance (\textbf{WHERE}), 100d fixed-semantic white-box concept projection and counterfactual verification (\textbf{WHY}), and capture/budget/OOD uncertainty auditing (\textbf{WHEN})---which converge at Stage~4--5 into one detached audit object without a second scan or neural backpropagation. Extending Warnecke \emph{et al.}'s security-XAI evaluation criteria~\cite{warnecke2020} with 2024--2026 mechanistic, formal, and interventional benchmarks~\cite{anthropic2025,koh2020cbm,izza2025axp,jacobs2022trustee}, Table~\ref{tab:xai_scorecard} contrasts five architectural paradigms across six operational axes using exact measurements from the mSecVec benchmark suite. Unlike rule-based WAFs (brittle, zero benign exoneration) or black-box neural pipelines paired with post-hoc explainers (TextCNN + IG/LIME/SHAP/WebSpotter~\cite{webspotter}), \textbf{SecVec} routes every verdict through an explicit, deterministic 100d white-box concept layer---simultaneously unlocking bipolar exoneration circuits, monosemantic global auditability, obfuscation-invariant explanations, formal minimal-sufficient certificates, zero-retraining causal intervention, and coverage-aware abstention at \textbf{1.22\,ms/req} on pure CPU.
 
 \begin{table*}[t]
 \centering
@@ -225,6 +232,7 @@ Surrogate Tree (Trustee-style)~\cite{jacobs2022trustee} & Fidelity gap to black-
 \toprule
 \textbf{Module} & \textbf{Figure / Table} & \textbf{Replaces / Upgrades in \texttt{main.tex}} & \textbf{Core Reviewer-Winning Differentiator} & \textbf{Priority} \\
 \midrule
+\textbf{Arch.\ (I0)} & Fig.~\ref{fig:I0} (3-Track Pipeline) & \textbf{New Sec.~II / III Architecture Fig.} & Clearly separates single-pass serial spine from parallel WHERE/WHY/WHEN tracks \& causal loop & \textbf{Tier 1 (Must-Add)} \\
 \textbf{I2} & Fig.~\ref{fig:I2} (Monosemanticity) & \textbf{Replaces Fig.~2 (2D PCA)} & 36.4$\times$ CWE diagonal + 794$\times$ benign suppressor + explains L5FO unseen generalization in one figure & \textbf{Tier 1 (Must-Add)} \\
 \textbf{I1} & Fig.~\ref{fig:I1} (Bipolar Circuit) & \textbf{Upgrades Fig.~1 (Text Boxes)} & Anthropic-style excitatory vs.\ benign-exoneration circuits + 40-twin tug-of-war & \textbf{Tier 1 (Must-Add)} \\
 \textbf{I3} & Fig.~\ref{fig:I3} (Shortcut Audit) & \textbf{Pairs with Table~1 / Fig.~3} & Forensically explains 1.2\% vs.\ 99.1\% CVE faithfulness \& WCP 100\% FPR collapse & \textbf{Tier 1 (Must-Add)} \\
