@@ -1756,7 +1756,314 @@
         7.05964119975583,
         92.94035880024417
       ]
-    }
+    },
+    "cve_cases_exact_shapley": [
+      {
+        "idx": 5680,
+        "tag": "SQLi-Time (Query)",
+        "method": "GET",
+        "url": "wp-admin/admin.php?modo=entrar&precio=157&B1=Registrar&page=tnt_video_edit_page&videoID=SLEEP(7)",
+        "body": "",
+        "msus": [
+          "GET",
+          "/wp-admin",
+          "/admin.php",
+          "modo=entrar",
+          "precio=157",
+          "B1=Registrar",
+          "page=tnt_video_edit_page",
+          "videoID=SLEEP(7)"
+        ],
+        "kinds": [
+          "method",
+          "path",
+          "path",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query"
+        ],
+        "gt": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "mal_idx": 7,
+        "secvec_v_empty": 0.0007542633516524499,
+        "secvec_v_full": 0.9979039765230973,
+        "secvec_v_nomal": 0.0007175179538992634,
+        "secvec_shapley_raw": [
+          0.0,
+          0.0,
+          0.0,
+          4.686542656297478e-05,
+          -6.455992748960674e-05,
+          -4.493639292455635e-05,
+          4.686542656297478e-05,
+          0.9971654786387351
+        ],
+        "textcnn_v_empty": 0.9999984999461731,
+        "textcnn_v_full": 0.9999996843139911,
+        "textcnn_v_nomal": 0.9981114575639367,
+        "textcnn_shapley_raw": [
+          0.0,
+          -8.731540368484847e-05,
+          -5.162705088139312e-05,
+          -0.00012444835140095856,
+          -4.790595860395832e-05,
+          -0.0003255153480609629,
+          4.504026238685182e-05,
+          0.0005929562180633106
+        ],
+        "display_title": "#5680 SQLi-Time",
+        "display_loc": "Query",
+        "display_payload": "videoID=SLEEP(7)",
+        "num_msus": 8,
+        "num_benign_zero": 7
+      },
+      {
+        "idx": 371,
+        "tag": "XSS-Script (POST Body)",
+        "method": "POST",
+        "url": "edms/search-result.php",
+        "body": "searchdata=<script>alert(document.domain);</script>",
+        "msus": [
+          "POST",
+          "/edms",
+          "/search-result.php",
+          "searchdata=<script>alert(document.domain);</script>"
+        ],
+        "kinds": [
+          "method",
+          "path",
+          "path",
+          "body"
+        ],
+        "gt": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "mal_idx": 3,
+        "secvec_v_empty": 0.000868659132569648,
+        "secvec_v_full": 0.9991412849138648,
+        "secvec_v_nomal": 0.000868659132569648,
+        "secvec_shapley_raw": [
+          0.0,
+          0.0,
+          0.0,
+          0.998272625781295
+        ],
+        "textcnn_v_empty": 0.9999990299991168,
+        "textcnn_v_full": 0.9999999999999994,
+        "textcnn_v_nomal": 0.9999974944416863,
+        "textcnn_shapley_raw": [
+          2.8341476602615026e-06,
+          -5.214633363936904e-05,
+          2.4295605854133633e-05,
+          2.598658100759025e-05
+        ],
+        "display_title": "#371 XSS-Script",
+        "display_loc": "POST",
+        "display_payload": "searchdata=<script>..",
+        "num_msus": 4,
+        "num_benign_zero": 3
+      },
+      {
+        "idx": 1646,
+        "tag": "Special",
+        "method": "POST",
+        "url": "ajax-api/2.0/mlflow/experiments/create",
+        "body": "{\"name\" : \"2h8Aj5pYc9FCm9LeC5sezcPyaPT\", \"artifact_location\": \"http:///?/../../../../../../../../../../../../../../etc/\"}",
+        "msus": [
+          "POST",
+          "/ajax-api",
+          "/2.0",
+          "/mlflow",
+          "/experiments",
+          "/create",
+          "{\"name\" : \"2h8Aj5pYc9FCm9LeC5sezcPyaPT\", \"artifact_location\": \"http:///?/../../../../../../../../../../../../../../etc/\"}"
+        ],
+        "kinds": [
+          "method",
+          "path",
+          "path",
+          "path",
+          "path",
+          "path",
+          "body"
+        ],
+        "gt": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "mal_idx": 6,
+        "secvec_v_empty": 0.0007747251981732779,
+        "secvec_v_full": 0.9995460936374065,
+        "secvec_v_nomal": 0.0007747251981732779,
+        "secvec_shapley_raw": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.9987713684392333
+        ],
+        "textcnn_v_empty": 0.9999999991368869,
+        "textcnn_v_full": 0.9999999999999974,
+        "textcnn_v_nomal": 0.9999981939802183,
+        "textcnn_shapley_raw": [
+          1.707693785057445e-08,
+          -2.471895864167165e-07,
+          1.5543415348865226e-07,
+          -2.538571896325611e-07,
+          -2.5770342266647926e-07,
+          -4.8576965557717036e-08,
+          6.356791835172518e-07
+        ],
+        "display_title": "#1646 MLflow LFI",
+        "display_loc": "JSON",
+        "display_payload": "artifact_loc:../etc/",
+        "num_msus": 7,
+        "num_benign_zero": 6
+      },
+      {
+        "idx": 3457,
+        "tag": "PathTrav (Query)",
+        "method": "POST",
+        "url": "wp-admin/admin-ajax.php?action=wpvivid_download_export_backup&file_name=..%2F..%2F..%2F..%2F..%2F..%2F..%2Fetc%2Fpasswd&file_size=922",
+        "body": "B2=Vaciar+carrito",
+        "msus": [
+          "POST",
+          "/wp-admin",
+          "/admin-ajax.php",
+          "action=wpvivid_download_export_backup",
+          "file_name=../../../../../../../etc/passwd",
+          "file_size=922",
+          "B2=Vaciar carrito"
+        ],
+        "kinds": [
+          "method",
+          "path",
+          "path",
+          "query",
+          "query",
+          "query",
+          "body"
+        ],
+        "gt": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "mal_idx": 4,
+        "secvec_v_empty": 0.0007542633516524499,
+        "secvec_v_full": 0.9998492522819847,
+        "secvec_v_nomal": 0.0021400268936352003,
+        "secvec_shapley_raw": [
+          0.0,
+          0.0,
+          0.0,
+          4.1849603151417115e-05,
+          0.9984082492018164,
+          -8.578205382497661e-05,
+          0.0007306721791894962
+        ],
+        "textcnn_v_empty": 0.9999984999464004,
+        "textcnn_v_full": 0.9999999999999878,
+        "textcnn_v_nomal": 0.9999937046395644,
+        "textcnn_shapley_raw": [
+          -8.366433847630171e-07,
+          -1.0112175194797243e-05,
+          7.835036969020388e-06,
+          7.260761304137396e-06,
+          1.2811512920954789e-05,
+          7.943422722584128e-07,
+          -1.625278129946633e-05
+        ],
+        "display_title": "#3457 PathTrav",
+        "display_loc": "Query",
+        "display_payload": "file_name=../../etc/passwd",
+        "num_msus": 7,
+        "num_benign_zero": 6
+      },
+      {
+        "idx": 87,
+        "tag": "XSS-IMG (Path)",
+        "method": "GET",
+        "url": "tienda1/miembros/matchmakings/questiontmili%22%3E%3Cimg%20src%3Da%20onerror%3Dalert(document.domain)%3Ew71ch?number",
+        "body": "",
+        "msus": [
+          "GET",
+          "/tienda1",
+          "/miembros",
+          "/matchmakings",
+          "/questiontmili\"><img src=a onerror=alert(document.domain)>w71ch",
+          "number"
+        ],
+        "kinds": [
+          "method",
+          "path",
+          "path",
+          "path",
+          "path",
+          "query"
+        ],
+        "gt": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "mal_idx": 4,
+        "secvec_v_empty": 0.0006490158204251495,
+        "secvec_v_full": 0.9998830514910984,
+        "secvec_v_nomal": 0.0012770159934691082,
+        "secvec_shapley_raw": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.998920035584151,
+          0.0003140000865219794
+        ],
+        "textcnn_v_empty": 0.9999999991368869,
+        "textcnn_v_full": 0.9999999999999699,
+        "textcnn_v_nomal": 0.9999514705596084,
+        "textcnn_shapley_raw": [
+          0.0,
+          -2.4741480123842885e-06,
+          -5.056983425438811e-06,
+          -2.722870100513308e-06,
+          1.3620002752899132e-05,
+          -3.3651381315132517e-06
+        ],
+        "display_title": "#87 XSS-IMG",
+        "display_loc": "Path",
+        "display_payload": "\"><img onerror=alert()>",
+        "num_msus": 6,
+        "num_benign_zero": 5
+      }
+    ]
   },
   "module4_obfuscation_stability": {
     "transforms": [

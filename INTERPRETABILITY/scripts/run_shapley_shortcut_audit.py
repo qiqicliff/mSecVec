@@ -351,19 +351,18 @@ def main():
 
         region_shapley[ds] = ds_res
 
-        # ---- Exact 2^L Per-MSU Coalitional Shapley on CVE Test #5680 (and verify top 5 clean 8-MSU CVE cases!) ----
+        # ---- Exact 2^L Per-MSU Coalitional Shapley across 5 Representative Zero-Day CVEs ----
         if ds == "CVE":
-            # Evaluate #5680 (8 MSUs -> 256 exact coalitions!) plus check if any 7-9 MSU case is even cleaner
-            cand_idxs = [5680]
-            for idx, rec, reg_idxs in meta_rows:
-                if idx != 5680 and len(rec["msus"]) == 8 and len(reg_idxs[0]) == 1 and len(cand_idxs) < 8:
-                    # Prefer cases where TextCNN did NOT flip when mal removed & SecVec DID flip cleanly
-                    if sv_res[f"{idx}:7"][0] and not sv_res[f"{idx}:6"][0] and tc_res[f"{idx}:7"][0] and tc_res[f"{idx}:6"][0]:
-                        if tc_res[f"{idx}:0"][1] < 0.2:  # clean neutral baseline v(empty) ~ 0!
-                            cand_idxs.append(idx)
-
-            print(f"\n  Running Exact 2^8 = 256 Per-MSU Coalitional Shapley on {len(cand_idxs)} Zero-Day CVE cases: {cand_idxs}")
-            for cid in cand_idxs:
+            selected_specs = [
+                (5680, "#5680 SQLi-Time", "Query", "videoID=SLEEP(7)"),
+                (371,  "#371 XSS-Script", "POST",  "searchdata=<script>.."),
+                (1646, "#1646 MLflow LFI", "JSON", "artifact_loc:../etc/"),
+                (3457, "#3457 PathTrav", "Query",  "file_name=../../etc/passwd"),
+                (87,   "#87 XSS-IMG",    "Path",   "\"><img onerror=alert()>"),
+            ]
+            cve_cases_list = []
+            print(f"\n  Running Exact 2^L Per-MSU Coalitional Shapley on {len(selected_specs)} Diverse Zero-Day CVEs...")
+            for cid, d_title, d_loc, d_pay in selected_specs:
                 rec = recs[cid]
                 L = len(rec["msus"])
                 c_tc, c_sv = [], []
@@ -383,33 +382,34 @@ def main():
                 sh_sv = (pos_sv / max(1e-9, pos_sv.sum()) * 100.0).tolist()
                 sh_tc = (pos_tc / max(1e-9, pos_tc.sum()) * 100.0).tolist()
                 mal_j = rec["gt"].index(1)
-                print(f"\n  [CVE #{cid}] {rec['method']} /{rec['url'][:85]}")
-                print(f"    SecVec : v(empty)={v_sv_p[0]:.4f}, v(full)={v_sv_p[-1]:.4f}, v(no-mal)={v_sv_p[((1<<L)-1)^(1<<mal_j)]:.4f} | Mal Share={sh_sv[mal_j]:.1f}% (SAR={100-sh_sv[mal_j]:.1f}%)")
-                print(f"    TextCNN: v(empty)={v_tc_p[0]:.4f}, v(full)={v_tc_p[-1]:.4f}, v(no-mal)={v_tc_p[((1<<L)-1)^(1<<mal_j)]:.4f} | Mal Share={sh_tc[mal_j]:.1f}% (SAR={100-sh_tc[mal_j]:.1f}%)")
-                for j in range(L):
-                    print(f"      [{j}] gt={rec['gt'][j]} {rec['msus'][j]:30s} | SV phi={phi_sv[j]:+.4f} ({sh_sv[j]:5.1f}%) | TC phi={phi_tc[j]:+.4f} ({sh_tc[j]:5.1f}%)")
-                if cid == 5680 or cve_exact_case is None:
-                    # Prefer #5680 if v(empty) is clean, else pick cleanest
-                    entry = {
-                        "idx": cid,
-                        "method": rec["method"],
-                        "url": rec["url"],
-                        "msus": rec["msus"],
-                        "kinds": rec["kinds"],
-                        "gt": rec["gt"],
-                        "secvec_v_empty": float(v_sv_p[0]),
-                        "secvec_v_full": float(v_sv_p[-1]),
-                        "secvec_v_nomal": float(v_sv_p[((1 << L) - 1) ^ (1 << mal_j)]),
-                        "secvec_shapley_raw": phi_sv.tolist(),
-                        "secvec_shapley_share_pct": sh_sv,
-                        "textcnn_v_empty": float(v_tc_p[0]),
-                        "textcnn_v_full": float(v_tc_p[-1]),
-                        "textcnn_v_nomal": float(v_tc_p[((1 << L) - 1) ^ (1 << mal_j)]),
-                        "textcnn_shapley_raw": phi_tc.tolist(),
-                        "textcnn_shapley_share_pct": sh_tc,
-                    }
-                    if cid == 5680:
-                        cve_exact_case = entry
+                entry = {
+                    "idx": cid,
+                    "display_title": d_title,
+                    "display_loc": d_loc,
+                    "display_payload": d_pay,
+                    "num_msus": L,
+                    "num_benign_zero": L - 1,
+                    "mal_idx": mal_j,
+                    "method": rec["method"],
+                    "url": rec["url"],
+                    "body": rec["body"],
+                    "msus": rec["msus"],
+                    "kinds": rec["kinds"],
+                    "gt": rec["gt"],
+                    "secvec_v_empty": float(v_sv_p[0]),
+                    "secvec_v_full": float(v_sv_p[-1]),
+                    "secvec_v_nomal": float(v_sv_p[((1 << L) - 1) ^ (1 << mal_j)]),
+                    "secvec_shapley_raw": phi_sv.tolist(),
+                    "secvec_shapley_share_pct": sh_sv,
+                    "textcnn_v_empty": float(v_tc_p[0]),
+                    "textcnn_v_full": float(v_tc_p[-1]),
+                    "textcnn_v_nomal": float(v_tc_p[((1 << L) - 1) ^ (1 << mal_j)]),
+                    "textcnn_shapley_raw": phi_tc.tolist(),
+                    "textcnn_shapley_share_pct": sh_tc,
+                }
+                cve_cases_list.append(entry)
+                if cid == 5680:
+                    cve_exact_case = entry
 
     causal_decomp = {}
     for ds_k, ds_v in region_shapley.items():
@@ -436,6 +436,7 @@ def main():
         "region_shapley_exact": region_shapley,
         "textcnn_space_mask_crosscheck": prev_m3.get("textcnn_space_mask_crosscheck", {}),
         "cve_case_exact_shapley": cve_exact_case,
+        "cve_cases_exact_shapley": cve_cases_list,
     }
     with open(OUT_JSON, "w") as f:
         json.dump(full, f, indent=2)

@@ -378,8 +378,8 @@ def make_fig_I3(data):
     d2_main = json.load(open("/root/.zrk/r26secvec/mSecVec/results/exp2_explainability.json"))
     wf = d2_main["part_b_longdoc_wild"]["wild_faithfulness"]
 
-    fig = plt.figure(figsize=(8.6, 5.35))
-    gs = gridspec.GridSpec(2, 2, height_ratios=[1.05, 1.05], width_ratios=[1.02, 1.15], hspace=0.46, wspace=0.34)
+    fig = plt.figure(figsize=(8.6, 5.55))
+    gs = gridspec.GridSpec(2, 2, height_ratios=[1.02, 1.02], width_ratios=[1.02, 1.15], hspace=0.58, wspace=0.34)
 
     # ---- Panel (a): Unified 0%-Supervision Causal Confidence Decomposition (ERASER) ----
     ax1 = fig.add_subplot(gs[0, 0])
@@ -462,73 +462,78 @@ def make_fig_I3(data):
     ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=True,
                edgecolor="#CBD5E0", fontsize=6.0, handlelength=1.1, columnspacing=0.7)
 
-    # ---- Panel (c): Exact 2^8 Per-MSU Coalitional Shapley Strip (CVE Test #5680, Zero Callout Boxes) ----
+    # ---- Panel (c): Multi-CVE Exact 2^L Coalitional Shapley Strip (Zero-Value Fields Omitted) ----
     ax3 = fig.add_subplot(gs[1, :])
-    tc_vals = [case["textcnn_v_empty"] * 100.0] + [v * 100.0 for v in case["textcnn_shapley_raw"]]
-    sv_vals = [case["secvec_v_empty"] * 100.0] + [v * 100.0 for v in case["secvec_shapley_raw"]]
-    # Clamp tiny numerical noise around 0 to non-negative display (all negative terms >= -0.03%)
-    tc_disp = np.maximum(0.0, np.array(tc_vals))
-    sv_disp = np.maximum(0.0, np.array(sv_vals))
+    cases = m3["cve_cases_exact_shapley"]
+    n_cases = len(cases)
 
-    x3 = np.arange(len(tc_disp))
-    w3 = 0.35
-    ax3.axvspan(-0.46, 0.46, color="#EBF5FB", alpha=0.78, zorder=0)
-    mal_slot = 1 + int(np.argmax(case["gt"]))  # slot 8
-    ax3.axvspan(mal_slot - 0.46, mal_slot + 0.46, color="#FADBD8", alpha=0.58, zorder=0)
+    # Each CVE displays ONLY non-zero components: Baseline Prior v(empty) and True Exploit MSU
+    # (all benign MSUs have 0.0% exact Shapley contribution and are omitted for high information density)
+    group_pitch = 2.45
+    slot_gap = 0.92
+    w3 = 0.34
+    bar_gap = 0.03
 
-    ax3.bar(x3 - w3 / 2, tc_disp, width=w3, color=C_BLUE, edgecolor="#1A202C", lw=0.6, hatch="//", alpha=0.88,
-            label="WebSpotter (TextCNN)")
-    ax3.bar(x3 + w3 / 2, sv_disp, width=w3, color=C_CRIMSON, edgecolor="#1A202C", lw=0.6, alpha=0.94,
-            label="SecVec (HTTPDetector)")
+    tc_labeled = False
+    sv_labeled = False
+    tick_xs, tick_lbls = [], []
 
-    for xi, vt, vs in zip(x3, tc_disp, sv_disp):
-        if vt >= 5.0:
-            ax3.text(xi - w3 / 2, vt + 2.2, f"{vt:.1f}%", ha="center", va="bottom",
-                     fontsize=6.3, color=C_BLUE, fontweight="bold")
-        elif xi in (0, mal_slot):
-            ax3.text(xi - w3 / 2, vt + 2.0, f"{vt:.1f}%", ha="center", va="bottom",
-                     fontsize=5.9, color=C_BLUE, fontweight="bold")
-        else:
-            ax3.text(xi - w3 / 2, vt + 1.8, "0.0%", ha="center", va="bottom",
-                     fontsize=5.4, color="#7F8C8D")
+    for ci, c in enumerate(cases):
+        gx = ci * group_pitch
+        x_prior = gx
+        x_expl = gx + slot_gap
+        mj = c["mal_idx"]
 
-        if vs >= 5.0:
-            ax3.text(xi + w3 / 2, vs + 2.2, f"{vs:.1f}%", ha="center", va="bottom",
-                     fontsize=6.3, color=C_CRIMSON, fontweight="bold")
-        elif xi in (0, mal_slot):
-            ax3.text(xi + w3 / 2, vs + 2.0, f"{vs:.1f}%", ha="center", va="bottom",
-                     fontsize=5.9, color=C_CRIMSON, fontweight="bold")
-        else:
-            ax3.text(xi + w3 / 2, vs + 1.8, "0.0%", ha="center", va="bottom",
-                     fontsize=5.4, color="#7F8C8D")
+        tc_p = max(0.0, c["textcnn_v_empty"] * 100.0)
+        sv_p = max(0.0, c["secvec_v_empty"] * 100.0)
+        tc_e = max(0.0, c["textcnn_shapley_raw"][mj] * 100.0)
+        sv_e = max(0.0, c["secvec_shapley_raw"][mj] * 100.0)
 
-    clean_ticks = [
-        "Baseline\nPrior $v(\\emptyset)$",
-        "GET",
-        "/wp-admin",
-        "/admin.php",
-        "modo=\nentrar",
-        "precio=\n157",
-        "B1=\nRegistrar",
-        "page=\ntnt_vid..",
-        "videoID=SLEEP(7)\n[EXPLOIT]",
-    ]
-    ax3.set_xticks(x3)
-    ax3.set_xticklabels(clean_ticks, fontsize=6.3)
-    for k_t in range(1, len(clean_ticks)):
-        ax3.get_xticklabels()[k_t].set_family("monospace")
-    ax3.get_xticklabels()[0].set_color(C_BLUE)
-    ax3.get_xticklabels()[0].set_fontweight("bold")
-    ax3.get_xticklabels()[mal_slot].set_color(C_CRIMSON)
-    ax3.get_xticklabels()[mal_slot].set_fontweight("bold")
+        # Subtle background bands for Prior (pale blue) vs Exploit (pale red)
+        ax3.axvspan(x_prior - 0.43, x_prior + 0.43, color="#EBF5FB", alpha=0.80, zorder=0)
+        ax3.axvspan(x_expl - 0.43, x_expl + 0.43, color="#FADBD8", alpha=0.58, zorder=0)
+        if ci > 0:
+            ax3.axvline(gx - (group_pitch - slot_gap) / 2.0, color="#CBD5E0", linestyle="--", lw=0.85, zorder=1)
 
+        # Plot bars for Prior and Exploit
+        for sx, vt, vs in ((x_prior, tc_p, sv_p), (x_expl, tc_e, sv_e)):
+            ax3.bar(sx - w3 / 2 - bar_gap / 2, vt, width=w3, color=C_BLUE, edgecolor="#1A202C",
+                    lw=0.6, hatch="//", alpha=0.88,
+                    label="WebSpotter (TextCNN)" if not tc_labeled else None)
+            ax3.bar(sx + w3 / 2 + bar_gap / 2, vs, width=w3, color=C_CRIMSON, edgecolor="#1A202C",
+                    lw=0.6, alpha=0.94,
+                    label="SecVec (HTTPDetector)" if not sv_labeled else None)
+            tc_labeled = True
+            sv_labeled = True
+            ax3.text(sx - w3 / 2 - bar_gap / 2, vt + 2.0, f"{vt:.1f}%", ha="center", va="bottom",
+                     fontsize=5.8, color=C_BLUE, fontweight="bold")
+            ax3.text(sx + w3 / 2 + bar_gap / 2 + 0.03, vs + 2.0, f"{vs:.1f}%", ha="center", va="bottom",
+                     fontsize=5.8, color=C_CRIMSON, fontweight="bold")
+
+        tick_xs.extend([x_prior, x_expl])
+        tick_lbls.extend(["$v(\\emptyset)$", "Exploit"])
+
+        # Compact 2-line CVE header directly below each pair (zero clutter!)
+        mid_x = (x_prior + x_expl) / 2.0
+        n_omitted = c["num_benign_zero"]
+        ax3.text(mid_x, -20.5, f"{c['display_title']} ({c['display_loc']})",
+                 ha="center", va="top", fontsize=6.4, fontweight="bold", color="#1A202C", clip_on=False)
+        ax3.text(mid_x, -30.5, f"{c['display_payload']}",
+                 ha="center", va="top", fontsize=5.6, family="monospace", color="#7B241C", clip_on=False)
+
+    ax3.set_xticks(tick_xs)
+    ax3.set_xticklabels(tick_lbls, fontsize=6.1, fontweight="bold")
+    for k_t, t_obj in enumerate(ax3.get_xticklabels()):
+        t_obj.set_color(C_BLUE if k_t % 2 == 0 else C_CRIMSON)
+
+    ax3.set_xlim(-0.62, (n_cases - 1) * group_pitch + slot_gap + 0.62)
     ax3.set_ylabel("Exact Shapley Contribution\nto $P_{\\mathrm{atk}}$ (%)", fontsize=7.6)
     ax3.set_ylim(0, 118)
-    ax3.set_title("(c) Exact $2^8$ Per-MSU Coalitional Shapley Decomposition (Zero-Day CVE Test #5680: WordPress SQLi)",
-                  fontsize=7.9, fontweight="bold", pad=6)
+    ax3.set_title("(c) Exact $2^L$ Coalitional Shapley Across Five Zero-Day CVE Families & Carriers (All 0.0% Benign MSUs Omitted)",
+                  fontsize=7.8, fontweight="bold", pad=22)
     style_ax(ax3, grid_axis="y")
-    ax3.legend(loc="upper center", bbox_to_anchor=(0.50, 0.97), ncol=2, frameon=True,
-               edgecolor="#CBD5E0", facecolor="white", framealpha=0.95, fontsize=6.5, columnspacing=1.2)
+    ax3.legend(loc="lower center", bbox_to_anchor=(0.50, 1.01), ncol=2, frameon=True,
+               edgecolor="#CBD5E0", facecolor="white", framealpha=0.95, fontsize=6.2, columnspacing=1.2)
 
     save_fig(fig, "fig_I3_spurious_shortcut")
 
