@@ -791,10 +791,10 @@
     ],
     "matrix": [
       [
-        0.2514776587486267,
+        0.8627491593360901,
         0.0,
         0.0,
-        0.0,
+        0.005154639016836882,
         0.0,
         0.0,
         0.0,
@@ -810,11 +810,11 @@
         0.0,
         0.004461855627596378,
         0.004948453512042761,
-        0.3118041455745697,
-        0.04522128775715828
+        0.0,
+        0.009690721519291401
       ],
       [
-        0.0012669683201238513,
+        0.0019004525383934379,
         0.9785521030426025,
         0.0020814479794353247,
         0.0,
@@ -833,14 +833,14 @@
         0.002192760119214654,
         0.0,
         0.004269683267921209,
-        0.3537081182003021,
-        0.010113098658621311
+        0.0,
+        0.002126696752384305
       ],
       [
-        0.03707317262887955,
+        0.05627642571926117,
         0.016260161995887756,
         0.531382143497467,
-        0.028975611552596092,
+        0.0358048751950264,
         0.024390242993831635,
         0.09535285085439682,
         0.0,
@@ -856,14 +856,14 @@
         0.0,
         0.0,
         0.0,
-        0.07918699085712433,
-        0.012164575047791004
+        0.007317073177546263,
+        0.0
       ],
       [
         0.0,
         0.0,
         0.054054055362939835,
-        0.7755758762359619,
+        0.9429771900177002,
         0.0019126819679513574,
         0.025738045573234558,
         0.0,
@@ -879,14 +879,14 @@
         0.0,
         0.0,
         0.0,
-        0.437492698431015,
-        0.004525446332991123
+        0.0,
+        0.0
       ],
       [
         0.0,
         0.0,
         0.04461538419127464,
-        0.0,
+        0.030133333057165146,
         0.9569230675697327,
         0.006089743692427874,
         0.0,
@@ -902,14 +902,14 @@
         0.0,
         0.0,
         0.0,
-        0.198150634765625,
+        0.0,
         0.0
       ],
       [
         0.0,
         0.0,
         0.0,
-        0.013513513840734959,
+        0.08918919414281845,
         0.054054055362939835,
         0.9464864134788513,
         0.0,
@@ -925,14 +925,14 @@
         0.0,
         0.0,
         0.0,
-        0.15105405449867249,
-        0.011512473225593567
+        0.0,
+        0.0
       ],
       [
-        0.0015999999595806003,
+        0.019999999552965164,
         0.047199998050928116,
         0.0,
-        0.0,
+        0.08923200517892838,
         0.0,
         0.24769599735736847,
         0.8552000522613525,
@@ -948,7 +948,7 @@
         0.0,
         0.0,
         0.0,
-        0.29610002040863037,
+        0.035999998450279236,
         0.0
       ],
       [
@@ -975,7 +975,7 @@
         0.0
       ],
       [
-        0.007000000216066837,
+        0.014000000432133675,
         0.0,
         0.0,
         0.0,
@@ -994,8 +994,8 @@
         0.0,
         0.0,
         0.0,
-        0.0689999982714653,
-        0.024090908467769623
+        0.0,
+        0.0
       ],
       [
         0.0,
@@ -1017,11 +1017,11 @@
         0.0,
         0.0,
         0.0,
-        0.11499999463558197,
+        0.0,
         0.0
       ],
       [
-        0.015172413550317287,
+        0.09241379797458649,
         0.0,
         0.03172414004802704,
         0.0,
@@ -1041,7 +1041,7 @@
         0.0,
         0.0,
         0.0,
-        0.5130151510238647
+        0.3565517067909241
       ],
       [
         0.0,
@@ -1063,11 +1063,11 @@
         0.0,
         0.0,
         0.0,
-        0.6419999599456787,
+        0.0,
         0.0
       ],
       [
-        0.0,
+        0.03500000014901161,
         0.0,
         0.0,
         0.0,
@@ -1086,7 +1086,7 @@
         0.0,
         0.0,
         0.0,
-        0.023749999701976776,
+        0.0,
         0.0
       ],
       [
@@ -1113,7 +1113,7 @@
         0.0
       ],
       [
-        0.0003217712219338864,
+        0.0040922509506344795,
         0.0,
         0.0036900369450449944,
         0.0,
@@ -1133,10 +1133,10 @@
         0.040276750922203064,
         0.041549813002347946,
         0.0,
-        0.34942886233329773
+        0.3295203149318695
       ],
       [
-        0.0005395348416641355,
+        0.002404651138931513,
         0.0,
         0.0,
         0.0,
@@ -1156,10 +1156,10 @@
         0.8407596945762634,
         0.11957767605781555,
         0.0,
-        0.5717394948005676
+        0.5180000066757202
       ],
       [
-        0.003532763570547104,
+        0.0055840457789599895,
         0.0,
         0.002621082589030266,
         0.0,
@@ -1179,7 +1179,7 @@
         0.01835954375565052,
         0.9511737823486328,
         0.0,
-        0.9310184717178345
+        0.921880304813385
       ],
       [
         0.0,
@@ -1201,11 +1201,11 @@
         0.0,
         0.0,
         0.0,
-        0.7871503829956055,
+        0.7648655772209167,
         0.0
       ],
       [
-        0.06728889048099518,
+        0.10648889094591141,
         0.0,
         0.0,
         0.0,
@@ -1225,113 +1225,127 @@
         0.0,
         0.0,
         0.0,
-        0.8274154663085938
+        0.8084000945091248
       ]
     ],
     "metrics": {
-      "cwe_diag_mean": 0.7491441645792553,
-      "cwe_off_diag_mean": 0.020570841418952775,
-      "cwe_specificity_ratio": 36.417769663473145,
-      "benign_on_attack_prims": 0.0011447659240470134,
-      "benign_on_own_suppressor": 0.8735333561897278,
-      "attack_on_suppressors": 0.04733946154758866
+      "cwe_diag_mean": 0.8047636513199125,
+      "cwe_off_diag_mean": 0.02257360539086941,
+      "cwe_specificity_ratio": 35.65064762075729,
+      "benign_on_attack_prims": 0.0018145784768941148,
+      "benign_on_own_suppressor": 0.8652733206748963,
+      "benign_suppressor_selectivity": 476.845356479662,
+      "attack_on_suppressors": 0.0061079849888171465,
+      "l5fo_overall_tp": 337,
+      "l5fo_overall_count": 339,
+      "l5fo_overall_recall": 0.9941002949852508
     },
     "l5fo_buckets": [
-      "Multi-Prim Confirm Anchor",
-      "Shared Execution Primitives",
+      "Multi-Prim & Attack Prims",
+      "Entropy & Structural Scale",
       "Encoding & Breakout Syntax",
       "Absence of Benign Suppressors",
-      "Entropy & Structural Scale"
+      "Grey/Opaque Sketch"
     ],
     "l5fo_breakdown": {
       "AtkSSTI": {
         "count": 156,
-        "unseen_recall": 0.9871794871794872,
+        "tp": 155,
+        "unseen_recall": 0.9935897435897436,
+        "whitebox_shap_pct": 93.01930178972643,
         "bucket_pct": {
-          "Multi-Prim Confirm Anchor": 37.31359233127481,
-          "Shared Execution Primitives": 0.2789183095638266,
-          "Encoding & Breakout Syntax": 13.046249875225302,
-          "Absence of Benign Suppressors": 9.491773402885949,
-          "Entropy & Structural Scale": 39.8694660719931
+          "Multi-Prim & Attack Prims": 39.040856386792285,
+          "Entropy & Structural Scale": 36.45674917951878,
+          "Encoding & Breakout Syntax": 13.452284787034577,
+          "Absence of Benign Suppressors": 4.069411430613106,
+          "Grey/Opaque Sketch": 6.980698210273573
         },
         "bucket_raw": {
-          "Multi-Prim Confirm Anchor": 4.119862471789817,
-          "Shared Execution Primitives": 0.03079588440762185,
-          "Encoding & Breakout Syntax": 1.4404604837118076,
-          "Absence of Benign Suppressors": 1.0480041880209539,
-          "Entropy & Structural Scale": 4.4020612001656065
+          "Multi-Prim & Attack Prims": 6.768879669478158,
+          "Entropy & Structural Scale": 6.320848751155807,
+          "Encoding & Breakout Syntax": 2.332348862966891,
+          "Absence of Benign Suppressors": 0.7055520510748277,
+          "Grey/Opaque Sketch": 1.210309162436016
         }
       },
       "AtkSSRF": {
         "count": 74,
+        "tp": 74,
         "unseen_recall": 1.0,
+        "whitebox_shap_pct": 93.7731524283906,
         "bucket_pct": {
-          "Multi-Prim Confirm Anchor": 40.16426240219176,
-          "Shared Execution Primitives": 0.2688473941363122,
-          "Encoding & Breakout Syntax": 9.82416308017103,
-          "Absence of Benign Suppressors": 10.01684595694488,
-          "Entropy & Structural Scale": 39.72588115754897
+          "Multi-Prim & Attack Prims": 41.76976905622186,
+          "Entropy & Structural Scale": 35.61696862770288,
+          "Encoding & Breakout Syntax": 11.776507131292261,
+          "Absence of Benign Suppressors": 4.609907607409505,
+          "Grey/Opaque Sketch": 6.2268475716093805
         },
         "bucket_raw": {
-          "Multi-Prim Confirm Anchor": 4.459203873567416,
-          "Shared Execution Primitives": 0.029848558634696317,
-          "Encoding & Breakout Syntax": 1.0907195462219184,
-          "Absence of Benign Suppressors": 1.1121120025771778,
-          "Entropy & Structural Scale": 4.410532959991676
+          "Multi-Prim & Attack Prims": 7.2464938232930605,
+          "Entropy & Structural Scale": 6.179065601671704,
+          "Encoding & Breakout Syntax": 2.04306578932747,
+          "Absence of Benign Suppressors": 0.7997570433794077,
+          "Grey/Opaque Sketch": 1.080274406246291
         }
       },
       "AtkXXE": {
         "count": 50,
+        "tp": 50,
         "unseen_recall": 1.0,
+        "whitebox_shap_pct": 93.6786554601044,
         "bucket_pct": {
-          "Multi-Prim Confirm Anchor": 34.68917055076673,
-          "Shared Execution Primitives": 0.48729721683518573,
-          "Encoding & Breakout Syntax": 14.26797900239977,
-          "Absence of Benign Suppressors": 10.30415834497773,
-          "Entropy & Structural Scale": 40.25139487562704
+          "Multi-Prim & Attack Prims": 38.23592360126006,
+          "Entropy & Structural Scale": 37.03606942836026,
+          "Encoding & Breakout Syntax": 14.14994113315982,
+          "Absence of Benign Suppressors": 4.256721291300401,
+          "Grey/Opaque Sketch": 6.321344539895596
         },
         "bucket_raw": {
-          "Multi-Prim Confirm Anchor": 3.6928722466978128,
-          "Shared Execution Primitives": 0.051875739297663,
-          "Encoding & Breakout Syntax": 1.5189127568593497,
-          "Absence of Benign Suppressors": 1.0969400470979802,
-          "Entropy & Structural Scale": 4.285004705129573
+          "Multi-Prim & Attack Prims": 6.347427031218558,
+          "Entropy & Structural Scale": 6.148242963115293,
+          "Encoding & Breakout Syntax": 2.3489878203389365,
+          "Absence of Benign Suppressors": 0.7066450929898112,
+          "Grey/Opaque Sketch": 1.0493867919763509
         }
       },
       "AtkCodeWebShell": {
         "count": 40,
+        "tp": 40,
         "unseen_recall": 1.0,
+        "whitebox_shap_pct": 92.62859505067595,
         "bucket_pct": {
-          "Multi-Prim Confirm Anchor": 30.611582218418228,
-          "Shared Execution Primitives": 0.388151355718367,
-          "Encoding & Breakout Syntax": 16.32852265087193,
-          "Absence of Benign Suppressors": 6.983184633448417,
-          "Entropy & Structural Scale": 45.68855913248654
+          "Multi-Prim & Attack Prims": 32.242647619679396,
+          "Entropy & Structural Scale": 39.59512874069481,
+          "Encoding & Breakout Syntax": 16.97376141203001,
+          "Absence of Benign Suppressors": 3.8170572725031757,
+          "Grey/Opaque Sketch": 7.371404949324048
         },
         "bucket_raw": {
-          "Multi-Prim Confirm Anchor": 3.3800630982096065,
-          "Shared Execution Primitives": 0.04285881287097598,
-          "Encoding & Breakout Syntax": 1.8029593003946263,
-          "Absence of Benign Suppressors": 0.7710677781725921,
-          "Entropy & Structural Scale": 5.044829490752962
+          "Multi-Prim & Attack Prims": 5.589373192012015,
+          "Entropy & Structural Scale": 6.8639509300850845,
+          "Encoding & Breakout Syntax": 2.942459568553009,
+          "Absence of Benign Suppressors": 0.6616999274675537,
+          "Grey/Opaque Sketch": 1.2778582484047942
         }
       },
       "AtkDeserialization": {
         "count": 19,
-        "unseen_recall": 0.8421052631578947,
+        "tp": 18,
+        "unseen_recall": 0.9473684210526315,
+        "whitebox_shap_pct": 90.13284186859539,
         "bucket_pct": {
-          "Multi-Prim Confirm Anchor": 33.1709571094477,
-          "Shared Execution Primitives": 0.1474949693322673,
-          "Encoding & Breakout Syntax": 5.15384134799291,
-          "Absence of Benign Suppressors": 10.036761501491418,
-          "Entropy & Structural Scale": 51.49094506139355
+          "Multi-Prim & Attack Prims": 32.367690891213144,
+          "Entropy & Structural Scale": 42.490504138818274,
+          "Encoding & Breakout Syntax": 8.035364764312991,
+          "Absence of Benign Suppressors": 7.239282067869867,
+          "Grey/Opaque Sketch": 9.867158131404615
         },
         "bucket_raw": {
-          "Multi-Prim Confirm Anchor": 3.2073531107085977,
-          "Shared Execution Primitives": 0.014261525440487763,
-          "Encoding & Breakout Syntax": 0.49833319626691003,
-          "Absence of Benign Suppressors": 0.9704705871776032,
-          "Entropy & Structural Scale": 4.978742165053431
+          "Multi-Prim & Attack Prims": 5.072425574892085,
+          "Entropy & Structural Scale": 6.658798139422101,
+          "Encoding & Breakout Syntax": 1.2592430479850112,
+          "Absence of Benign Suppressors": 1.1344868445616967,
+          "Grey/Opaque Sketch": 1.5463081819910838
         }
       }
     }

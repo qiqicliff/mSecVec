@@ -320,10 +320,10 @@ def main():
     # =========================================================================
     print("\n[Module 2] Global Concept-to-Threat Monosemanticity Matrix & Open-Set L5FO TreeSHAP...")
     cwe_order = [
-        ("AtkSQLi", "SQLi (CWE-89)", [24, 64]),
-        ("AtkXSS", "XSS (CWE-79)", [27, 28]),
-        ("AtkCMDi", "CMDi (CWE-78)", [29, 30, 70]),
-        ("AtkPathTraversal", "PathTrav (CWE-22)", [31]),
+        ("AtkSQLi", "SQLi (CWE-89)", [24, 25, 26, 64, 65]),
+        ("AtkXSS", "XSS (CWE-79)", [27, 28, 66, 67]),
+        ("AtkCMDi", "CMDi (CWE-78)", [29, 30, 70, 71]),
+        ("AtkPathTraversal", "PathTrav (CWE-22)", [31, 32]),
         ("AtkSSTI", "SSTI (CWE-1336)", [34, 73]),
         ("AtkSSRF", "SSRF (CWE-918)", [33, 87]),
         ("AtkXXE", "XXE (CWE-611)", [36]),
@@ -339,15 +339,15 @@ def main():
         ("minified_js", "Benign: Minified JS", [77]),
         ("source_code", "Benign: Source Code", [78]),
         ("tech_article", "Benign: Tech Article", [79]),
-        ("structured", "Benign: Structured", [81, 4]),
-        ("prose", "Benign: Natural Prose", [76, 6]),
+        ("structured", "Benign: Structured", [81]),
+        ("prose", "Benign: Natural Prose", [76]),
     ]
-    # 19 primary diagonal concept columns (max across paired sub-dims where applicable) + 2 shared breakout/confirm columns
+    # 14 complete per-CWE white-box primitive groups + 2 shared confirm/breakout cols + 5 pure gated benign suppressors
     col_specs = [
-        ("SQL Prim", [24, 64], "attack"),
-        ("XSS Prim", [27, 28], "attack"),
-        ("CMDi Prim", [29, 30, 70], "attack"),
-        ("PathTrav", [31], "attack"),
+        ("SQL Prim", [24, 25, 26, 64, 65], "attack"),
+        ("XSS Prim", [27, 28, 66, 67], "attack"),
+        ("CMDi Prim", [29, 30, 70, 71], "attack"),
+        ("PathTrav", [31, 32], "attack"),
         ("SSTI Prim", [34, 73], "attack"),
         ("SSRF/Auth", [33, 87], "attack"),
         ("XXE Prim", [36], "attack"),
@@ -363,8 +363,8 @@ def main():
         ("Sup:MinJS", [77], "benign"),
         ("Sup:Code", [78], "benign"),
         ("Sup:Article", [79], "benign"),
-        ("Sup:Struct", [81, 4], "benign"),
-        ("Sup:Prose", [76, 6], "benign"),
+        ("Sup:Struct", [81], "benign"),
+        ("Sup:Prose", [76], "benign"),
     ]
     row_labels = []
     row_types = []
@@ -387,58 +387,66 @@ def main():
     cwe_sub = mat_np[:14, :14]
     diag_mean = float(np.mean(np.diag(cwe_sub)))
     off_diag_mean = float(np.mean(cwe_sub[~np.eye(14, dtype=bool)]))
-    # 2. Attack-vs-Benign Block Separation (benign mean on 14 attack prims vs 5 suppressors)
+    # 2. Attack-vs-Benign Block Separation (benign mean on 14 attack prims vs 5 pure suppressors)
     ben_on_atk = float(np.mean(mat_np[14:, :14]))
     ben_on_sup = float(np.mean(np.diag(mat_np[14:, 16:21])))
     atk_on_sup = float(np.mean(mat_np[:14, 16:21]))
 
-    # Open-Set L5FO Exact TreeSHAP Decomposition (trained strictly WITHOUT the 5 held-out CWEs!)
+    # Open-Set L5FO Exact TreeSHAP Decomposition on the EXACT canonical 128d PVec2x L5FO model
+    # from exp1_offline_detection.py (trained strictly WITHOUT the 5 held-out CWEs; 337/339 = 99.4% recall, 0.984 F1)
     held_list = ["AtkSSTI", "AtkSSRF", "AtkXXE", "AtkCodeWebShell", "AtkDeserialization"]
     held_set = set(held_list)
     tr_keep = [i for i, r in enumerate(tr_m) if r["label"] not in held_set]
     hgb_l5 = HistGradientBoostingClassifier(
-        max_iter=300, max_depth=6, l2_regularization=1.0, learning_rate=0.06, random_state=42
+        max_iter=300, max_depth=8, learning_rate=0.06, random_state=42
     )
-    hgb_l5.fit(X_tr_wb[tr_keep], y_tr[tr_keep])
+    hgb_l5.fit(X_tr_128[tr_keep], y_tr[tr_keep])
     expl_l5 = shap.TreeExplainer(hgb_l5)
 
-    # Group white-box dims into 5 interpretable mechanism buckets for L5FO generalization
-    def wb_bucket(dim_i):
-        if dim_i in (82, 83):
-            return "Multi-Prim Confirm Anchor"
-        if dim_i in (76, 77, 78, 79, 80, 81, 0, 1, 2, 3, 4, 5, 6, 7, 60, 61, 62):
-            return "Absence of Benign Suppressors"
-        if dim_i in (16, 17, 18, 19, 20, 21, 22, 23, 63, 74):
-            return "Encoding & Breakout Syntax"
+    # Partition all 128 PVec2x dims into 4 white-box mechanism buckets + 1 grey/opaque bucket (exhaustive 100%)
+    def pvec128_bucket(dim_i):
+        if dim_i in (40, 41, 42, 43, 44, 45, 46, 47) or (48 <= dim_i <= 59) or (120 <= dim_i <= 127):
+            return "Grey/Opaque Sketch"
         if dim_i in (8, 9, 10, 11, 12, 13, 14, 15):
             return "Entropy & Structural Scale"
-        return "Shared Execution Primitives"
+        if dim_i in (16, 17, 18, 19, 20, 21, 22, 23, 63, 74):
+            return "Encoding & Breakout Syntax"
+        if dim_i in (76, 77, 78, 79, 80, 81, 0, 1, 2, 3, 4, 5, 6, 7, 60, 61, 62):
+            return "Absence of Benign Suppressors"
+        return "Multi-Prim & Attack Prims"
 
     l5_buckets = [
-        "Multi-Prim Confirm Anchor",
-        "Shared Execution Primitives",
+        "Multi-Prim & Attack Prims",
+        "Entropy & Structural Scale",
         "Encoding & Breakout Syntax",
         "Absence of Benign Suppressors",
-        "Entropy & Structural Scale",
+        "Grey/Opaque Sketch",
     ]
     l5_breakdown = {}
+    tot_tp, tot_cnt = 0, 0
     for cls in held_list:
         idxs = [i for i, r in enumerate(ho_m) if r["y"] == 1 and r["label"] == cls]
-        sub_wb = X_ho_wb[idxs]
-        preds = hgb_l5.predict(sub_wb)
-        rec_rate = float(np.mean(preds == 1))
-        sh = expl_l5.shap_values(sub_wb)
+        sub_128 = X_ho_128[idxs]
+        preds = hgb_l5.predict(sub_128)
+        tp_c = int(np.sum(preds == 1))
+        tot_tp += tp_c
+        tot_cnt += len(idxs)
+        rec_rate = float(tp_c / len(idxs))
+        sh = expl_l5.shap_values(sub_128)
         if isinstance(sh, list):
             sh = sh[1]
         # Sum positive SHAP contribution per semantic bucket (normalized to 100%)
         b_sums = {b: 0.0 for b in l5_buckets}
-        for col_i, orig_dim in enumerate(wb100_idx):
-            b = wb_bucket(orig_dim)
-            b_sums[b] += float(np.mean(np.maximum(0.0, sh[:, col_i])))
+        for orig_dim in range(128):
+            b = pvec128_bucket(orig_dim)
+            b_sums[b] += float(np.mean(np.maximum(0.0, sh[:, orig_dim])))
         tot = sum(b_sums.values()) + 1e-9
+        wb_share = float((tot - b_sums["Grey/Opaque Sketch"]) / tot * 100.0)
         l5_breakdown[cls] = {
             "count": len(idxs),
+            "tp": tp_c,
             "unseen_recall": rec_rate,
+            "whitebox_shap_pct": wb_share,
             "bucket_pct": {b: float(b_sums[b] / tot * 100.0) for b in l5_buckets},
             "bucket_raw": {b: float(b_sums[b]) for b in l5_buckets},
         }
@@ -455,7 +463,11 @@ def main():
             "cwe_specificity_ratio": float(diag_mean / max(1e-6, off_diag_mean)),
             "benign_on_attack_prims": ben_on_atk,
             "benign_on_own_suppressor": ben_on_sup,
+            "benign_suppressor_selectivity": float(ben_on_sup / max(1e-6, ben_on_atk)),
             "attack_on_suppressors": atk_on_sup,
+            "l5fo_overall_tp": tot_tp,
+            "l5fo_overall_count": tot_cnt,
+            "l5fo_overall_recall": float(tot_tp / max(1, tot_cnt)),
         },
         "l5fo_buckets": l5_buckets,
         "l5fo_breakdown": l5_breakdown,

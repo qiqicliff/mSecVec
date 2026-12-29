@@ -7,8 +7,9 @@ Strict conventions enforced:
   - Unified method names across every figure: SecVec, Coraza CRS v4, TF-IDF + LR, FastText,
     TextCNN, CLS (Nomic-137M), WebSpotter.
   - Zero WS+SecVec Hybrid; zero duplicate baseline/SecVec variants outside the Ablation Study.
-  - Main-body figures (Figs. 2-7): Interpretability (PCA, 54KB Needles + Faithfulness),
-    Comparative Evaluation (Hard-Neg FPR), Robustness (Poisoning, Evasion), and White-Box Ablation.
+  - Main-body figures (Figs. 2-7): Interpretability (Global Monosemanticity + Open-Set L5FO,
+    54KB Needles + Faithfulness), Comparative Evaluation (Hard-Neg FPR), Robustness (Poisoning,
+    Evasion), and White-Box Ablation.
   - Appendix figures (Figs. 8-9): Pure-CPU Latency & Scaling, and Labeling Overhead Sensitivity Curve.
 """
 import glob
@@ -75,62 +76,21 @@ def save_fig(fig, name):
     print(f"  [Saved] {out_pdf}")
 
 
-def make_fig2_pca_features():
-    """Main Body Fig. 2 (Sec III): 2D PCA separation of Benign vs Malicious MSUs on FPAD."""
-    strat = json.load(open(os.path.join(ROOT, "artifacts", "manifests", "FPAD_test_strat500_idx.json")))
-    with open(os.path.join(ROOT, "artifacts", "manifests", "FPAD_test_attacks.jsonl")) as f:
-        recs = [json.loads(line) for line in f]
-    meta = json.load(open(os.path.join(ROOT, "artifacts", "secvec", "FPAD_test_meta.json")))
-    hp = np.fromfile(os.path.join(ROOT, "artifacts", "secvec", "FPAD_test_httpparam.f32"), dtype=np.float32).reshape(-1, 128)
-    sv_reqs = meta["requests"]
-
-    nomic_keys = json.load(open(os.path.join(RES_DIR, "nomic_strat500_keys.json")))
-    nomic_arr = np.load(os.path.join(RES_DIR, "nomic_strat500_cache.npz"))["embs"]
-    nomic_map = {k: i for i, k in enumerate(nomic_keys)}
-
-    rng = np.random.RandomState(42)
-    sample_reqs = strat[:150]
-    X_nom, X_sv, ys = [], [], []
-    for idx in sample_reqs:
-        msus = recs[idx]["msus"][1:]
-        gt = recs[idx]["gt"][1:]
-        off = sv_reqs[idx]["offset"]
-        for m, (tok, lbl) in enumerate(zip(msus, gt)):
-            if tok in nomic_map:
-                X_nom.append(nomic_arr[nomic_map[tok]])
-                X_sv.append(hp[off + m])
-                ys.append(int(lbl))
-    X_nom = np.vstack(X_nom)
-    X_sv = np.vstack(X_sv)
-    ys = np.array(ys, dtype=np.int32)
-
-    pos_i = np.where(ys == 1)[0]
-    neg_i = np.where(ys == 0)[0]
-    if len(neg_i) > 400:
-        neg_i = rng.choice(neg_i, size=400, replace=False)
-    sel = np.concatenate([neg_i, pos_i])
-    Z_nom = PCA(n_components=2, random_state=42).fit_transform(X_nom[sel])
-    Z_sv = PCA(n_components=2, random_state=42).fit_transform(X_sv[sel])
-    y_sel = ys[sel]
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(4.15, 2.05))
-    fig.subplots_adjust(wspace=0.14)
-
-    for ax, Z, title in [
-        (ax1, Z_nom, "(a) Nomic-137M (WebSpotter)"),
-        (ax2, Z_sv, "(b) SecVec (White-Box)"),
-    ]:
-        ax.scatter(Z[y_sel == 0, 0], Z[y_sel == 0, 1], s=8.0, c="#4C78D0", alpha=0.58, edgecolors="none", label="Benign")
-        ax.scatter(Z[y_sel == 1, 0], Z[y_sel == 1, 1], s=9.0, c=C_RED, alpha=0.72, edgecolors="none", label="Malicious")
-        ax.set_xticks([])
-        ax.set_yticks([])
-        ax.set_xlabel(title, fontsize=7.6, labelpad=4)
-        for sp in ax.spines.values():
-            sp.set_linewidth(0.75)
-            sp.set_color("#222222")
-        ax.legend(loc="best", frameon=True, edgecolor="#888888", fontsize=6.4, markerscale=1.1, handletextpad=0.25, borderpad=0.28)
-
-    save_fig(fig, "fig2_pca_features")
+def make_fig2_monosemantic_l5fo():
+    """Main Body Fig. 2 (Sec III): Global White-Box Monosemanticity Matrix & Open-Set L5FO TreeSHAP."""
+    import shutil
+    import sys
+    interp_scripts = os.path.join(ROOT, "mSecVec", "INTERPRETABILITY", "scripts")
+    if interp_scripts not in sys.path:
+        sys.path.insert(0, interp_scripts)
+    import generate_interp_figures as g_interp
+    data = json.load(open(g_interp.RES_PATH))
+    g_interp.make_fig_I2(data)
+    for ext in ("pdf", "png"):
+        src = os.path.join(ROOT, "mSecVec", "INTERPRETABILITY", "figures", f"fig_I2_monosemantic_heatmap.{ext}")
+        dst = os.path.join(FIG_DIR, f"fig2_monosemantic_l5fo.{ext}")
+        shutil.copy2(src, dst)
+    print(f"  [Saved] {os.path.join(FIG_DIR, 'fig2_monosemantic_l5fo.pdf')}")
 
 
 def make_fig3_longdoc_and_faithfulness():
@@ -627,7 +587,7 @@ def main():
         if old.endswith((".pdf", ".png")):
             os.remove(old)
     print("Generating refactored mSecVec figures...")
-    make_fig2_pca_features()
+    make_fig2_monosemantic_l5fo()
     make_fig3_longdoc_and_faithfulness()
     make_fig4_hardneg_and_ood()
     make_fig5_poisoning_robustness()

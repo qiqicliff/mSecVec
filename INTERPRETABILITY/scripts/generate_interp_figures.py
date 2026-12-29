@@ -242,9 +242,10 @@ def make_fig_I2(data):
     row_labels = m2["row_labels"]
     col_labels = m2["col_labels"]
     col_groups = m2["col_groups"]
+    metrics = m2["metrics"]
 
-    fig = plt.figure(figsize=(8.2, 5.25))
-    gs = gridspec.GridSpec(1, 2, width_ratios=[2.12, 1.0], wspace=0.36)
+    fig = plt.figure(figsize=(8.6, 5.15))
+    gs = gridspec.GridSpec(1, 2, width_ratios=[2.02, 1.08], wspace=0.34)
 
     ax1 = fig.add_subplot(gs[0, 0])
     n_r, n_c = mat.shape
@@ -253,55 +254,59 @@ def make_fig_I2(data):
     for j, grp in enumerate(col_groups):
         for i in range(n_r):
             v = np.clip(mat[i, j], 0.0, 1.0)
-            vg = v ** 0.80
+            vg = v ** 0.78
             if grp == "attack":
-                rgb[i, j] = plt.cm.Reds(0.03 + 0.87 * vg)[:3] if v > 0.01 else (0.992, 0.992, 0.995)
+                rgb[i, j] = plt.cm.Reds(0.04 + 0.86 * vg)[:3] if v > 0.015 else (0.994, 0.994, 0.996)
             elif grp == "shared":
-                rgb[i, j] = plt.cm.YlOrBr(0.05 + 0.80 * vg)[:3] if v > 0.01 else (0.992, 0.992, 0.995)
+                rgb[i, j] = plt.cm.YlOrBr(0.06 + 0.78 * vg)[:3] if v > 0.015 else (0.994, 0.994, 0.996)
             else:
-                rgb[i, j] = plt.cm.Blues(0.03 + 0.87 * vg)[:3] if v > 0.01 else (0.992, 0.992, 0.995)
+                rgb[i, j] = plt.cm.Blues(0.04 + 0.86 * vg)[:3] if v > 0.015 else (0.994, 0.994, 0.996)
 
     ax1.imshow(rgb, aspect="auto", interpolation="nearest")
     ax1.set_xticks(np.arange(-0.5, n_c, 1), minor=True)
     ax1.set_yticks(np.arange(-0.5, n_r, 1), minor=True)
-    ax1.grid(which="minor", color="#E2E8F0", linestyle="-", linewidth=0.35)
+    ax1.grid(which="minor", color="#E2E8F0", linestyle="-", linewidth=0.38)
     ax1.tick_params(which="minor", bottom=False, left=False)
 
-    ax1.axhline(13.5, color="#1A202C", linewidth=1.35)
-    ax1.axvline(13.5, color="#1A202C", linewidth=1.15)
-    ax1.axvline(15.5, color="#1A202C", linewidth=1.15)
+    ax1.axhline(13.5, color="#1A202C", linewidth=1.45)
+    ax1.axvline(13.5, color="#1A202C", linewidth=1.25)
+    ax1.axvline(15.5, color="#1A202C", linewidth=1.25)
+    for sp in ax1.spines.values():
+        sp.set_linewidth(0.85)
+        sp.set_color("#1A202C")
 
     for i in range(n_r):
         for j in range(n_c):
             v = mat[i, j]
-            if v >= 0.18:
-                tc = "white" if v >= 0.56 else "#1A202C"
+            if v >= 0.15:
+                tc = "white" if v >= 0.54 else "#1A202C"
+                is_diag = (i < 14 and i == j) or (i >= 14 and j == i + 2)
                 ax1.text(j, i, f"{v:.2f}".lstrip("0") if v < 0.995 else "1.0",
-                         ha="center", va="center", fontsize=5.3, color=tc,
-                         fontweight="bold" if (i == j or (i >= 14 and j == i + 2)) else "normal")
+                         ha="center", va="center", fontsize=5.5, color=tc,
+                         fontweight="bold" if is_diag else "normal")
 
     ax1.set_xticks(np.arange(n_c))
-    ax1.set_xticklabels(col_labels, rotation=48, ha="right", fontsize=6.4)
+    ax1.set_xticklabels(col_labels, rotation=46, ha="right", fontsize=6.5)
     ax1.set_yticks(np.arange(n_r))
-    ax1.set_yticklabels(row_labels, fontsize=6.6)
+    ax1.set_yticklabels(row_labels, fontsize=6.7)
     for idx_t, lbl in enumerate(ax1.get_yticklabels()):
         lbl.set_color("#7B241C" if idx_t < 14 else "#154360")
         if idx_t >= 14:
             lbl.set_fontweight("bold")
 
-    ax1.text(6.2, -1.25, "CWE Attack Primitives (14×14 Diag: 36.4×)", ha="center", va="center",
-             fontsize=6.5, fontweight="bold", color=C_CRIMSON)
-    ax1.text(14.5, -1.25, "Shared", ha="center", va="center", fontsize=6.0, fontweight="bold", color=C_AMBER)
-    ax1.text(18.1, -1.25, "Benign Suppressors\n(794× Selectivity)", ha="center", va="center",
-             fontsize=6.0, fontweight="bold", color=C_BLUE)
+    spec_ratio = metrics["cwe_specificity_ratio"]
+    sup_sel = metrics["benign_suppressor_selectivity"]
+    ax1.text(6.4, -1.22, f"CWE Attack Primitives (14×14 Diag: {spec_ratio:.1f}×)",
+             ha="center", va="center", fontsize=6.6, fontweight="bold", color=C_CRIMSON)
+    ax1.text(14.5, -1.22, "Shared",
+             ha="center", va="center", fontsize=5.8, fontweight="bold", color=C_AMBER)
+    ax1.text(18.3, -1.22, f"Benign Suppressors\n({sup_sel:.0f}× Selectivity)",
+             ha="center", va="center", fontsize=5.9, fontweight="bold", color=C_BLUE)
 
-    ax1.text(6.5, 16.0, "Zero Cross-Talk Zone\nMean Benign → Attack Activation = 0.0011",
-             ha="center", va="center", fontsize=6.5, fontweight="bold", color="#148F77",
-             bbox=dict(boxstyle="round,pad=0.35", facecolor="#F4FBF8", edgecolor=C_TEAL, lw=0.8, alpha=0.95))
     ax1.set_xlabel("(a) Global White-Box Concept-to-Threat Monosemanticity (Wild-Holdout, n = 3,554)",
-                   fontsize=7.9, fontweight="bold", labelpad=5)
+                   fontsize=8.0, fontweight="bold", labelpad=5)
 
-    # ---- Panel (b): Open-Set L5FO Mechanistic Generalization ----
+    # ---- Panel (b): Open-Set L5FO Mechanistic Generalization (Canonical 128d PVec2x) ----
     ax2 = fig.add_subplot(gs[0, 1])
     l5_classes = [
         ("AtkSSTI", "SSTI\n(CWE-1336)"),
@@ -312,38 +317,53 @@ def make_fig_I2(data):
     ]
     buckets = m2["l5fo_buckets"]
     b_short = [
-        "Multi-Prim Confirm",
-        "Shared Exec Prims",
+        "Multi-Prim & Prims",
+        "Entropy & Scale",
         "Encoding & Breakout",
         "Suppressor Absence",
-        "Entropy & Scale",
+        "Grey/Opaque Sketch",
     ]
-    b_cols = [C_CRIMSON, "#E67E22", C_PLUM, C_BLUE, "#5DADE2"]
+    b_cols = [C_CRIMSON, "#2E86C1", C_PLUM, C_TEAL, "#CBD5E0"]
+    b_txt_cols = ["white", "white", "white", "white", "#2D3748"]
 
     y2 = np.arange(len(l5_classes))
     lefts = np.zeros(len(l5_classes))
-    for b_full, b_lbl, col in zip(buckets, b_short, b_cols):
+    for b_full, b_lbl, col, tcol in zip(buckets, b_short, b_cols, b_txt_cols):
         vals = np.array([m2["l5fo_breakdown"][cls]["bucket_pct"][b_full] for cls, _ in l5_classes])
-        ax2.barh(y2, vals, left=lefts, height=0.56, label=b_lbl, color=col, edgecolor="white", linewidth=0.6, alpha=0.92)
+        ax2.barh(y2, vals, left=lefts, height=0.56, label=b_lbl, color=col,
+                 edgecolor="white", linewidth=0.7, alpha=0.95)
         for idx_y, (lv, v) in enumerate(zip(lefts, vals)):
-            if v >= 13.0:
-                ax2.text(lv + v / 2.0, idx_y, f"{v:.0f}%", ha="center", va="center", fontsize=5.9, color="white", fontweight="bold")
+            if v >= 11.0:
+                ax2.text(lv + v / 2.0, idx_y, f"{v:.0f}%", ha="center", va="center",
+                         fontsize=6.1, color=tcol, fontweight="bold")
         lefts += vals
+
+    # Visual divider highlighting >90% White-Box vs <10% Grey/Opaque share
+    ax2.annotate("", xy=(0.5, -0.56), xytext=(92.2, -0.56),
+                 arrowprops=dict(arrowstyle="<->", color="#1A202C", lw=0.8))
+    ax2.text(46.5, -0.74, "90%–94% White-Box",
+             ha="center", va="center", fontsize=6.4, fontweight="bold", color="#1A202C")
 
     for idx_y, (cls, _) in enumerate(l5_classes):
         rec = m2["l5fo_breakdown"][cls]["unseen_recall"] * 100.0
-        ax2.text(102.0, idx_y, f"Rec\n{rec:.1f}%", ha="left", va="center", fontsize=6.2, fontweight="bold", color=C_TEAL)
+        ax2.text(103.5, idx_y, f"Rec\n{rec:.1f}%", ha="left", va="center",
+                 fontsize=6.6, fontweight="bold", color="#0E6251")
 
+    ov_tp = metrics["l5fo_overall_tp"]
+    ov_cnt = metrics["l5fo_overall_count"]
+    ov_rec = metrics["l5fo_overall_recall"] * 100.0
     ax2.set_yticks(y2)
-    ax2.set_yticklabels([disp for _, disp in l5_classes], fontsize=6.8, fontweight="bold")
-    ax2.invert_yaxis()
-    ax2.set_xlim(0, 123)
+    ax2.set_yticklabels([disp for _, disp in l5_classes], fontsize=6.9, fontweight="bold")
+    ax2.set_ylim(len(l5_classes) - 0.45, -1.02)
+    ax2.set_xlim(0, 130)
     ax2.set_xticks([0, 25, 50, 75, 100])
     ax2.set_xticklabels(["0%", "25%", "50%", "75%", "100%"])
-    ax2.set_xlabel("(b) Open-Set L5FO TreeSHAP\n(5 Unseen CWE Families)", fontsize=7.9, fontweight="bold", labelpad=5)
-    ax2.set_title("Why Unseen CWEs Generalize\n(Zero Training Examples Seen)", fontsize=7.7, fontweight="bold", pad=6)
+    ax2.set_xlabel("(b) Open-Set L5FO Exact TreeSHAP\n(5 Unseen CWE Families)", fontsize=8.0, fontweight="bold", labelpad=5)
+    ax2.set_title(f"Open-Set L5FO (Zero Training Samples)\nOverall Recall: {ov_tp}/{ov_cnt} = {ov_rec:.1f}%",
+                  fontsize=7.3, fontweight="bold", pad=6)
     style_ax(ax2, grid_axis="x")
-    ax2.legend(loc="upper center", bbox_to_anchor=(0.45, -0.21), ncol=2, frameon=True, edgecolor="#CBD5E0", fontsize=6.1, handlelength=1.0, columnspacing=0.6)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.46, -0.21), ncol=2, frameon=True,
+               edgecolor="#CBD5E0", fontsize=6.2, handlelength=1.05, columnspacing=0.7)
 
     save_fig(fig, "fig_I2_monosemantic_heatmap")
 
