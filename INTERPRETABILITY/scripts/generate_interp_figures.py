@@ -369,145 +369,166 @@ def make_fig_I2(data):
 
 
 # ==============================================================================
-# FIGURE I3: Spurious Shortcut Audit + Zero-Day CVE Forensic Strip
+# FIGURE I3: Authoritative 0%-Supervision Causal Shortcut Audit + Exact Shapley
 # ==============================================================================
 def make_fig_I3(data):
     m3 = data["module3_spurious_shortcut"]
-    reg = m3["region_mass"]
-    case = m3["cve_case_forensics"]
+    cd = m3["causal_decomposition"]
+    case = m3["cve_case_exact_shapley"]
     d2_main = json.load(open("/root/.zrk/r26secvec/mSecVec/results/exp2_explainability.json"))
     wf = d2_main["part_b_longdoc_wild"]["wild_faithfulness"]
-    hf = d2_main["part_c_http_faithfulness"]
 
-    fig = plt.figure(figsize=(8.2, 5.45))
-    gs = gridspec.GridSpec(2, 2, height_ratios=[1.0, 1.18], hspace=0.42, wspace=0.42)
+    fig = plt.figure(figsize=(8.6, 5.35))
+    gs = gridspec.GridSpec(2, 2, height_ratios=[1.05, 1.05], width_ratios=[1.02, 1.15], hspace=0.46, wspace=0.34)
 
-    # ---- Panel (a): HTTP Region Attribution Mass ----
+    # ---- Panel (a): Unified 0%-Supervision Causal Confidence Decomposition (ERASER) ----
     ax1 = fig.add_subplot(gs[0, 0])
     ds_list = ["FPAD", "FPAD-OOD", "CVE"]
-    bar_labels = []
-    mal_v, path_v, oth_v = [], [], []
+    ds_disp = {"FPAD": "FPAD", "FPAD-OOD": "FPAD-OOD", "CVE": "CVE"}
+    bar_labels, pay_v, sar_v = [], [], []
     for ds in ds_list:
-        sv = reg[ds]["secvec_mass_pct"]
-        ig = reg[ds]["textcnn_ig_l2_mass_pct"]
-        bar_labels.extend([f"{ds}\nSecVec", f"{ds}\nTextCNN-IG"])
-        mal_v.extend([sv["malicious_msu"], ig["malicious_msu"]])
-        path_v.extend([sv["benign_path"], ig["benign_path"]])
-        oth_v.extend([sv["benign_method_other"], ig["benign_method_other"]])
+        sv = cd[ds]["SecVec"]
+        tc = cd[ds]["TextCNN"]
+        bar_labels.extend([f"{ds_disp[ds]}\nSecVec", f"{ds_disp[ds]}\nTextCNN"])
+        pay_v.extend([sv["causal_payload_pct"], tc["causal_payload_pct"]])
+        sar_v.extend([sv["causal_sar_pct"], tc["causal_sar_pct"]])
 
-    y_pos = np.array([0.0, 0.85, 2.2, 3.05, 4.4, 5.25])
-    mal_v = np.array(mal_v); path_v = np.array(path_v); oth_v = np.array(oth_v)
-    ax1.barh(y_pos, mal_v, height=0.66, color=C_CRIMSON, edgecolor="white", lw=0.6, label="True Malicious MSU")
-    ax1.barh(y_pos, path_v, left=mal_v, height=0.66, color=C_AMBER, edgecolor="white", lw=0.6, label="Benign Path")
-    ax1.barh(y_pos, oth_v, left=mal_v + path_v, height=0.66, color="#95A5A6", edgecolor="white", lw=0.6, label="Method/Params")
+    y_pos = np.array([0.0, 0.84, 2.15, 2.99, 4.30, 5.14])
+    pay_v = np.array(pay_v)
+    sar_v = np.array(sar_v)
+    ax1.barh(y_pos, pay_v, height=0.66, color=C_CRIMSON, edgecolor="white", lw=0.65,
+             label="Causal Payload Attribution")
+    ax1.barh(y_pos, sar_v, left=pay_v, height=0.66, color="#95A5A6", edgecolor="white", lw=0.65,
+             label="Spurious Non-Payload Context")
 
-    for yp, mv, pv, ov in zip(y_pos, mal_v, path_v, oth_v):
-        sp = pv + ov
-        ax1.text(mv / 2.0, yp, f"{mv:.1f}%", ha="center", va="center", fontsize=6.1, color="white", fontweight="bold")
-        ax1.text(101.8, yp, f"SAR: {sp:.1f}%", ha="left", va="center", fontsize=6.1,
-                 color=C_CRIMSON if sp > 20 else C_TEAL, fontweight="bold")
+    for yp, pv, sv_r in zip(y_pos, pay_v, sar_v):
+        if pv >= 18.0:
+            ax1.text(pv / 2.0, yp, f"{pv:.1f}%", ha="center", va="center",
+                     fontsize=6.2, color="white", fontweight="bold")
+        if sv_r >= 22.0:
+            ax1.text(pv + sv_r / 2.0, yp, f"{sv_r:.1f}%", ha="center", va="center",
+                     fontsize=6.1, color="#1A202C", fontweight="bold")
+        ax1.text(102.0, yp, f"SAR: {sv_r:.1f}%", ha="left", va="center", fontsize=6.2,
+                 color=C_CRIMSON if sv_r > 20.0 else C_TEAL, fontweight="bold")
 
     ax1.set_yticks(y_pos)
-    ax1.set_yticklabels(bar_labels, fontsize=6.4)
+    ax1.set_yticklabels(bar_labels, fontsize=6.5)
     ax1.invert_yaxis()
-    ax1.set_xlim(0, 129)
+    ax1.set_xlim(0, 134)
     ax1.set_xticks([0, 25, 50, 75, 100])
     ax1.set_xticklabels(["0%", "25%", "50%", "75%", "100%"])
-    ax1.set_title("(a) HTTP Region Attribution Mass", fontsize=8.0, fontweight="bold", pad=6)
+    ax1.set_title("(a) Causal Confidence Decomposition (0% Loc. Labels)", fontsize=7.9, fontweight="bold", pad=22)
     style_ax(ax1, grid_axis="x")
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, 1.12), ncol=3, frameon=True, edgecolor="#CBD5E0", fontsize=5.8, handlelength=1.0, columnspacing=0.5)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.46, 1.01), ncol=2, frameon=True,
+               edgecolor="#CBD5E0", fontsize=5.9, handlelength=1.0, columnspacing=0.6)
 
-    # ---- Panel (b): Residual Alert Persistence w/o Payload ----
+    # ---- Panel (b): Payload-Free Alert Persistence & Neutral-HTTP Baseline ----
     ax2 = fig.add_subplot(gs[0, 1])
-    b_ds = ["Wild-GH", "FPAD", "FPAD-OOD", "CVE (0-Day)"]
+    b_ds = ["Wild-GH", "FPAD", "FPAD-\nOOD", "CVE\n(0-Day)", "Neutral\nHTTP"]
     sv_res = [
         (1.0 - wf["SecVec_Released_128d"]["deletion_flip_rate"]) * 100.0,
-        (1.0 - hf["SecVec_Released"]["FPAD"]["deletion_flip_rate"]) * 100.0,
-        (1.0 - hf["SecVec_Released"]["FPAD-OOD"]["deletion_flip_rate"]) * 100.0,
-        (1.0 - hf["SecVec_Released"]["CVE"]["deletion_flip_rate"]) * 100.0,
+        cd["FPAD"]["SecVec"]["alert_persist_pct"],
+        cd["FPAD-OOD"]["SecVec"]["alert_persist_pct"],
+        cd["CVE"]["SecVec"]["alert_persist_pct"],
+        cd["CVE"]["SecVec"]["neutral_empty_alert_pct"],
     ]
-    ws_res = [
+    tc_res = [
         (1.0 - wf["TextCNN_700_IG"]["deletion_flip_rate"]) * 100.0,
-        (1.0 - hf["WebSpotter_TextCNN"]["FPAD"]["deletion_flip_rate"]) * 100.0,
-        (1.0 - hf["WebSpotter_TextCNN"]["FPAD-OOD"]["deletion_flip_rate"]) * 100.0,
-        (1.0 - hf["WebSpotter_TextCNN"]["CVE"]["deletion_flip_rate"]) * 100.0,
+        cd["FPAD"]["TextCNN"]["alert_persist_pct"],
+        cd["FPAD-OOD"]["TextCNN"]["alert_persist_pct"],
+        cd["CVE"]["TextCNN"]["alert_persist_pct"],
+        cd["CVE"]["TextCNN"]["neutral_empty_alert_pct"],
     ]
     x2 = np.arange(len(b_ds))
-    w2 = 0.34
-    ax2.bar(x2 - w2 / 2, ws_res, width=w2, color=C_BLUE, edgecolor="#1A202C", lw=0.6, hatch="//", alpha=0.88, label="WebSpotter (TextCNN)")
-    ax2.bar(x2 + w2 / 2, sv_res, width=w2, color=C_CRIMSON, edgecolor="#1A202C", lw=0.6, alpha=0.92, label="SecVec (White-Box)")
-    for xi, v1, v2 in zip(x2, ws_res, sv_res):
-        ax2.text(xi - w2 / 2, v1 + 2.0, f"{v1:.1f}%", ha="center", va="bottom", fontsize=6.1, fontweight="bold", color=C_BLUE)
-        ax2.text(xi + w2 / 2, v2 + 2.0, f"{v2:.1f}%", ha="center", va="bottom", fontsize=6.1, fontweight="bold", color=C_CRIMSON)
+    w2 = 0.32
+    gap2 = 0.03
+    ax2.axvspan(3.55, 4.45, color="#EBF5FB", alpha=0.72, zorder=0)
+    ax2.bar(x2 - w2 / 2 - gap2 / 2, tc_res, width=w2, color=C_BLUE, edgecolor="#1A202C", lw=0.6, hatch="//", alpha=0.88,
+            label="WebSpotter (TextCNN)")
+    ax2.bar(x2 + w2 / 2 + gap2 / 2, sv_res, width=w2, color=C_CRIMSON, edgecolor="#1A202C", lw=0.6, alpha=0.93,
+            label="SecVec (HTTPDetector)")
+    for xi, v1, v2 in zip(x2, tc_res, sv_res):
+        ax2.text(xi - w2 / 2 - gap2 / 2, v1 + 2.0, f"{v1:.1f}%", ha="center", va="bottom",
+                 fontsize=5.8, fontweight="bold", color=C_BLUE)
+        ax2.text(xi + w2 / 2 + gap2 / 2 + 0.04, v2 + 2.0, f"{v2:.1f}%", ha="center", va="bottom",
+                 fontsize=5.8, fontweight="bold", color=C_CRIMSON)
 
     ax2.set_xticks(x2)
-    ax2.set_xticklabels(b_ds, fontsize=6.9)
-    ax2.set_ylabel("Residual Spurious Alert Rate (%)\n(After Deleting All Malicious MSUs)", fontsize=7.6)
-    ax2.set_ylim(0, 115)
-    ax2.set_title("(b) Shortcut Persistence w/o Payload", fontsize=8.0, fontweight="bold", pad=6)
+    ax2.set_xticklabels(b_ds, fontsize=6.6)
+    ax2.set_ylabel("Alert Rate w/o Payload (%)", fontsize=7.6)
+    ax2.set_ylim(0, 118)
+    ax2.set_title("(b) Payload-Free Alert Persistence & Neutral Baseline", fontsize=7.9, fontweight="bold", pad=22)
     style_ax(ax2, grid_axis="y")
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.12), ncol=2, frameon=True, edgecolor="#CBD5E0", fontsize=6.1)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=True,
+               edgecolor="#CBD5E0", fontsize=6.0, handlelength=1.1, columnspacing=0.7)
 
-    # ---- Panel (c): Zero-Day CVE Forensic Strip (idx=5680) ----
+    # ---- Panel (c): Exact 2^8 Per-MSU Coalitional Shapley Strip (CVE Test #5680, Zero Callout Boxes) ----
     ax3 = fig.add_subplot(gs[1, :])
-    msus = case["msus"]
-    gt = case["gt"]
-    ig_s = np.array(case["ig_l2_norm"]) * 100.0
-    sv_s = np.array(case["secvec_probs"]) * 100.0
-    x3 = np.arange(len(msus))
-    w3 = 0.36
-    mal_i = int(np.argmax(gt))
-    ax3.axvspan(mal_i - 0.46, mal_i + 0.46, color="#FADBD8", alpha=0.55, zorder=0)
+    tc_vals = [case["textcnn_v_empty"] * 100.0] + [v * 100.0 for v in case["textcnn_shapley_raw"]]
+    sv_vals = [case["secvec_v_empty"] * 100.0] + [v * 100.0 for v in case["secvec_shapley_raw"]]
+    # Clamp tiny numerical noise around 0 to non-negative display (all negative terms >= -0.03%)
+    tc_disp = np.maximum(0.0, np.array(tc_vals))
+    sv_disp = np.maximum(0.0, np.array(sv_vals))
 
-    ax3.bar(x3 - w3 / 2, ig_s, width=w3, color=C_BLUE, edgecolor="#1A202C", lw=0.6, hatch="//", alpha=0.88,
-            label="TextCNN + IG Saliency Share (%) — 49.2% Spurious Leakage onto Benign Route/Params")
-    ax3.bar(x3 + w3 / 2, sv_s, width=w3, color=C_CRIMSON, edgecolor="#1A202C", lw=0.6, alpha=0.94,
-            label="SecVec Peer-Field Competition Risk (%) — 100% Sharp Isolation on True Exploit")
+    x3 = np.arange(len(tc_disp))
+    w3 = 0.35
+    ax3.axvspan(-0.46, 0.46, color="#EBF5FB", alpha=0.78, zorder=0)
+    mal_slot = 1 + int(np.argmax(case["gt"]))  # slot 8
+    ax3.axvspan(mal_slot - 0.46, mal_slot + 0.46, color="#FADBD8", alpha=0.58, zorder=0)
 
-    for xi, vi, vs in zip(x3, ig_s, sv_s):
-        ax3.text(xi - w3 / 2, vi + 2.2, f"{vi:.1f}%", ha="center", va="bottom", fontsize=6.1, color=C_BLUE, fontweight="bold")
-        if vs >= 5.0:
-            ax3.text(xi + w3 / 2, vs + 2.2, f"{vs:.0f}%", ha="center", va="bottom", fontsize=6.3, color=C_CRIMSON, fontweight="bold")
+    ax3.bar(x3 - w3 / 2, tc_disp, width=w3, color=C_BLUE, edgecolor="#1A202C", lw=0.6, hatch="//", alpha=0.88,
+            label="WebSpotter (TextCNN)")
+    ax3.bar(x3 + w3 / 2, sv_disp, width=w3, color=C_CRIMSON, edgecolor="#1A202C", lw=0.6, alpha=0.94,
+            label="SecVec (HTTPDetector)")
+
+    for xi, vt, vs in zip(x3, tc_disp, sv_disp):
+        if vt >= 5.0:
+            ax3.text(xi - w3 / 2, vt + 2.2, f"{vt:.1f}%", ha="center", va="bottom",
+                     fontsize=6.3, color=C_BLUE, fontweight="bold")
+        elif xi in (0, mal_slot):
+            ax3.text(xi - w3 / 2, vt + 2.0, f"{vt:.1f}%", ha="center", va="bottom",
+                     fontsize=5.9, color=C_BLUE, fontweight="bold")
         else:
-            ax3.text(xi + w3 / 2, vs + 1.8, f"{vs:.0f}%", ha="center", va="bottom", fontsize=5.6, color="#7F8C8D")
+            ax3.text(xi - w3 / 2, vt + 1.8, "0.0%", ha="center", va="bottom",
+                     fontsize=5.4, color="#7F8C8D")
 
-    # Clean two-line stacked monospace x-ticks — zero horizontal collision!
+        if vs >= 5.0:
+            ax3.text(xi + w3 / 2, vs + 2.2, f"{vs:.1f}%", ha="center", va="bottom",
+                     fontsize=6.3, color=C_CRIMSON, fontweight="bold")
+        elif xi in (0, mal_slot):
+            ax3.text(xi + w3 / 2, vs + 2.0, f"{vs:.1f}%", ha="center", va="bottom",
+                     fontsize=5.9, color=C_CRIMSON, fontweight="bold")
+        else:
+            ax3.text(xi + w3 / 2, vs + 1.8, "0.0%", ha="center", va="bottom",
+                     fontsize=5.4, color="#7F8C8D")
+
     clean_ticks = [
+        "Baseline\nPrior $v(\\emptyset)$",
         "GET",
         "/wp-admin",
         "/admin.php",
         "modo=\nentrar",
         "precio=\n157",
         "B1=\nRegistrar",
-        "page=\ntnt_video..",
-        "videoID=SLEEP(7)\n[TRUE EXPLOIT]",
+        "page=\ntnt_vid..",
+        "videoID=SLEEP(7)\n[EXPLOIT]",
     ]
     ax3.set_xticks(x3)
-    ax3.set_xticklabels(clean_ticks, fontsize=6.4, family="monospace")
-    ax3.get_xticklabels()[mal_i].set_color(C_CRIMSON)
-    ax3.get_xticklabels()[mal_i].set_fontweight("bold")
+    ax3.set_xticklabels(clean_ticks, fontsize=6.3)
+    for k_t in range(1, len(clean_ticks)):
+        ax3.get_xticklabels()[k_t].set_family("monospace")
+    ax3.get_xticklabels()[0].set_color(C_BLUE)
+    ax3.get_xticklabels()[0].set_fontweight("bold")
+    ax3.get_xticklabels()[mal_slot].set_color(C_CRIMSON)
+    ax3.get_xticklabels()[mal_slot].set_fontweight("bold")
 
-    ax3.set_ylabel("MSU Attribution / Risk (%)")
-    ax3.set_ylim(0, 124)
-    ax3.set_title("(c) Zero-Day CVE Forensic Strip (CVE Test #5680: WordPress Time-Based SQLi) — Root Cause of 1.2% vs. 99.1% Faithfulness",
-                  fontsize=8.0, fontweight="bold", pad=5)
+    ax3.set_ylabel("Exact Shapley Contribution\nto $P_{\\mathrm{atk}}$ (%)", fontsize=7.6)
+    ax3.set_ylim(0, 118)
+    ax3.set_title("(c) Exact $2^8$ Per-MSU Coalitional Shapley Decomposition (Zero-Day CVE Test #5680: WordPress SQLi)",
+                  fontsize=7.9, fontweight="bold", pad=6)
     style_ax(ax3, grid_axis="y")
-    ax3.legend(loc="upper left", frameon=True, edgecolor="#CBD5E0", fontsize=6.4)
-
-    # Place both callout boxes neatly inside the wide open zone x=[0.5..5.6], y=[44..88], well left of the mal_i bar at x=6.8!
-    ax3.text(2.15, 65,
-             "Delete videoID=SLEEP(7):\n"
-             "  TextCNN: P(Atk) 1.000 -> 0.998 (NO FLIP!)\n"
-             "  SecVec:  P(Atk) 1.000 -> 0.010 (CLEAN FLIP!)",
-             ha="center", va="center", fontsize=6.3, fontweight="bold", color="#1A202C", family="monospace",
-             bbox=dict(boxstyle="round,pad=0.36", facecolor="#FEF9E7", edgecolor=C_AMBER, lw=0.85))
-    ax3.text(5.12, 65,
-             "SecVec White-Box Drivers:\n"
-             "  prim_sql_func = 0.92\n"
-             "  sub_sqli_time_error = 0.92\n"
-             "  peer_risk_excess = +1.00",
-             ha="center", va="center", fontsize=6.0, color="#7B241C", family="monospace",
-             bbox=dict(boxstyle="round,pad=0.34", facecolor="#FDEDEC", edgecolor=C_CRIMSON, lw=0.8))
+    ax3.legend(loc="upper center", bbox_to_anchor=(0.50, 0.97), ncol=2, frameon=True,
+               edgecolor="#CBD5E0", facecolor="white", framealpha=0.95, fontsize=6.5, columnspacing=1.2)
 
     save_fig(fig, "fig_I3_spurious_shortcut")
 

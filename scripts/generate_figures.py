@@ -7,9 +7,9 @@ Strict conventions enforced:
   - Unified method names across every figure: SecVec, Coraza CRS v4, TF-IDF + LR, FastText,
     TextCNN, CLS (Nomic-137M), WebSpotter.
   - Zero WS+SecVec Hybrid; zero duplicate baseline/SecVec variants outside the Ablation Study.
-  - Main-body figures (Figs. 2-7): Interpretability (Global Monosemanticity + Open-Set L5FO,
-    54KB Needles + Faithfulness), Comparative Evaluation (Hard-Neg FPR), Robustness (Poisoning,
-    Evasion), and White-Box Ablation.
+  - Main-body figures (Figs. 2-8): Interpretability (Global Monosemanticity + Open-Set L5FO,
+    54KB Needles + Faithfulness, 0%-Supervision Causal Shortcut Audit), Comparative Evaluation
+    (Hard-Neg FPR), Robustness (Poisoning, Evasion), and White-Box Ablation.
   - Appendix figures (Figs. 8-9): Pure-CPU Latency & Scaling, and Labeling Overhead Sensitivity Curve.
 """
 import glob
@@ -204,6 +204,23 @@ def make_fig3_longdoc_and_faithfulness():
     ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=2, frameon=True, edgecolor="#888888", fontsize=6.3, handlelength=1.2, columnspacing=0.6)
 
     save_fig(fig, "fig3_longdoc_and_faithfulness")
+
+
+def make_fig4_spurious_shortcut():
+    """Main Body Fig. 4 (Sec III-D): Authoritative 0%-Supervision Causal Shortcut Audit & Exact Shapley."""
+    import shutil
+    import sys
+    interp_scripts = os.path.join(ROOT, "mSecVec", "INTERPRETABILITY", "scripts")
+    if interp_scripts not in sys.path:
+        sys.path.insert(0, interp_scripts)
+    import generate_interp_figures as g_interp
+    data = json.load(open(g_interp.RES_PATH))
+    g_interp.make_fig_I3(data)
+    for ext in ("pdf", "png"):
+        src = os.path.join(ROOT, "mSecVec", "INTERPRETABILITY", "figures", f"fig_I3_spurious_shortcut.{ext}")
+        dst = os.path.join(FIG_DIR, f"fig4_spurious_shortcut.{ext}")
+        shutil.copy2(src, dst)
+    print(f"  [Saved] {os.path.join(FIG_DIR, 'fig4_spurious_shortcut.pdf')}")
 
 
 def make_fig4_hardneg_and_ood():
@@ -589,6 +606,7 @@ def main():
     print("Generating refactored mSecVec figures...")
     make_fig2_monosemantic_l5fo()
     make_fig3_longdoc_and_faithfulness()
+    make_fig4_spurious_shortcut()
     make_fig4_hardneg_and_ood()
     make_fig5_poisoning_robustness()
     make_fig6_evasion_and_twins()

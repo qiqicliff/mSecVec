@@ -185,6 +185,22 @@ Table~\ref{tab:longdoc_faithfulness} and Fig.~\ref{fig:longdoc_faith} rigorously
     \item \textbf{Causal Faithfulness (Deletion Comprehensiveness \& Insertion Sufficiency):} Erasing WebSpotter's localized malicious MSUs flips TextCNN's verdict on only \textbf{1.2\%} of zero-day CVE requests (and \textbf{2.1\%} on Wild-GitHub), confirming that TextCNN relies heavily on non-payload route/template shortcuts. In stark contrast, deleting SecVec's attributed evidence flips \textbf{99.1\%} of zero-day CVE alerts, \textbf{93.9\%} of FPAD alerts, \textbf{92.3\%} of FPAD-OOD alerts, and \textbf{71.7\%} of Wild-GitHub alerts while maintaining 99.2\%--100.0\% Insertion Keep sufficiency.
 \end{itemize}
 
+\subsection{Spurious Shortcut Forensics (0\% Location Supervision)}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig4_spurious_shortcut.pdf}
+    \caption{\textbf{Zero-Location-Supervision Causal Shortcut Audit (Identical HTTP Perturbations):} (a)~Per-request ERASER causal confidence decomposition~\cite{deyoung2020eraser,warnecke2020} across FPAD, FPAD-OOD, and zero-day CVE (\texttt{strat500}), separating true payload attribution from spurious non-payload context (Causal SAR) for both native request detectors (\texttt{SecVec HTTPDetector} vs.\ \texttt{WebSpotter TextCNN}); (b)~payload-free alert persistence after occluding all malicious MSUs plus alert rate on completely neutral HTTP requests (\texttt{GET /x?k=1}); and (c)~exact $2^8{=}256$-coalition per-MSU Shapley efficiency decomposition ($v(\emptyset){+}\sum_j \phi_j \equiv P_{\mathrm{atk}}(\mathbf{x})$) on zero-day \texttt{CVE Test \#5680}.}
+    \label{fig:spurious_shortcut}
+\end{figure*}
+
+To diagnose \emph{why} TextCNN's zero-day CVE faithfulness collapses to 1.2\% (Fig.~\ref{fig:longdoc_faith}) and why FPAD-trained TextCNN suffers 100\% FPR on unseen production websites (Section~\ref{sec:compare}), Fig.~\ref{fig:spurious_shortcut} conducts a strictly symmetric causal shortcut audit~\cite{deyoung2020eraser,warnecke2020,arp2022dos}. Both native request-level detectors---\texttt{WebSpotter (TextCNN)} and \texttt{SecVec (HTTPDetector)}, each operating with \textbf{0\% MSU location supervision}---receive \emph{identical}, syntactically valid HTTP perturbations across all 1,500 \texttt{strat500} attack requests:
+\begin{itemize}
+    \item \textbf{5.9$\times$--12.1$\times$ Lower Causal Spurious Attribution Ratio (Fig.~\ref{fig:spurious_shortcut}a):} For every detected attack $\mathbf{x}$, occluding all ground-truth malicious MSUs with neutral grammar-matched placeholders ($\mathbf{x}_{-\mathrm{mal}}$) additively decomposes attack confidence into true causal payload attribution $\max(0, P(\mathbf{x}){-}P(\mathbf{x}_{-\mathrm{mal}}))/P(\mathbf{x})$ and spurious non-payload context $\min(P(\mathbf{x}), P(\mathbf{x}_{-\mathrm{mal}}))/P(\mathbf{x})$ (\textbf{Causal SAR}). Across FPAD, FPAD-OOD, and zero-day CVE, \textbf{SecVec} attributes \textbf{94.7\%}, \textbf{93.1\%}, and \textbf{91.8\%} of its verdict confidence causally to the malicious payload (Causal SAR \textbf{5.3\% / 6.9\% / 8.2\%}). In stark contrast, \texttt{TextCNN} retains \textbf{38.9\%} (FPAD), \textbf{40.8\%} (FPAD-OOD), and \textbf{99.6\%} (zero-day CVE) of its confidence purely from non-payload context (only \textbf{0.4\%} causal payload attribution on unseen CVEs). Cross-checking under WebSpotter's own character space-masking baseline confirms the exact same collapse (TextCNN Causal SAR \textbf{24.4\% / 24.1\% / 98.9\%}; zero-day CVE payload attribution only 1.1\%).
+    \item \textbf{Inverted Benign-Whitelist Shortcut \& Neutral-HTTP Bias (Fig.~\ref{fig:spurious_shortcut}b):} After masking all malicious MSUs, \texttt{TextCNN} still alerts on \textbf{37.6\%} (FPAD), \textbf{39.6\%} (FPAD-OOD), \textbf{99.6\%} (zero-day CVE), and \textbf{97.9\%} (Wild-GitHub) of payload-free requests---versus \textbf{0.5\%}, \textbf{2.7\%}, \textbf{5.5\%}, and \textbf{28.3\%} for \textbf{SecVec}. Crucially, when fed completely neutral benign HTTP requests (\texttt{GET /x?k=1}, rightmost column), \texttt{TextCNN} alerts on \textbf{100.0\%} ($P{=}1.000$; even all-zero/space inputs yield $P{=}0.766$--$0.982$), whereas \textbf{SecVec} emits \textbf{0.0\%} alerts ($P{=}0.001$). Rather than learning attack syntax, \texttt{TextCNN} memorizes an inverted training-site whitelist (flagging any unfamiliar route or application template as malicious), directly causing its 100.0\% cross-site FPR on WCP 20k.
+    \item \textbf{Exact $2^8$ Coalitional Shapley Forensics on \texttt{CVE Test \#5680} (Fig.~\ref{fig:spurious_shortcut}c):} Evaluating all $2^8{=}256$ exact MSU coalitions on a real WordPress time-based SQLi request (\texttt{GET /wp-admin/admin.php} with \texttt{videoID=SLEEP(7)}) yields exact Shapley efficiency ($v(\emptyset){+}\sum_{j=0}^{7}\phi_j \equiv P_{\mathrm{atk}}(\mathbf{x})$) on an identical scale for both detectors. \texttt{TextCNN} places \textbf{100.0\%} of its verdict in the neutral non-whitelist prior $v(\emptyset)$ and only \textbf{+0.1\%} ($\phi_7{=}+0.0006$) on \texttt{videoID=SLEEP(7)} (deleting the exploit leaves $P_{\mathrm{atk}}{=}0.998$, no flip). Symmetrically, \textbf{SecVec} places \textbf{0.1\%} in $v(\emptyset)$, \textbf{0.0\%} across all seven benign MSUs, and \textbf{+99.7\%} strictly on \texttt{videoID=SLEEP(7)} (driven by \texttt{prim\_sql\_func=0.92} and \texttt{sub\_sqli\_time\_error=0.92}), flipping cleanly from $0.998 \to 0.001$ upon removal.
+\end{itemize}
+
 % ==============================================================================
 \section{Comparative Evaluation}
 \label{sec:compare}
@@ -295,7 +311,7 @@ Expanding from 64d (\texttt{PVec}, 68.8\% white-box) to \textbf{128d (\texttt{PV
 
 We presented \textbf{mSecVec}, a pure-CPU evaluation of \textbf{SecVec v0.3.8} across 10 security benchmarks. By centering detection and evidence attribution on an explicit, deterministic white-box Matryoshka feature space rather than site-specific lexical memorization or black-box sequence truncation, SecVec achieves 0.00\% hard-negative FPR across five developer genres, 100\% byte-span overlap on 54\,KB long-document needles, 99.1\% zero-day CVE causal deletion faithfulness, +7.7\,pp higher zero-day CVE localization F1 than WebSpotter at 3,769$\times$ lower CPU latency, and up to 5.0$\times$ stronger resistance against 20\% label poisoning---while operating at 162\,$\mu$s P50 pure-CPU latency with near-zero heap allocations (Appendices~\ref{app:perf}--\ref{app:waf}).
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 \bibitem{webspotter}
 P.~Li, F.~Mei, Y.~Wang, Z.~Liu, K.~Xu, C.~Shen, Q.~Wang, and Q.~Li, ``Achieving Interpretable DL-based Web Attack Detection through Malicious Payload Localization,'' in \emph{Proc. Network and Distributed System Security Symposium (NDSS)}, 2026.
 \bibitem{coraza}
@@ -306,6 +322,12 @@ Yaklang SecVec v0.3.8: Context-Aware Security Detection \& HTTP Traffic Intellig
 Z.~Nussbaum, J.~X.~Morris, B.~Duderstadt, and A.~Mulyar, ``Nomic Embed: Training a Reproducible Long Context Text Embedder,'' \emph{arXiv:2402.01613}, 2024.
 \bibitem{matryoshka}
 A.~Kusupati \emph{et al.}, ``Matryoshka Representation Learning,'' in \emph{Proc. NeurIPS}, 2022.
+\bibitem{warnecke2020}
+A.~Warnecke, D.~Arp, C.~Wressnegger, and K.~Rieck, ``Evaluating Explanation Methods for Deep Learning in Security,'' in \emph{Proc. IEEE EuroS\&P}, 2020.
+\bibitem{deyoung2020eraser}
+J.~DeYoung \emph{et al.}, ``ERASER: A Benchmark to Evaluate Rationalized NLP Models,'' in \emph{Proc. ACL}, 2020.
+\bibitem{arp2022dos}
+D.~Arp \emph{et al.}, ``Dos and Don'ts of Machine Learning in Computer Security,'' in \emph{Proc. USENIX Security}, 2022.
 \end{thebibliography}
 
 % ==============================================================================

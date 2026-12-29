@@ -58,7 +58,7 @@ All metrics are computed strictly from real SecVec v0.3.8 Go telemetry, exact `T
 | **Scorecard** (`Table I`) | Sec. III opening table | 6-axis comparison (Warnecke EuroS&P'20 + 2025 Mechanistic/Formal XAI) | **Tier 1** |
 | **I2** (`fig_I2_monosemantic_heatmap`) | **Integrated as Fig. 2** in `tex/main.tex` | **35.7×** 14-CWE diagonal specificity (`0.805` vs. `0.023`), **0.0018** benign→attack cross-talk (**477×** pure suppressor selectivity), **0.0061** attack→suppressor leakage, L5FO unseen recall **94.7%–100.0%** (overall **99.4%**, **90.1%–93.8%** white-box TreeSHAP) | **Integrated** |
 | **I1** (`fig_I1_bipolar_circuit`) | Upgrades Fig. 1 (Text Boxes) | Excitatory multi-encoded SQLi circuit + inhibitory SQL DDL exoneration (Coraza FP Rule 942350) + 40-twin tug-of-war | **Tier 1** |
-| **I3** (`fig_I3_spurious_shortcut`) | Pairs with Table 1 / Fig. 3 | **1.5%–10.4%** SecVec SAR vs. **29.6%–39.9%** TextCNN-IG; **98.8%** vs. **0.9%** CVE shortcut persistence; CVE `#5680` forensic strip (`1.000→0.998` vs. `1.000→0.010`) | **Tier 1** |
+| **I3** (`fig_I3_spurious_shortcut`) | **Integrated as Fig. 4** in `tex/main.tex` | Strictly symmetric 0%-location-supervision causal audit: **5.3%–8.2%** SecVec Causal SAR vs. **38.9%–99.6%** TextCNN; **100.0%** vs. **0.0%** neutral-HTTP false-alert bias; exact $2^8$ coalitional Shapley on CVE `#5680` (**+99.7%** on exploit vs. **100.0%** on baseline prior $v(\emptyset)$) | **Integrated** |
 | **I4** (`fig_I4_obfuscation_stability`) | New Sec. III-D / Sec. V-B link | **0.924–0.985** semantic threat cosine invariance across 6/7 wrappers (**0.88–0.97** Top-3 Jaccard vs. **0.00–0.20** TextCNN-IG) + orthogonal evasion forensics | **Tier 2** |
 | **I5** (`fig_I5_formal_axp_tti`) | New Sec. III-E or Appendix | **200/200** alerts formally certified with **median 2 concepts** (**98.0%** sufficiency at $k{=}3$); **+7.7 pp** zero-retraining white-box TTI vs. **−2.4 pp** opaque drift | **Tier 2** |
 | **I6** (`fig_I6_uncertainty_abstention`) | Upgrades Layer-3 / Appendix B | External-OOD error AUROC **0.796**, 173k shadow **0.0000%** false blocks (native **0.17%** `REVIEW`), and **1,000/1,000 (100%)** safe abstention on truncated HTTP captures | **Tier 2 / App.** |
@@ -69,8 +69,9 @@ All metrics are computed strictly from real SecVec v0.3.8 Go telemetry, exact `T
 # 1. Extract real Go SecVec v0.3.8 telemetry
 cd scripts/go_telemetry && go run -tags minirehs_regions main.go
 
-# 2. Compute all 6 quantitative modules -> results/interp_showcase.json
+# 2. Compute quantitative modules & authoritative 0%-supervision causal Shapley shortcut audit -> results/interp_showcase.json
 /root/.zrk/r26secvec/.venv/bin/python3 scripts/run_interp_experiments.py
+/root/.zrk/r26secvec/.venv/bin/python3 scripts/run_shapley_shortcut_audit.py
 
 # 3. Render both Core & Detailed Three-Track flowcharts (EN + ZH) and all 6 module figures
 /root/.zrk/r26secvec/.venv/bin/python3 scripts/generate_core_pipeline_flowchart.py
