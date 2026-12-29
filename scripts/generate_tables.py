@@ -64,7 +64,7 @@ def gen_tab1_longdoc_faithfulness():
         r"\multirow{2}{*}{\textbf{Method}} & \multicolumn{4}{c|}{\textbf{54\,KB Needle Overlap (Hit / Overlap)}} & \multicolumn{2}{c|}{\textbf{Wild-GitHub}} & \multicolumn{2}{c|}{\textbf{FPAD}} & \multicolumn{2}{c|}{\textbf{FPAD-OOD}} & \multicolumn{2}{c}{\textbf{CVE (Zero-Day)}} \\",
         r" & \textbf{1--8\,KB} & \textbf{8--32\,KB} & \textbf{$>$32\,KB} & \textbf{All (IoU)} & \textbf{DelFlip} & \textbf{InsKeep} & \textbf{DelFlip} & \textbf{InsKeep} & \textbf{DelFlip} & \textbf{InsKeep} & \textbf{DelFlip} & \textbf{InsKeep} \\",
         r"\midrule",
-        f"WebSpotter (TextCNN+IG) & {tc_n['by_bucket']['1-8KB']['hit']}/15 (0) & {tc_n['by_bucket']['8-32KB']['hit']}/122 (0) & {tc_n['by_bucket']['>32KB']['hit']}/63 (0) & 0/200 (0.000) & "
+        f"WebSpotter & {tc_n['by_bucket']['1-8KB']['hit']}/15 (0) & {tc_n['by_bucket']['8-32KB']['hit']}/122 (0) & {tc_n['by_bucket']['>32KB']['hit']}/63 (0) & 0/200 (0.000) & "
         f"{f3(wf['TextCNN_700_IG']['deletion_flip_rate'])} & {f3(wf['TextCNN_700_IG']['insertion_keep_rate'])} & "
         f"{f3(hf['WebSpotter_TextCNN']['FPAD']['deletion_flip_rate'])} & {f3(hf['WebSpotter_TextCNN']['FPAD']['insertion_keep_rate'])} & "
         f"{f3(hf['WebSpotter_TextCNN']['FPAD-OOD']['deletion_flip_rate'])} & {f3(hf['WebSpotter_TextCNN']['FPAD-OOD']['insertion_keep_rate'])} & "

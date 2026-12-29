@@ -128,7 +128,7 @@ def make_fig3_longdoc_and_faithfulness():
         ("FastText (Det)", get_det_rec("FastText_700"), C_TEAL, ".."),
         ("TF-IDF + LR (Det)", get_det_rec("TFIDF_LR"), C_PURPLE, "//"),
         ("TextCNN (Det)", get_det_rec("TextCNN_700"), C_BLUE, "\\\\"),
-        ("WebSpotter-IG (Span)", tc_ov, "#85C1E9", "xx"),
+        ("WebSpotter (Span)", tc_ov, "#85C1E9", "xx"),
         ("SecVec (Det+Span)", sv_ov, C_RED, ""),
     ]
     for i, (lbl, vals, col, hatch) in enumerate(series1):
@@ -137,7 +137,7 @@ def make_fig3_longdoc_and_faithfulness():
             x1 + offset, vals, width=w1, label=lbl, color=col,
             edgecolor="#222222", linewidth=0.55, hatch=hatch, alpha=0.92
         )
-        if lbl.startswith("WebSpotter-IG"):
+        if lbl.startswith("WebSpotter"):
             for bx in x1 + offset:
                 ax1.text(bx, 2.2, "0%", ha="center", va="bottom", fontsize=6.3, color="#1B4F72", fontweight="bold",
                          bbox=dict(facecolor="white", edgecolor="none", pad=0.35, alpha=0.85))
