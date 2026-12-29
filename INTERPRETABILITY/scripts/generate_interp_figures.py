@@ -369,17 +369,16 @@ def make_fig_I2(data):
 
 
 # ==============================================================================
-# FIGURE I3: Authoritative 0%-Supervision Causal Shortcut Audit + Exact Shapley
+# FIGURE I3: Authoritative 0%-Supervision Causal Shortcut Audit (WebSpotter vs. SecVec)
 # ==============================================================================
 def make_fig_I3(data):
     m3 = data["module3_spurious_shortcut"]
     cd = m3["causal_decomposition"]
-    case = m3["cve_case_exact_shapley"]
     d2_main = json.load(open("/root/.zrk/r26secvec/mSecVec/results/exp2_explainability.json"))
     wf = d2_main["part_b_longdoc_wild"]["wild_faithfulness"]
 
-    fig = plt.figure(figsize=(8.6, 5.55))
-    gs = gridspec.GridSpec(2, 2, height_ratios=[1.02, 1.02], width_ratios=[1.02, 1.15], hspace=0.58, wspace=0.34)
+    fig = plt.figure(figsize=(8.4, 3.05))
+    gs = gridspec.GridSpec(1, 2, width_ratios=[1.05, 1.15], wspace=0.34)
 
     # ---- Panel (a): Unified 0%-Supervision Causal Confidence Decomposition (ERASER) ----
     ax1 = fig.add_subplot(gs[0, 0])
@@ -389,7 +388,7 @@ def make_fig_I3(data):
     for ds in ds_list:
         sv = cd[ds]["SecVec"]
         tc = cd[ds]["TextCNN"]
-        bar_labels.extend([f"{ds_disp[ds]}\nSecVec", f"{ds_disp[ds]}\nTextCNN"])
+        bar_labels.extend([f"{ds_disp[ds]}\nSecVec", f"{ds_disp[ds]}\nWebSpotter"])
         pay_v.extend([sv["causal_payload_pct"], tc["causal_payload_pct"]])
         sar_v.extend([sv["causal_sar_pct"], tc["causal_sar_pct"]])
 
@@ -404,23 +403,23 @@ def make_fig_I3(data):
     for yp, pv, sv_r in zip(y_pos, pay_v, sar_v):
         if pv >= 18.0:
             ax1.text(pv / 2.0, yp, f"{pv:.1f}%", ha="center", va="center",
-                     fontsize=6.2, color="white", fontweight="bold")
+                     fontsize=6.3, color="white", fontweight="bold")
         if sv_r >= 22.0:
             ax1.text(pv + sv_r / 2.0, yp, f"{sv_r:.1f}%", ha="center", va="center",
-                     fontsize=6.1, color="#1A202C", fontweight="bold")
-        ax1.text(102.0, yp, f"SAR: {sv_r:.1f}%", ha="left", va="center", fontsize=6.2,
+                     fontsize=6.2, color="#1A202C", fontweight="bold")
+        ax1.text(102.0, yp, f"SAR: {sv_r:.1f}%", ha="left", va="center", fontsize=6.3,
                  color=C_CRIMSON if sv_r > 20.0 else C_TEAL, fontweight="bold")
 
     ax1.set_yticks(y_pos)
-    ax1.set_yticklabels(bar_labels, fontsize=6.5)
+    ax1.set_yticklabels(bar_labels, fontsize=6.6)
     ax1.invert_yaxis()
     ax1.set_xlim(0, 134)
     ax1.set_xticks([0, 25, 50, 75, 100])
     ax1.set_xticklabels(["0%", "25%", "50%", "75%", "100%"])
-    ax1.set_title("(a) Causal Confidence Decomposition (0% Loc. Labels)", fontsize=7.9, fontweight="bold", pad=22)
+    ax1.set_title("(a) Causal Confidence Decomposition (0% Loc. Labels)", fontsize=8.0, fontweight="bold", pad=22)
     style_ax(ax1, grid_axis="x")
     ax1.legend(loc="lower center", bbox_to_anchor=(0.46, 1.01), ncol=2, frameon=True,
-               edgecolor="#CBD5E0", fontsize=5.9, handlelength=1.0, columnspacing=0.6)
+               edgecolor="#CBD5E0", fontsize=6.0, handlelength=1.0, columnspacing=0.6)
 
     # ---- Panel (b): Payload-Free Alert Persistence & Neutral-HTTP Baseline ----
     ax2 = fig.add_subplot(gs[0, 1])
@@ -444,96 +443,23 @@ def make_fig_I3(data):
     gap2 = 0.03
     ax2.axvspan(3.55, 4.45, color="#EBF5FB", alpha=0.72, zorder=0)
     ax2.bar(x2 - w2 / 2 - gap2 / 2, tc_res, width=w2, color=C_BLUE, edgecolor="#1A202C", lw=0.6, hatch="//", alpha=0.88,
-            label="WebSpotter (TextCNN)")
+            label="WebSpotter")
     ax2.bar(x2 + w2 / 2 + gap2 / 2, sv_res, width=w2, color=C_CRIMSON, edgecolor="#1A202C", lw=0.6, alpha=0.93,
-            label="SecVec (HTTPDetector)")
+            label="SecVec")
     for xi, v1, v2 in zip(x2, tc_res, sv_res):
         ax2.text(xi - w2 / 2 - gap2 / 2, v1 + 2.0, f"{v1:.1f}%", ha="center", va="bottom",
-                 fontsize=5.8, fontweight="bold", color=C_BLUE)
+                 fontsize=6.0, fontweight="bold", color=C_BLUE)
         ax2.text(xi + w2 / 2 + gap2 / 2 + 0.04, v2 + 2.0, f"{v2:.1f}%", ha="center", va="bottom",
-                 fontsize=5.8, fontweight="bold", color=C_CRIMSON)
+                 fontsize=6.0, fontweight="bold", color=C_CRIMSON)
 
     ax2.set_xticks(x2)
-    ax2.set_xticklabels(b_ds, fontsize=6.6)
-    ax2.set_ylabel("Alert Rate w/o Payload (%)", fontsize=7.6)
+    ax2.set_xticklabels(b_ds, fontsize=6.7)
+    ax2.set_ylabel("Alert Rate w/o Payload (%)", fontsize=7.8)
     ax2.set_ylim(0, 118)
-    ax2.set_title("(b) Payload-Free Alert Persistence & Neutral Baseline", fontsize=7.9, fontweight="bold", pad=22)
+    ax2.set_title("(b) Payload-Free Alert Persistence & Neutral Baseline", fontsize=8.0, fontweight="bold", pad=22)
     style_ax(ax2, grid_axis="y")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=True,
-               edgecolor="#CBD5E0", fontsize=6.0, handlelength=1.1, columnspacing=0.7)
-
-    # ---- Panel (c): Multi-CVE Exact 2^L Coalitional Shapley Strip (Zero-Value Fields Omitted) ----
-    ax3 = fig.add_subplot(gs[1, :])
-    cases = m3["cve_cases_exact_shapley"]
-    n_cases = len(cases)
-
-    # Each CVE displays ONLY non-zero components: Baseline Prior v(empty) and True Exploit MSU
-    # (all benign MSUs have 0.0% exact Shapley contribution and are omitted for high information density)
-    group_pitch = 2.45
-    slot_gap = 0.92
-    w3 = 0.34
-    bar_gap = 0.03
-
-    tc_labeled = False
-    sv_labeled = False
-    tick_xs, tick_lbls = [], []
-
-    for ci, c in enumerate(cases):
-        gx = ci * group_pitch
-        x_prior = gx
-        x_expl = gx + slot_gap
-        mj = c["mal_idx"]
-
-        tc_p = max(0.0, c["textcnn_v_empty"] * 100.0)
-        sv_p = max(0.0, c["secvec_v_empty"] * 100.0)
-        tc_e = max(0.0, c["textcnn_shapley_raw"][mj] * 100.0)
-        sv_e = max(0.0, c["secvec_shapley_raw"][mj] * 100.0)
-
-        # Subtle background bands for Prior (pale blue) vs Exploit (pale red)
-        ax3.axvspan(x_prior - 0.43, x_prior + 0.43, color="#EBF5FB", alpha=0.80, zorder=0)
-        ax3.axvspan(x_expl - 0.43, x_expl + 0.43, color="#FADBD8", alpha=0.58, zorder=0)
-        if ci > 0:
-            ax3.axvline(gx - (group_pitch - slot_gap) / 2.0, color="#CBD5E0", linestyle="--", lw=0.85, zorder=1)
-
-        # Plot bars for Prior and Exploit
-        for sx, vt, vs in ((x_prior, tc_p, sv_p), (x_expl, tc_e, sv_e)):
-            ax3.bar(sx - w3 / 2 - bar_gap / 2, vt, width=w3, color=C_BLUE, edgecolor="#1A202C",
-                    lw=0.6, hatch="//", alpha=0.88,
-                    label="WebSpotter (TextCNN)" if not tc_labeled else None)
-            ax3.bar(sx + w3 / 2 + bar_gap / 2, vs, width=w3, color=C_CRIMSON, edgecolor="#1A202C",
-                    lw=0.6, alpha=0.94,
-                    label="SecVec (HTTPDetector)" if not sv_labeled else None)
-            tc_labeled = True
-            sv_labeled = True
-            ax3.text(sx - w3 / 2 - bar_gap / 2, vt + 2.0, f"{vt:.1f}%", ha="center", va="bottom",
-                     fontsize=5.8, color=C_BLUE, fontweight="bold")
-            ax3.text(sx + w3 / 2 + bar_gap / 2 + 0.03, vs + 2.0, f"{vs:.1f}%", ha="center", va="bottom",
-                     fontsize=5.8, color=C_CRIMSON, fontweight="bold")
-
-        tick_xs.extend([x_prior, x_expl])
-        tick_lbls.extend(["$v(\\emptyset)$", "Exploit"])
-
-        # Compact 2-line CVE header directly below each pair (zero clutter!)
-        mid_x = (x_prior + x_expl) / 2.0
-        n_omitted = c["num_benign_zero"]
-        ax3.text(mid_x, -20.5, f"{c['display_title']} ({c['display_loc']})",
-                 ha="center", va="top", fontsize=6.4, fontweight="bold", color="#1A202C", clip_on=False)
-        ax3.text(mid_x, -30.5, f"{c['display_payload']}",
-                 ha="center", va="top", fontsize=5.6, family="monospace", color="#7B241C", clip_on=False)
-
-    ax3.set_xticks(tick_xs)
-    ax3.set_xticklabels(tick_lbls, fontsize=6.1, fontweight="bold")
-    for k_t, t_obj in enumerate(ax3.get_xticklabels()):
-        t_obj.set_color(C_BLUE if k_t % 2 == 0 else C_CRIMSON)
-
-    ax3.set_xlim(-0.62, (n_cases - 1) * group_pitch + slot_gap + 0.62)
-    ax3.set_ylabel("Exact Shapley Contribution\nto $P_{\\mathrm{atk}}$ (%)", fontsize=7.6)
-    ax3.set_ylim(0, 118)
-    ax3.set_title("(c) Exact $2^L$ Coalitional Shapley Across Five Zero-Day CVE Families & Carriers (All 0.0% Benign MSUs Omitted)",
-                  fontsize=7.8, fontweight="bold", pad=22)
-    style_ax(ax3, grid_axis="y")
-    ax3.legend(loc="lower center", bbox_to_anchor=(0.50, 1.01), ncol=2, frameon=True,
-               edgecolor="#CBD5E0", facecolor="white", framealpha=0.95, fontsize=6.2, columnspacing=1.2)
+               edgecolor="#CBD5E0", fontsize=6.3, handlelength=1.2, columnspacing=1.0)
 
     save_fig(fig, "fig_I3_spurious_shortcut")
 
@@ -560,7 +486,7 @@ def make_fig_I4(data):
 
     ax1.bar(x - w, sv_cos, width=w, color=C_CRIMSON, edgecolor="#1A202C", lw=0.55, label="SecVec Threat Concept Cosine")
     ax1.bar(x,     sv_jac, width=w, color=C_AMBER,   edgecolor="#1A202C", lw=0.55, hatch="..", alpha=0.92, label="SecVec Top-3 Concept Jaccard")
-    ax1.bar(x + w, ig_jac, width=w, color=C_BLUE,    edgecolor="#1A202C", lw=0.55, hatch="//", alpha=0.88, label="TextCNN-IG Top-3 Token Jaccard")
+    ax1.bar(x + w, ig_jac, width=w, color=C_BLUE,    edgecolor="#1A202C", lw=0.55, hatch="//", alpha=0.88, label="WebSpotter Top-3 Token Jaccard")
 
     for xi, c, j2 in zip(x, sv_cos, ig_jac):
         ax1.text(xi - w, c + 1.8, f"{c:.0f}", ha="center", va="bottom", fontsize=5.9, fontweight="bold", color=C_CRIMSON)
@@ -644,7 +570,7 @@ def make_fig_I5(data):
 
     ax1.plot(ks, sv_suff, "-o",  color=C_CRIMSON, label="SecVec AXP Sufficiency (200 Benign BGs)")
     ax1.plot(ks, sv_del,  "--s", color=C_AMBER,   label="SecVec Deletion Flip (Comprehensiveness)")
-    ax1.plot(ks, ig_cve,  ":^",  color=C_BLUE,    label="TextCNN-IG Deletion Flip (Zero-Day CVE)")
+    ax1.plot(ks, ig_cve,  ":^",  color=C_BLUE,    label="WebSpotter Deletion Flip (Zero-Day CVE)")
 
     ax1.axhline(95.0, color=C_TEAL, linestyle=":", linewidth=0.95, alpha=0.85)
     ax1.text(0.85, 96.8, "95% Cert.", ha="left", va="bottom", fontsize=6.0, color=C_TEAL, fontweight="bold")
@@ -655,7 +581,7 @@ def make_fig_I5(data):
     ax1.annotate("k=3: 98.0%", xy=(3, sv_suff[2]), xytext=(3.65, 105.5),
                  fontsize=6.3, fontweight="bold", color=C_CRIMSON,
                  arrowprops=dict(arrowstyle="->", color=C_CRIMSON, lw=0.85))
-    ax1.text(4.8, 5.2, "TextCNN-IG flat at 1.0% even at k=8 MSUs", fontsize=6.0, color=C_BLUE, fontweight="bold", ha="center")
+    ax1.text(4.8, 5.2, "WebSpotter flat at 1.0% even at k=8 MSUs", fontsize=6.0, color=C_BLUE, fontweight="bold", ha="center")
 
     cert_txt = (
         "Formal AXP Certificate (200/200 Certified):\n"
