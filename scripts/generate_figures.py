@@ -2,16 +2,15 @@
 """
 Generate publication-grade vector PDF/PNG figures for the mSecVec evaluation report.
 
-Clean sequential numbering matching tex/main.tex (9 figures total, zero redundancy):
+Clean sequential numbering matching tex/main.tex (8 figures total, zero redundancy):
   Fig. 1 (Sec. III-A): Full-Corpus Native SecVec Interpretability Audit (45,966 Alerts, 0% MSU Labels)
   Fig. 2 (Sec. III-B): Global White-Box Monosemanticity & Open-Set L5FO TreeSHAP (INTERPRETABILITY I2)
-  Fig. 3 (Sec. III-C): Post-Perturbation Core-Attribution Breakdown Under Deletion & Insertion (Replaces old Fig. 3 & Fig. 4)
-  Fig. 4 (Sec. IV-A) : Hard-Negative Genre FPR & Multi-Class / External-OOD / Open-Set L5FO F1
-  Fig. 5 (Sec. V-A)  : Detection-Level Label Poisoning Robustness (Raw F1 & Causal Attribution Verification)
-  Fig. 6 (Sec. V-B)  : Causally Verified 7-Transform Obfuscation Evasion & Paired Benign-Wrapper / Syntax Twins
-  Fig. 7 (Sec. VI)   : Payload White-Box Feature Groups (+ Null-Boundary Integrity) & Multi-Field HTTP Context Ablation
-  Fig. 8 (Appendix A): Native Emitted Wire-Span Compactness & HTTP Carrier Breakdown (44,299 HTTP Alerts)
-  Fig. 9 (Appendix B): Pure-CPU Single-Thread Latency & Multi-Core Scaling
+  Fig. 3 (Sec. IV-A) : Hard-Negative Genre FPR & Multi-Class / External-OOD / Open-Set L5FO F1
+  Fig. 4 (Sec. V-A)  : Detection-Level Label Poisoning Robustness (Raw F1 & Causal Attribution Verification)
+  Fig. 5 (Sec. V-B)  : Causally Verified 7-Transform Obfuscation Evasion & Paired Benign-Wrapper / Syntax Twins
+  Fig. 6 (Sec. VI)   : Payload White-Box Feature Groups (+ SecSHAP & Null-Boundary Integrity) & Multi-Field HTTP Context Ablation
+  Fig. 7 (Appendix A): Native Emitted Wire-Span Compactness & HTTP Carrier Breakdown (44,299 HTTP Alerts)
+  Fig. 8 (Appendix B): Pure-CPU Single-Thread Latency & Multi-Core Scaling
 """
 import glob
 import json
@@ -160,129 +159,8 @@ def make_fig2_monosemantic_l5fo():
     print(f"  [Saved] {os.path.join(FIG_DIR, 'fig2_monosemantic_l5fo.pdf')}")
 
 
-def make_fig3_faithfulness_attribution():
-    """Fig. 3 (Sec III-C): Post-Perturbation Core-Attribution Breakdown Under Deletion & Insertion."""
-    fa = json.load(open(os.path.join(RES_DIR, "faithfulness_attribution_audit.json")))
-    ds_keys = ["Wild-GitHub", "FPAD", "FPAD-OOD", "CVE"]
-    ds_lbls = ["Wild-GH", "FPAD", "FPAD-OOD", "CVE 0-Day"]
-
-    def extract(method, ds):
-        r = fa[method][ds]
-        ev = float(r["evaluated"])
-        src = r["space_baseline"] if (method == "WebSpotter" and ds != "Wild-GitHub") else r
-        return {
-            "del_true_ben": src["del_benign_true_innocence"] / ev * 100.0,
-            "del_wl_ben": src["del_benign_spurious_wl"] / ev * 100.0,
-            "del_res_mal": src["del_mal_residual_payload"] / ev * 100.0,
-            "del_bias_mal": src["del_mal_spurious_bias"] / ev * 100.0,
-            "ins_true_pay": src["ins_mal_true_payload_keep"] / ev * 100.0,
-            "ins_mask_art": src["ins_mal_spurious_mask_art"] / ev * 100.0,
-            "ins_drop": src["ins_benign_drop"] / ev * 100.0,
-        }
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.65, 3.32))
-    fig.subplots_adjust(wspace=0.29, top=0.73, bottom=0.18)
-
-    # Paired bar x-positions: 4 groups, each with WS (left) and SV (right)
-    centers = np.arange(len(ds_keys)) * 1.24
-    w = 0.42
-    x_ws = centers - 0.24
-    x_sv = centers + 0.24
-
-    # ---- Panel (a): Deletion Regime (x_del) ----
-    del_cats = [
-        ("del_true_ben", "Benign: True Innocence", C_EMERALD, "", "white"),
-        ("del_wl_ben", "Benign: Spurious Whitelist", C_AMBER, "///", "#4A2300"),
-        ("del_res_mal", "Malicious: Residual Payload", "#2E86C1", "", "white"),
-        ("del_bias_mal", "Malicious: Spurious Bias", C_CRIMSON, "xxx", "white"),
-    ]
-    for is_sv, xs in [(False, x_ws), (True, x_sv)]:
-        mname = "SecVec" if is_sv else "WebSpotter"
-        bottoms = np.zeros(len(ds_keys))
-        for ci, (k, lbl, col, hatch, txt_col) in enumerate(del_cats):
-            vals = np.array([extract(mname, ds)[k] for ds in ds_keys])
-            ax1.bar(
-                xs, vals, width=w, bottom=bottoms,
-                color=col, edgecolor="#222222", linewidth=0.55, hatch=hatch, alpha=0.94,
-                label=lbl if is_sv else None, zorder=3,
-            )
-            for xi, b0, v in zip(xs, bottoms, vals):
-                if v >= 15.0:
-                    y_txt = b0 + v / 2.0 + (4.0 if (not is_sv and v > 85) else (-4.0 if (is_sv and v > 85) else 0.0))
-                    s_lbl = "100%" if v >= 99.95 else f"{v:.1f}%"
-                    ax1.text(xi, y_txt, s_lbl, ha="center", va="center",
-                             fontsize=5.2, fontweight="bold", color=txt_col, zorder=5,
-                             bbox=dict(facecolor=col, edgecolor="none", pad=0.22, alpha=0.84) if hatch else None)
-            bottoms += vals
-
-    # Subtle group separators & WS / SV sub-labels
-    for c_i in range(len(centers) - 1):
-        ax1.axvline((centers[c_i] + centers[c_i + 1]) / 2.0, color="#D5D8DC", linestyle=":", linewidth=0.75, zorder=1)
-    for xi_w, xi_s in zip(x_ws, x_sv):
-        ax1.text(xi_w, -3.0, "WS", ha="center", va="top", fontsize=6.0, fontweight="bold", color="#34495E")
-        ax1.text(xi_s, -3.0, "SV", ha="center", va="top", fontsize=6.0, fontweight="bold", color=C_EMERALD)
-
-    ax1.set_xticks(centers)
-    ax1.set_xticklabels(ds_lbls, fontsize=7.0)
-    ax1.tick_params(axis="x", pad=12, length=0)
-    ax1.set_ylabel("Share of Evaluated Alerts (%)")
-    ax1.set_ylim(0, 106)
-    ax1.set_yticks([0, 20, 40, 60, 80, 100])
-    ax1.set_xlabel("(a) Deletion Regime ($\\mathbf{x}_{\\mathrm{del}}$): Verdict Core Attribution", fontsize=8.0, labelpad=4)
-    style_ax(ax1, "y")
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, 1.03), ncol=2, frameon=True,
-               edgecolor="#888888", fontsize=5.6, handlelength=1.1, columnspacing=0.5)
-
-    # ---- Panel (b): Insertion Regime (x_ins) ----
-    ins_cats = [
-        ("ins_true_pay", "Malicious: True Kept-Payload", C_TEAL, "", "white"),
-        ("ins_mask_art", "Malicious: Mask/Bias Artifact", C_CRIMSON, "xxx", "white"),
-        ("ins_drop", "Benign: Dropped (1$-$InsKeep)", "#BDC3C7", "", "#222222"),
-    ]
-    for is_sv, xs in [(False, x_ws), (True, x_sv)]:
-        mname = "SecVec" if is_sv else "WebSpotter"
-        bottoms = np.zeros(len(ds_keys))
-        for k, lbl, col, hatch, txt_col in ins_cats:
-            vals = np.array([extract(mname, ds)[k] for ds in ds_keys])
-            ax2.bar(
-                xs, vals, width=w, bottom=bottoms,
-                color=col, edgecolor="#222222", linewidth=0.55, hatch=hatch, alpha=0.94,
-                label=lbl if is_sv else None, zorder=3,
-            )
-            for xi, b0, v in zip(xs, bottoms, vals):
-                if v >= 15.0:
-                    y_txt = b0 + v / 2.0 + (6.0 if not is_sv else -6.0)
-                    s_lbl = "100%" if v >= 99.95 else f"{v:.1f}%"
-                    ax2.text(xi, y_txt, s_lbl, ha="center", va="center",
-                             fontsize=5.2, fontweight="bold", color=txt_col, zorder=5,
-                             bbox=dict(facecolor=col, edgecolor="none", pad=0.22, alpha=0.84) if hatch else None)
-            bottoms += vals
-
-    # Highlight that WebSpotter's Raw InsKeep = 1.000 across all 4 benchmarks yet 99.4-100% spurious!
-    for xi_w in x_ws:
-        ax2.text(xi_w, 101.2, "Raw 1.0", ha="center", va="bottom", fontsize=5.2, fontweight="bold", color=C_CRIMSON)
-    for c_i in range(len(centers) - 1):
-        ax2.axvline((centers[c_i] + centers[c_i + 1]) / 2.0, color="#D5D8DC", linestyle=":", linewidth=0.75, zorder=1)
-    for xi_w, xi_s in zip(x_ws, x_sv):
-        ax2.text(xi_w, -3.0, "WS", ha="center", va="top", fontsize=6.0, fontweight="bold", color="#34495E")
-        ax2.text(xi_s, -3.0, "SV", ha="center", va="top", fontsize=6.0, fontweight="bold", color=C_TEAL)
-
-    ax2.set_xticks(centers)
-    ax2.set_xticklabels(ds_lbls, fontsize=7.0)
-    ax2.tick_params(axis="x", pad=12, length=0)
-    ax2.set_ylabel("Share of Evaluated Alerts (%)")
-    ax2.set_ylim(0, 109)
-    ax2.set_yticks([0, 20, 40, 60, 80, 100])
-    ax2.set_xlabel("(b) Insertion Regime ($\\mathbf{x}_{\\mathrm{ins}}$): InsKeep Attribution", fontsize=8.0, labelpad=4)
-    style_ax(ax2, "y")
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.52, 1.03), ncol=2, frameon=True,
-               edgecolor="#888888", fontsize=5.6, handlelength=1.1, columnspacing=0.5)
-
-    save_fig(fig, "fig3_faithfulness_attribution")
-
-
-def make_fig4_hardneg_and_ood():
-    """Fig. 4 (Sec IV-A): Hard-Negative 5-Genre FPR & Multi-Class / OOD / Open-Set L5FO F1."""
+def make_fig3_hardneg_and_ood():
+    """Fig. 3 (Sec IV-A): Hard-Negative 5-Genre FPR & Multi-Class / OOD / Open-Set L5FO F1."""
     d1 = json.load(open(os.path.join(RES_DIR, "exp1_offline_detection.json")))
     wh = d1["part_a_wild"]["wild_holdout"]
     ext = d1["part_a_wild"]["external_ood"]
@@ -342,11 +220,11 @@ def make_fig4_hardneg_and_ood():
     style_ax(ax2, "y")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=3, frameon=True, edgecolor="#888888", fontsize=6.3, handlelength=1.2, columnspacing=0.6)
 
-    save_fig(fig, "fig4_hardneg_and_ood")
+    save_fig(fig, "fig3_hardneg_and_ood")
 
 
-def make_fig5_poisoning_robustness():
-    """Fig. 5 (Sec V-A): Label Poisoning Robustness — Wild-GitHub F1 Decay & Causal Grounding vs. Raw Illusion."""
+def make_fig4_poisoning_robustness():
+    """Fig. 4 (Sec V-A): Label Poisoning Robustness — Wild-GitHub F1 Decay & Causal Grounding vs. Raw Illusion."""
     d3 = json.load(open(os.path.join(RES_DIR, "exp3_robustness.json")))
     ca = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))
     pa = d3["part_a_detection_poisoning"]
@@ -416,11 +294,11 @@ def make_fig5_poisoning_robustness():
     style_ax(ax2, "y")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True, edgecolor="#888888", fontsize=5.7, handlelength=1.1, columnspacing=0.5)
 
-    save_fig(fig, "fig5_poisoning_robustness")
+    save_fig(fig, "fig4_poisoning_robustness")
 
 
-def make_fig6_evasion_and_twins():
-    """Fig. 6 (Sec V-B): Causally Verified 7-Transform Obfuscation Evasion & Paired Wrapper/Twin FPR."""
+def make_fig5_evasion_and_twins():
+    """Fig. 5 (Sec V-B): Causally Verified 7-Transform Obfuscation Evasion & Paired Wrapper/Twin FPR."""
     d3 = json.load(open(os.path.join(RES_DIR, "exp3_robustness.json")))
     ev_ca = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))["part3_evasion_benign_wrappers"]
     tw = d3["part_c_evasion_twins"]["protocol_twins"]
@@ -501,11 +379,11 @@ def make_fig6_evasion_and_twins():
     style_ax(ax2, "y")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=3, frameon=True, edgecolor="#888888", fontsize=5.9, handlelength=1.1, columnspacing=0.5)
 
-    save_fig(fig, "fig6_evasion_and_twins")
+    save_fig(fig, "fig5_evasion_and_twins")
 
 
-def make_fig7_whitebox_ablation():
-    """Fig. 7 (Sec VI): Payload White-Box Feature Groups (Detection + SecSHAP + Null Integrity) & HTTP Context Ablation."""
+def make_fig6_whitebox_ablation():
+    """Fig. 6 (Sec VI): Payload White-Box Feature Groups (Detection + SecSHAP + Null Integrity) & HTTP Context Ablation."""
     d5 = json.load(open(os.path.join(RES_DIR, "exp5_ablation.json")))
     ca4 = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))["part4_ablation_causal"]
     wp = d5["whitebox_payload_ablation"]
@@ -576,11 +454,11 @@ def make_fig7_whitebox_ablation():
     style_ax(ax2, "y")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True, edgecolor="#888888", fontsize=5.9, handlelength=1.1, columnspacing=0.5)
 
-    save_fig(fig, "fig7_whitebox_ablation")
+    save_fig(fig, "fig6_whitebox_ablation")
 
 
-def make_fig8_span_compactness_carriers():
-    """Fig. 8 (Appendix A): Emitted Wire-Span Compactness & Native HTTP Carrier Breakdown (44,299 HTTP Alerts)."""
+def make_fig7_span_compactness_carriers():
+    """Fig. 7 (Appendix A): Emitted Wire-Span Compactness & Native HTTP Carrier Breakdown (44,299 HTTP Alerts)."""
     audit = json.load(open(os.path.join(RES_DIR, "native_explainability_audit.json")))
     cmap = {c["name"]: c for c in audit["corpora"]}
     agg_h = audit["aggregate_http"]
@@ -637,11 +515,11 @@ def make_fig8_span_compactness_carriers():
     style_ax(ax2, "x")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=4, frameon=True, edgecolor="#888888", fontsize=5.9, handlelength=0.95, columnspacing=0.55)
 
-    save_fig(fig, "fig8_span_compactness_carriers")
+    save_fig(fig, "fig7_span_compactness_carriers")
 
 
-def make_fig9_latency_and_scaling():
-    """Fig. 9 (Appendix B): Pure-CPU Single-Thread Latency (log scale) & Multi-Core Scaling."""
+def make_fig8_latency_and_scaling():
+    """Fig. 8 (Appendix B): Pure-CPU Single-Thread Latency (log scale) & Multi-Core Scaling."""
     d4 = json.load(open(os.path.join(RES_DIR, "exp4_online_monitoring.json")))
     sv_s, sv_p, cor, py, sc = d4["secvec_http_single"], d4["secvec_payload_single"], d4["coraza_b12_single"], d4["python_ml_dl_single_thread"], d4["secvec_http_scaling"]
 
@@ -692,23 +570,22 @@ def make_fig9_latency_and_scaling():
     style_ax(ax2, "both")
     ax2.legend(loc="center right", bbox_to_anchor=(0.985, 0.28), ncol=1, frameon=True, edgecolor="#888888", fontsize=6.2, handlelength=1.6, framealpha=0.95)
 
-    save_fig(fig, "fig9_latency_and_scaling")
+    save_fig(fig, "fig8_latency_and_scaling")
 
 
 def main():
     for old in glob.glob(os.path.join(FIG_DIR, "*")):
         if old.endswith((".pdf", ".png")):
             os.remove(old)
-    print("Generating top-conference mSecVec figures (9 figures, zero redundancy)...")
+    print("Generating top-conference mSecVec figures (8 figures, zero redundancy)...")
     make_fig1_native_explainability_corpus()
     make_fig2_monosemantic_l5fo()
-    make_fig3_faithfulness_attribution()
-    make_fig4_hardneg_and_ood()
-    make_fig5_poisoning_robustness()
-    make_fig6_evasion_and_twins()
-    make_fig7_whitebox_ablation()
-    make_fig8_span_compactness_carriers()
-    make_fig9_latency_and_scaling()
+    make_fig3_hardneg_and_ood()
+    make_fig4_poisoning_robustness()
+    make_fig5_evasion_and_twins()
+    make_fig6_whitebox_ablation()
+    make_fig7_span_compactness_carriers()
+    make_fig8_latency_and_scaling()
     print("[DONE] Figures generated in", FIG_DIR)
 
 
