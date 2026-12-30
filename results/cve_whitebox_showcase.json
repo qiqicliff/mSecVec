@@ -1,0 +1,1172 @@
+[
+  {
+    "tag": "CVE-2022-32028",
+    "source": "CVE (Zero-Day)",
+    "raw_input": "GET /tienda1/admin/manage_user.php?id=-1%20union%20select%201,md5(999999999),3,4,5--+ HTTP/1.1\r\nHost: target.local\r\n\r\n",
+    "raw_len": 118,
+    "span_start": 38,
+    "span_end": 85,
+    "emitted_span": "-1%20union%20select%201,md5(999999999),3,4,5--+",
+    "location": "query",
+    "container": "query",
+    "component": "value",
+    "layers": 1,
+    "decoded": true,
+    "chain": "sql_union_core",
+    "pred_label": "AtkSQLi",
+    "cwe": "CWE-89",
+    "attack_id": "T1190",
+    "is_attack": true,
+    "risk_score": 0.9998410283930892,
+    "masked_risk": 0.0007139061562260867,
+    "proto_sim": 0.945359,
+    "cf_zeroed": true,
+    "activated_wb": [
+      {
+        "index": 82,
+        "name": "multi_prim_confirm",
+        "group": "t2_ext_payload",
+        "value": 0.7416199,
+        "contribution": 1.9852566,
+        "driver_rank": 1
+      },
+      {
+        "index": 24,
+        "name": "prim_sql_dml",
+        "group": "t1_attack_primitive",
+        "value": 1,
+        "contribution": 1.2507397,
+        "driver_rank": 2
+      },
+      {
+        "index": 64,
+        "name": "sub_sqli_union_stack",
+        "group": "t2_ext_payload",
+        "value": 0.92,
+        "contribution": 1.1844442,
+        "driver_rank": 3
+      },
+      {
+        "index": 25,
+        "name": "prim_sql_func",
+        "group": "t1_attack_primitive",
+        "value": 0.92,
+        "contribution": 1.1718966,
+        "driver_rank": 4
+      },
+      {
+        "index": 15,
+        "name": "token_switch_rate",
+        "group": "t1_scale_entropy",
+        "value": 0.6695652,
+        "contribution": 0.5808062,
+        "driver_rank": 5
+      },
+      {
+        "index": 20,
+        "name": "comment_null_signal",
+        "group": "t1_encoding_syntax",
+        "value": 0.55,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 9,
+        "name": "shannon_entropy",
+        "group": "t1_scale_entropy",
+        "value": 0.52531064,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 8,
+        "name": "payload_len_log",
+        "group": "t1_scale_entropy",
+        "value": 0.4653999,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 17,
+        "name": "nested_encode_depth",
+        "group": "t1_encoding_syntax",
+        "value": 0.45,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 23,
+        "name": "head_tail_diverge",
+        "group": "t1_encoding_syntax",
+        "value": 0.39492753,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 11,
+        "name": "symbol_richness",
+        "group": "t1_scale_entropy",
+        "value": 0.3,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 16,
+        "name": "url_encode_density",
+        "group": "t1_encoding_syntax",
+        "value": 0.28723404,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 65,
+        "name": "sub_sqli_time_error",
+        "group": "t2_ext_payload",
+        "value": 0.28,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 12,
+        "name": "symbol_density",
+        "group": "t1_scale_entropy",
+        "value": 0.27659574,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 14,
+        "name": "repeat_run_ratio",
+        "group": "t1_scale_entropy",
+        "value": 0.19565217,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 19,
+        "name": "bracket_nesting",
+        "group": "t1_encoding_syntax",
+        "value": 0.14,
+        "contribution": 0,
+        "driver_rank": 0
+      }
+    ],
+    "total_wb_count": 16
+  },
+  {
+    "tag": "CVE-2023-33584",
+    "source": "CVE (Zero-Day)",
+    "raw_input": "POST /enrollment/ajax.php?action=login HTTP/1.1\r\nHost: target.local\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 60\r\n\r\nusername='+or+1%3D1+%23\u0026password=2h8HiBo0Crkb1J2njHfvbhk5JYa",
+    "raw_len": 200,
+    "span_start": 149,
+    "span_end": 163,
+    "emitted_span": "'+or+1%3D1+%23",
+    "location": "body",
+    "container": "form",
+    "component": "value",
+    "layers": 1,
+    "decoded": true,
+    "chain": "sql_quote_taut",
+    "pred_label": "AtkSQLi",
+    "cwe": "CWE-89",
+    "attack_id": "T1190",
+    "is_attack": true,
+    "risk_score": 0.9997846950520956,
+    "masked_risk": 0.0005036730990974344,
+    "proto_sim": 0.9626064,
+    "cf_zeroed": true,
+    "activated_wb": [
+      {
+        "index": 82,
+        "name": "multi_prim_confirm",
+        "group": "t2_ext_payload",
+        "value": 0.8668498,
+        "contribution": 2.334423,
+        "driver_rank": 1
+      },
+      {
+        "index": 26,
+        "name": "prim_tautology",
+        "group": "t1_attack_primitive",
+        "value": 1,
+        "contribution": 1.1267682,
+        "driver_rank": 2
+      },
+      {
+        "index": 83,
+        "name": "short_probe_risk",
+        "group": "t2_ext_payload",
+        "value": 0.9,
+        "contribution": 1.1095283,
+        "driver_rank": 3
+      },
+      {
+        "index": 15,
+        "name": "token_switch_rate",
+        "group": "t1_scale_entropy",
+        "value": 1,
+        "contribution": 1.1085535,
+        "driver_rank": 4
+      },
+      {
+        "index": 18,
+        "name": "quote_imbalance",
+        "group": "t1_encoding_syntax",
+        "value": 0.75142854,
+        "contribution": 0.4638443,
+        "driver_rank": 5
+      },
+      {
+        "index": 16,
+        "name": "url_encode_density",
+        "group": "t1_encoding_syntax",
+        "value": 0.64285713,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 20,
+        "name": "comment_null_signal",
+        "group": "t1_encoding_syntax",
+        "value": 0.55,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 17,
+        "name": "nested_encode_depth",
+        "group": "t1_encoding_syntax",
+        "value": 0.45,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 12,
+        "name": "symbol_density",
+        "group": "t1_scale_entropy",
+        "value": 0.42857143,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 23,
+        "name": "head_tail_diverge",
+        "group": "t1_encoding_syntax",
+        "value": 0.42857143,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 9,
+        "name": "shannon_entropy",
+        "group": "t1_scale_entropy",
+        "value": 0.37989357,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 8,
+        "name": "payload_len_log",
+        "group": "t1_scale_entropy",
+        "value": 0.32556465,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 25,
+        "name": "prim_sql_func",
+        "group": "t1_attack_primitive",
+        "value": 0.28,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 65,
+        "name": "sub_sqli_time_error",
+        "group": "t2_ext_payload",
+        "value": 0.28,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 11,
+        "name": "symbol_richness",
+        "group": "t1_scale_entropy",
+        "value": 0.21428572,
+        "contribution": 0,
+        "driver_rank": 0
+      }
+    ],
+    "total_wb_count": 15
+  },
+  {
+    "tag": "CVE-2023-4173",
+    "source": "CVE (Zero-Day)",
+    "raw_input": "GET /tienda1/classified/%22%3E%3Cimg%20src%3Da%20onerror%3Dalert('document.domain')%3E/search?id=1\u0026category=1 HTTP/1.1\r\nHost: target.local\r\n\r\n",
+    "raw_len": 142,
+    "span_start": 24,
+    "span_end": 86,
+    "emitted_span": "%22%3E%3Cimg%20src%3Da%20onerror%3Dalert('document.domain')%3E",
+    "location": "path",
+    "container": "path",
+    "component": "value",
+    "layers": 1,
+    "decoded": true,
+    "chain": "xss_breakout_tag",
+    "pred_label": "AtkXSS",
+    "cwe": "CWE-79",
+    "attack_id": "T1059.007",
+    "is_attack": true,
+    "risk_score": 0.9996956458317319,
+    "masked_risk": 0.0006562778934190826,
+    "proto_sim": 0.9425457,
+    "cf_zeroed": true,
+    "activated_wb": [
+      {
+        "index": 82,
+        "name": "multi_prim_confirm",
+        "group": "t2_ext_payload",
+        "value": 0.6708204,
+        "contribution": 1.7946297,
+        "driver_rank": 1
+      },
+      {
+        "index": 27,
+        "name": "prim_xss_tag_dom",
+        "group": "t1_attack_primitive",
+        "value": 1,
+        "contribution": 1.6552403,
+        "driver_rank": 2
+      },
+      {
+        "index": 66,
+        "name": "sub_xss_breakout",
+        "group": "t2_ext_payload",
+        "value": 1,
+        "contribution": 1.3656354,
+        "driver_rank": 3
+      },
+      {
+        "index": 28,
+        "name": "prim_xss_event_proto",
+        "group": "t1_attack_primitive",
+        "value": 1,
+        "contribution": 0.8954198,
+        "driver_rank": 4
+      },
+      {
+        "index": 15,
+        "name": "token_switch_rate",
+        "group": "t1_scale_entropy",
+        "value": 0.6655738,
+        "contribution": 0.574976,
+        "driver_rank": 5
+      },
+      {
+        "index": 16,
+        "name": "url_encode_density",
+        "group": "t1_encoding_syntax",
+        "value": 0.58064514,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 9,
+        "name": "shannon_entropy",
+        "group": "t1_scale_entropy",
+        "value": 0.5462124,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 8,
+        "name": "payload_len_log",
+        "group": "t1_scale_entropy",
+        "value": 0.49809206,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 17,
+        "name": "nested_encode_depth",
+        "group": "t1_encoding_syntax",
+        "value": 0.45,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 23,
+        "name": "head_tail_diverge",
+        "group": "t1_encoding_syntax",
+        "value": 0.32258064,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 67,
+        "name": "sub_xss_dom_sink",
+        "group": "t2_ext_payload",
+        "value": 0.28,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 11,
+        "name": "symbol_richness",
+        "group": "t1_scale_entropy",
+        "value": 0.25,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 12,
+        "name": "symbol_density",
+        "group": "t1_scale_entropy",
+        "value": 0.20967741,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 13,
+        "name": "case_flip_rate",
+        "group": "t1_scale_entropy",
+        "value": 0.16551724,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 19,
+        "name": "bracket_nesting",
+        "group": "t1_encoding_syntax",
+        "value": 0.14,
+        "contribution": 0,
+        "driver_rank": 0
+      }
+    ],
+    "total_wb_count": 15
+  },
+  {
+    "tag": "CVE-2023-25573",
+    "source": "CVE (Zero-Day)",
+    "raw_input": "POST /tienda1/api/jmeter/download/files HTTP/1.1\r\nHost: target.local\r\nContent-Type: application/json\r\nContent-Length: 67\r\n\r\n{\"reportId\":\"Nc2e\",\"bodyFiles\":[{\"id\":\"5lU\",\"name\":\"/etc/passwd\"}]}",
+    "raw_len": 191,
+    "span_start": 176,
+    "span_end": 187,
+    "emitted_span": "/etc/passwd",
+    "location": "body",
+    "container": "json",
+    "component": "value",
+    "layers": 0,
+    "decoded": false,
+    "chain": "path_sensitive_file",
+    "pred_label": "AtkPathTraversal",
+    "cwe": "CWE-22",
+    "attack_id": "T1083",
+    "is_attack": true,
+    "risk_score": 0.9997640454465312,
+    "masked_risk": 0.0006882264591443497,
+    "proto_sim": 0.9855303,
+    "cf_zeroed": true,
+    "activated_wb": [
+      {
+        "index": 82,
+        "name": "multi_prim_confirm",
+        "group": "t2_ext_payload",
+        "value": 0.76,
+        "contribution": 2.0508246,
+        "driver_rank": 1
+      },
+      {
+        "index": 32,
+        "name": "prim_sensitive_path",
+        "group": "t1_attack_primitive",
+        "value": 1,
+        "contribution": 1.2832133,
+        "driver_rank": 2
+      },
+      {
+        "index": 83,
+        "name": "short_probe_risk",
+        "group": "t2_ext_payload",
+        "value": 0.9,
+        "contribution": 1.1095281,
+        "driver_rank": 3
+      },
+      {
+        "index": 15,
+        "name": "token_switch_rate",
+        "group": "t1_scale_entropy",
+        "value": 0.42,
+        "contribution": 0.33640686,
+        "driver_rank": 4
+      },
+      {
+        "index": 9,
+        "name": "shannon_entropy",
+        "group": "t1_scale_entropy",
+        "value": 0.3869744,
+        "contribution": 0.25744262,
+        "driver_rank": 5
+      },
+      {
+        "index": 23,
+        "name": "head_tail_diverge",
+        "group": "t1_encoding_syntax",
+        "value": 0.4,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 8,
+        "name": "payload_len_log",
+        "group": "t1_scale_entropy",
+        "value": 0.29873812,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 5,
+        "name": "uri_path_like",
+        "group": "t1_morphology",
+        "value": 0.22,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 12,
+        "name": "symbol_density",
+        "group": "t1_scale_entropy",
+        "value": 0.18181819,
+        "contribution": 0,
+        "driver_rank": 0
+      }
+    ],
+    "total_wb_count": 9
+  },
+  {
+    "tag": "CVE-2022-40881",
+    "source": "CVE (Zero-Day)",
+    "raw_input": "POST /tienda1/network_test.php HTTP/1.1\r\nHost: target.local\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 44\r\n\r\nhost=%0acat${IFS}/etc/passwd%0a\u0026command=ping",
+    "raw_len": 176,
+    "span_start": 137,
+    "span_end": 163,
+    "emitted_span": "%0acat${IFS}/etc/passwd%0a",
+    "location": "body",
+    "container": "form",
+    "component": "value",
+    "layers": 1,
+    "decoded": false,
+    "chain": "cmd_shell_exec",
+    "pred_label": "AtkCMDi",
+    "cwe": "CWE-78",
+    "attack_id": "T1059",
+    "is_attack": true,
+    "risk_score": 0.9999354889061791,
+    "masked_risk": 0.0009014595382364431,
+    "proto_sim": 0.97947127,
+    "cf_zeroed": true,
+    "activated_wb": [
+      {
+        "index": 82,
+        "name": "multi_prim_confirm",
+        "group": "t2_ext_payload",
+        "value": 0.6708204,
+        "contribution": 1.6939535,
+        "driver_rank": 1
+      },
+      {
+        "index": 70,
+        "name": "sub_cmdi_unix",
+        "group": "t2_ext_payload",
+        "value": 0.92,
+        "contribution": 1.3605397,
+        "driver_rank": 2
+      },
+      {
+        "index": 30,
+        "name": "prim_cmd_bin_os",
+        "group": "t1_attack_primitive",
+        "value": 1,
+        "contribution": 1.2428017,
+        "driver_rank": 3
+      },
+      {
+        "index": 29,
+        "name": "prim_cmd_shell_meta",
+        "group": "t1_attack_primitive",
+        "value": 1,
+        "contribution": 1.0955242,
+        "driver_rank": 4
+      },
+      {
+        "index": 15,
+        "name": "token_switch_rate",
+        "group": "t1_scale_entropy",
+        "value": 0.728,
+        "contribution": 0.7317232,
+        "driver_rank": 5
+      },
+      {
+        "index": 9,
+        "name": "shannon_entropy",
+        "group": "t1_scale_entropy",
+        "value": 0.4914011,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 17,
+        "name": "nested_encode_depth",
+        "group": "t1_encoding_syntax",
+        "value": 0.45,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 8,
+        "name": "payload_len_log",
+        "group": "t1_scale_entropy",
+        "value": 0.396229,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 16,
+        "name": "url_encode_density",
+        "group": "t1_encoding_syntax",
+        "value": 0.34615386,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 12,
+        "name": "symbol_density",
+        "group": "t1_scale_entropy",
+        "value": 0.26923078,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 11,
+        "name": "symbol_richness",
+        "group": "t1_scale_entropy",
+        "value": 0.25,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 23,
+        "name": "head_tail_diverge",
+        "group": "t1_encoding_syntax",
+        "value": 0.23076923,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 19,
+        "name": "bracket_nesting",
+        "group": "t1_encoding_syntax",
+        "value": 0.14,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 32,
+        "name": "prim_sensitive_path",
+        "group": "t1_attack_primitive",
+        "value": 0.12,
+        "contribution": 0,
+        "driver_rank": 0
+      }
+    ],
+    "total_wb_count": 14
+  },
+  {
+    "tag": "CVE-2022-0346",
+    "source": "CVE (Zero-Day)",
+    "raw_input": "GET /?id=3\u0026p=1\u0026xsg-provider=data:%2F%2Ftext%2Fhtml,%3C%3Fphp%20echo%20md5(%22CVE-2022-0346%22);%20%2F%2F\u0026xsg-format=yyy\u0026xsg-type=zz\u0026xsg-page=pp HTTP/1.1\r\nHost: target.local\r\n\r\n",
+    "raw_len": 176,
+    "span_start": 28,
+    "span_end": 104,
+    "emitted_span": "data:%2F%2Ftext%2Fhtml,%3C%3Fphp%20echo%20md5(%22CVE-2022-0346%22);%20%2F%2F",
+    "location": "query",
+    "container": "query",
+    "component": "value",
+    "layers": 1,
+    "decoded": false,
+    "chain": "webshell_php_tag",
+    "pred_label": "AtkCodeWebShell",
+    "cwe": "CWE-94",
+    "attack_id": "T1505.003",
+    "is_attack": true,
+    "risk_score": 0.9998597302069374,
+    "masked_risk": 0.0007449679247009883,
+    "proto_sim": 0.98785967,
+    "cf_zeroed": true,
+    "activated_wb": [
+      {
+        "index": 82,
+        "name": "multi_prim_confirm",
+        "group": "t2_ext_payload",
+        "value": 0.6708204,
+        "contribution": 1.6384478,
+        "driver_rank": 1
+      },
+      {
+        "index": 38,
+        "name": "prim_webshell_code",
+        "group": "t1_attack_primitive",
+        "value": 1,
+        "contribution": 1.0013969,
+        "driver_rank": 2
+      },
+      {
+        "index": 15,
+        "name": "token_switch_rate",
+        "group": "t1_scale_entropy",
+        "value": 0.76533335,
+        "contribution": 0.7450315,
+        "driver_rank": 3
+      },
+      {
+        "index": 16,
+        "name": "url_encode_density",
+        "group": "t1_encoding_syntax",
+        "value": 0.7105263,
+        "contribution": 0.66377574,
+        "driver_rank": 4
+      },
+      {
+        "index": 8,
+        "name": "payload_len_log",
+        "group": "t1_scale_entropy",
+        "value": 0.52221686,
+        "contribution": 0.39930654,
+        "driver_rank": 5
+      },
+      {
+        "index": 9,
+        "name": "shannon_entropy",
+        "group": "t1_scale_entropy",
+        "value": 0.5174184,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 17,
+        "name": "nested_encode_depth",
+        "group": "t1_encoding_syntax",
+        "value": 0.45,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 23,
+        "name": "head_tail_diverge",
+        "group": "t1_encoding_syntax",
+        "value": 0.39473686,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 11,
+        "name": "symbol_richness",
+        "group": "t1_scale_entropy",
+        "value": 0.35,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 12,
+        "name": "symbol_density",
+        "group": "t1_scale_entropy",
+        "value": 0.25,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 13,
+        "name": "case_flip_rate",
+        "group": "t1_scale_entropy",
+        "value": 0.24,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 19,
+        "name": "bracket_nesting",
+        "group": "t1_encoding_syntax",
+        "value": 0.14,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 10,
+        "name": "entropy_local_jump",
+        "group": "t1_scale_entropy",
+        "value": 0.12295739,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 14,
+        "name": "repeat_run_ratio",
+        "group": "t1_scale_entropy",
+        "value": 0.12,
+        "contribution": 0,
+        "driver_rank": 0
+      }
+    ],
+    "total_wb_count": 14
+  },
+  {
+    "tag": "CVE-2023-1177",
+    "source": "CVE (Zero-Day)",
+    "raw_input": "POST /ajax-api/2.0/mlflow/model-versions/create HTTP/1.1\r\nHost: target.local\r\nContent-Type: application/json\r\nContent-Length: 62\r\n\r\n{\"name\":\"2h8A6Bj0LtELQM5igWuOrYqVNke\",\"source\":\"file:///etc/\"}",
+    "raw_len": 194,
+    "span_start": 180,
+    "span_end": 192,
+    "emitted_span": "file:///etc/",
+    "location": "body",
+    "container": "json",
+    "component": "value",
+    "layers": 0,
+    "decoded": false,
+    "chain": "path_sensitive_file",
+    "pred_label": "AtkSSRF",
+    "cwe": "CWE-918",
+    "attack_id": "T1090",
+    "is_attack": true,
+    "risk_score": 0.999566876429985,
+    "masked_risk": 0.00032316527380018656,
+    "proto_sim": 0.9126196,
+    "cf_zeroed": true,
+    "activated_wb": [
+      {
+        "index": 82,
+        "name": "multi_prim_confirm",
+        "group": "t2_ext_payload",
+        "value": 0.76,
+        "contribution": 1.9722645,
+        "driver_rank": 1
+      },
+      {
+        "index": 33,
+        "name": "prim_ssrf_net_scheme",
+        "group": "t1_attack_primitive",
+        "value": 0.92,
+        "contribution": 1.3018533,
+        "driver_rank": 2
+      },
+      {
+        "index": 32,
+        "name": "prim_sensitive_path",
+        "group": "t1_attack_primitive",
+        "value": 0.92,
+        "contribution": 0.9079413,
+        "driver_rank": 3
+      },
+      {
+        "index": 83,
+        "name": "short_probe_risk",
+        "group": "t2_ext_payload",
+        "value": 0.9,
+        "contribution": 0.6583,
+        "driver_rank": 4
+      },
+      {
+        "index": 15,
+        "name": "token_switch_rate",
+        "group": "t1_scale_entropy",
+        "value": 0.38181818,
+        "contribution": 0.29526654,
+        "driver_rank": 5
+      },
+      {
+        "index": 12,
+        "name": "symbol_density",
+        "group": "t1_scale_entropy",
+        "value": 0.41666666,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 9,
+        "name": "shannon_entropy",
+        "group": "t1_scale_entropy",
+        "value": 0.34395364,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 8,
+        "name": "payload_len_log",
+        "group": "t1_scale_entropy",
+        "value": 0.30836093,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 5,
+        "name": "uri_path_like",
+        "group": "t1_morphology",
+        "value": 0.24,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 14,
+        "name": "repeat_run_ratio",
+        "group": "t1_scale_entropy",
+        "value": 0.18181819,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 11,
+        "name": "symbol_richness",
+        "group": "t1_scale_entropy",
+        "value": 0.16666667,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 23,
+        "name": "head_tail_diverge",
+        "group": "t1_encoding_syntax",
+        "value": 0.16666667,
+        "contribution": 0,
+        "driver_rank": 0
+      }
+    ],
+    "total_wb_count": 12
+  },
+  {
+    "tag": "CVE-2022-37299",
+    "source": "CVE (Zero-Day)",
+    "raw_input": "GET /tienda1/static/ueditor/php/controller.php?action=proxy\u0026remote=php:%2F%2Ffilter%2Fconvert.base64-encode%2Fresource=%2Fetc%2Fpasswd\u0026maxwidth=-1\u0026referer=test HTTP/1.1\r\nHost: target.local\r\n\r\n",
+    "raw_len": 192,
+    "span_start": 67,
+    "span_end": 134,
+    "emitted_span": "php:%2F%2Ffilter%2Fconvert.base64-encode%2Fresource=%2Fetc%2Fpasswd",
+    "location": "query",
+    "container": "query",
+    "component": "value",
+    "layers": 1,
+    "decoded": false,
+    "chain": "xxe_php_filter",
+    "pred_label": "AtkXXE",
+    "cwe": "CWE-611",
+    "attack_id": "T1005",
+    "is_attack": true,
+    "risk_score": 0.9996945116756616,
+    "masked_risk": 0.44991782383447243,
+    "proto_sim": 0.97116834,
+    "cf_zeroed": true,
+    "activated_wb": [
+      {
+        "index": 82,
+        "name": "multi_prim_confirm",
+        "group": "t2_ext_payload",
+        "value": 0.6434283,
+        "contribution": 1.6216015,
+        "driver_rank": 1
+      },
+      {
+        "index": 36,
+        "name": "prim_xxe_entity",
+        "group": "t1_attack_primitive",
+        "value": 0.92,
+        "contribution": 1.0168129,
+        "driver_rank": 2
+      },
+      {
+        "index": 9,
+        "name": "shannon_entropy",
+        "group": "t1_scale_entropy",
+        "value": 0.54409325,
+        "contribution": 0.43193382,
+        "driver_rank": 3
+      },
+      {
+        "index": 8,
+        "name": "payload_len_log",
+        "group": "t1_scale_entropy",
+        "value": 0.5072737,
+        "contribution": 0.42133197,
+        "driver_rank": 4
+      },
+      {
+        "index": 15,
+        "name": "token_switch_rate",
+        "group": "t1_scale_entropy",
+        "value": 0.4878788,
+        "contribution": 0.4161953,
+        "driver_rank": 5
+      },
+      {
+        "index": 17,
+        "name": "nested_encode_depth",
+        "group": "t1_encoding_syntax",
+        "value": 0.45,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 16,
+        "name": "url_encode_density",
+        "group": "t1_encoding_syntax",
+        "value": 0.40298507,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 11,
+        "name": "symbol_richness",
+        "group": "t1_scale_entropy",
+        "value": 0.25,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 32,
+        "name": "prim_sensitive_path",
+        "group": "t1_attack_primitive",
+        "value": 0.22,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 13,
+        "name": "case_flip_rate",
+        "group": "t1_scale_entropy",
+        "value": 0.2,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 12,
+        "name": "symbol_density",
+        "group": "t1_scale_entropy",
+        "value": 0.14925373,
+        "contribution": 0,
+        "driver_rank": 0
+      }
+    ],
+    "total_wb_count": 11
+  },
+  {
+    "tag": "Benign SQL DDL",
+    "source": "Wild-GH #1374",
+    "raw_input": "POST /api/v1/migrations/validate HTTP/1.1\r\nHost: dbops.example.com\r\nContent-Type: text/plain\r\nContent-Length: 353\r\n\r\nCREATE TABLE IF NOT EXISTS tenant_events_44 (\n    event_id BIGSERIAL PRIMARY KEY,\n    org_id VARCHAR(64) NOT NULL,\n    select_mode VARCHAR(32) NOT NULL DEFAULT 'standard',\n    payload_json JSONB NOT NULL,\n    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP\n);\nCREATE INDEX idx_tenant_events_44_org ON tenant_events_44(org_id, created_at DESC);",
+    "raw_len": 470,
+    "span_start": 0,
+    "span_end": 0,
+    "emitted_span": "",
+    "location": "body",
+    "container": "text",
+    "component": "value",
+    "layers": 0,
+    "decoded": false,
+    "chain": "",
+    "pred_label": "BenignCodeJS",
+    "cwe": "Benign",
+    "attack_id": "",
+    "is_attack": false,
+    "risk_score": 0.0008514108778446357,
+    "masked_risk": 0.0008514108778446357,
+    "proto_sim": 0.9718088,
+    "cf_zeroed": false,
+    "activated_wb": [
+      {
+        "index": 78,
+        "name": "suppress_source_code",
+        "group": "t2_benign_suppress",
+        "value": 0.9608,
+        "contribution": 1.7554348,
+        "driver_rank": 1
+      },
+      {
+        "index": 77,
+        "name": "suppress_minified_js",
+        "group": "t2_benign_suppress",
+        "value": 0.89248,
+        "contribution": 1.4000669,
+        "driver_rank": 2
+      },
+      {
+        "index": 8,
+        "name": "payload_len_log",
+        "group": "t1_scale_entropy",
+        "value": 0.7056131,
+        "contribution": 0.7154939,
+        "driver_rank": 3
+      },
+      {
+        "index": 9,
+        "name": "shannon_entropy",
+        "group": "t1_scale_entropy",
+        "value": 0.6339639,
+        "contribution": 0.509126,
+        "driver_rank": 4
+      },
+      {
+        "index": 11,
+        "name": "symbol_richness",
+        "group": "t1_scale_entropy",
+        "value": 0.3,
+        "contribution": 0.33572394,
+        "driver_rank": 5
+      },
+      {
+        "index": 15,
+        "name": "token_switch_rate",
+        "group": "t1_scale_entropy",
+        "value": 0.3897727,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 19,
+        "name": "bracket_nesting",
+        "group": "t1_encoding_syntax",
+        "value": 0.28,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 1,
+        "name": "alpha_ident_purity",
+        "group": "t1_morphology",
+        "value": 0.24985835,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 10,
+        "name": "entropy_local_jump",
+        "group": "t1_scale_entropy",
+        "value": 0.16258146,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 23,
+        "name": "head_tail_diverge",
+        "group": "t1_encoding_syntax",
+        "value": 0.12589882,
+        "contribution": 0,
+        "driver_rank": 0
+      },
+      {
+        "index": 21,
+        "name": "weird_whitespace",
+        "group": "t1_encoding_syntax",
+        "value": 0.12068965,
+        "contribution": 0,
+        "driver_rank": 0
+      }
+    ],
+    "total_wb_count": 11
+  }
+]

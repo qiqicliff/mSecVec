@@ -8,7 +8,7 @@ This repository contains the reproducible experimental scripts, verified raw JSO
 - **Unified Method Naming & Transparent Baselines:** Every comparative and robustness experiment evaluates one canonical configuration per baseline (`Coraza CRS v4 (PL1)`, `TF-IDF + LR`, `FastText`, `TextCNN`, and `WebSpotter`, plus `Bi-LSTM` as a runtime reference in Appendix A) alongside unified `SecVec` (`128d PVec2x` for payloads, native `HTTPDetector` for zero-supervision HTTP benchmarks, and `248d HTTPMulti` for supervised in-domain HTTP detection).
 - **Main-Body Sections (Sections III–VI):**
   1. **White-Box Interpretability & Causal Faithfulness (Sec. III):**
-     - *Sec. III-A (Native Output & Full-Corpus Audit):* Verbatim single-pass audit showcase across 8 unseen CWE families & 4 HTTP carriers plus benign exoneration and incomplete-capture abstention (Table I), linked directly to the full-corpus audit of 45,966 native alerts (Fig. 1).
+     - *Sec. III-A (Native Output & Full-Corpus Audit):* Visual 3-column glass-box audit across 8 strictly unseen Zero-Day CVEs + 1 hard-negative benign SQL DDL contrast sample mapping untouched `raw` HTTP fields → color-shaded activated white-box vector dimensions (core + general) → SecVec's native attribution output (Table I), linked directly to the full-corpus audit of 45,966 native alerts (Fig. 1).
      - *Sec. III-B (Global Monosemanticity):* 19×21 CWE/suppressor concept activation matrix & Open-Set L5FO exact `TreeSHAP` (Fig. 2).
      - *Sec. III-C (Long-Doc & Causal Faithfulness):* 54 KB needle byte-span localization and Deletion Flip / Insertion Keep faithfulness (Table II, Fig. 3).
      - *Sec. III-D (Shortcut Forensics):* 2-panel zero-location-supervision causal shortcut audit (Fig. 4).

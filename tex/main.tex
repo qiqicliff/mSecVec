@@ -1,5 +1,6 @@
 \documentclass[conference]{IEEEtran}
 
+\usepackage{fix-cm}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
@@ -24,21 +25,48 @@
 \definecolor{spanfg}{HTML}{991B1B}
 \definecolor{spanbd}{HTML}{DC2626}
 \definecolor{benignbg}{HTML}{DCFCE7}
-\definecolor{benignfg}{HTML}{14532D}
-\definecolor{benignbd}{HTML}{16A34A}
-\definecolor{revbg}{HTML}{FEF3C7}
-\definecolor{revfg}{HTML}{92400E}
-\definecolor{revbd}{HTML}{D97706}
+\definecolor{benignfg}{HTML}{065F46}
+\definecolor{benignbd}{HTML}{10B981}
+% 4-tier white-box importance shading (crimson ramp for attacks, emerald for benign, slate for general)
+\definecolor{wbAbg}{HTML}{991B1B}
+\definecolor{wbBbg}{HTML}{FCA5A5}
+\definecolor{wbBfg}{HTML}{7F1D1D}
+\definecolor{wbBbd}{HTML}{EF4444}
+\definecolor{wbCbg}{HTML}{FEE2E2}
+\definecolor{wbCfg}{HTML}{7F1D1D}
+\definecolor{wbCbd}{HTML}{FCA5A5}
+\definecolor{wbDbg}{HTML}{F1F5F9}
+\definecolor{wbDfg}{HTML}{334155}
+\definecolor{wbDbd}{HTML}{CBD5E1}
+\definecolor{wbsAbg}{HTML}{065F46}
+\definecolor{wbsBbg}{HTML}{D1FAE5}
+\definecolor{wbsBfg}{HTML}{065F46}
+\definecolor{wbsBbd}{HTML}{6EE7B7}
 
 \newcommand{\hlspan}[1]{%
   {\setlength{\fboxsep}{0.9pt}\setlength{\fboxrule}{0.4pt}%
-   \fcolorbox{spanbd}{spanbg}{\textcolor{spanfg}{\bfseries #1}}}}
+   \fcolorbox{spanbd}{spanbg}{\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{spanfg}{\bfseries #1}}}}
 \newcommand{\hlbenign}[1]{%
   {\setlength{\fboxsep}{0.9pt}\setlength{\fboxrule}{0.4pt}%
-   \fcolorbox{benignbd}{benignbg}{\textcolor{benignfg}{\bfseries #1}}}}
-\newcommand{\hlrev}[1]{%
-  {\setlength{\fboxsep}{0.9pt}\setlength{\fboxrule}{0.4pt}%
-   \fcolorbox{revbd}{revbg}{\textcolor{revfg}{\bfseries #1}}}}
+   \fcolorbox{benignbd}{benignbg}{\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{benignfg}{\bfseries #1}}}}
+\newcommand{\wbA}[1]{%
+  {\setlength{\fboxsep}{0.9pt}\setlength{\fboxrule}{0.35pt}%
+   \fcolorbox{wbAbg}{wbAbg}{\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{white}{\bfseries #1}}}}
+\newcommand{\wbB}[1]{%
+  {\setlength{\fboxsep}{0.9pt}\setlength{\fboxrule}{0.35pt}%
+   \fcolorbox{wbBbd}{wbBbg}{\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{wbBfg}{\bfseries #1}}}}
+\newcommand{\wbC}[1]{%
+  {\setlength{\fboxsep}{0.9pt}\setlength{\fboxrule}{0.35pt}%
+   \fcolorbox{wbCbd}{wbCbg}{\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{wbCfg}{#1}}}}
+\newcommand{\wbD}[1]{%
+  {\setlength{\fboxsep}{0.9pt}\setlength{\fboxrule}{0.35pt}%
+   \fcolorbox{wbDbd}{wbDbg}{\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{wbDfg}{#1}}}}
+\newcommand{\wbsA}[1]{%
+  {\setlength{\fboxsep}{0.9pt}\setlength{\fboxrule}{0.35pt}%
+   \fcolorbox{wbsAbg}{wbsAbg}{\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{white}{\bfseries #1}}}}
+\newcommand{\wbsB}[1]{%
+  {\setlength{\fboxsep}{0.9pt}\setlength{\fboxrule}{0.35pt}%
+   \fcolorbox{wbsBbd}{wbsBbg}{\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{wbsBfg}{#1}}}}
 
 \begin{document}
 
@@ -131,7 +159,7 @@ We evaluate interpretability along four progressive axes: (i)~SecVec's native si
 SecVec's primary interpretability advantage is architectural rather than post-hoc: during the same linear scan that produces a detection verdict, its native Go engine directly emits three structured audit artifacts without location supervision or external explainers---(1)~the exact wire byte interval \texttt{[start, end)} and parsed HTTP carrier/container (\emph{Where}), (2)~ranked white-box concept drivers with signed logit contributions and built-in counterfactual span-removal checks (\emph{Why}), and (3)~benign-suppressor exoneration or capture-completeness abstention telemetry (\emph{When}).
 
 \begin{itemize}
-    \item \textbf{Verbatim Single-Pass Audit Showcase (Table~\ref{tab:native_showcase}):} Part~A presents eight unseen real-world attacks drawn from Zero-Day CVE (2022--2024) and WCP production traffic, spanning eight distinct CWE families (\texttt{CWE-89} through \texttt{CWE-1336}) and four HTTP carriers/containers (query parameters, URL path segments, form bodies, and nested JSON bodies). In every row, SecVec's directly emitted byte slice \texttt{raw[start:end]} pinpoints the exact malicious value---for example, drilling inside a nested JSON array in \texttt{CVE-2023-25573} to isolate solely the 11-byte string \texttt{/etc/passwd} (\texttt{bytes:[176,187)/191}), or isolating the 12-byte URI \texttt{file:///etc/} inside \texttt{CVE-2023-1177}---while preserving decode depth (\texttt{layers}) and matched syntax chains (\texttt{sql\_union\_core}, \texttt{xss\_breakout\_tag}, \texttt{cmd\_shell\_exec}, \texttt{jndi\_lookup}). Alongside each span, SecVec lists its exact top white-box drivers and verifies causality via its built-in counterfactual check (\texttt{without\_span$\to$0.00}), with masking the emitted wire span dropping request risk from $\approx$1.00 to $\le$0.001. Part~B illustrates the symmetric non-attack guarantees: legitimate SQL DDL code (\texttt{Wild-GH \#1374}) is explicitly exonerated by positive benign-suppressor drivers (\texttt{suppress\_source\_code}, \texttt{suppress\_minified\_js}) rather than remaining an unexplained negative, while a truncated chunked upload sets \texttt{complete=false} and routes to \texttt{REVIEW} instead of issuing a blind decision.
+    \item \textbf{Glass-Box Trace on Unseen Zero-Day CVEs (Table~\ref{tab:native_showcase}):} Table~\ref{tab:native_showcase} maps eight strictly unseen Zero-Day CVE attacks (spanning seven CWE families and four HTTP carriers/containers: query, URL path, form body, and nested JSON body) plus one hard-negative benign SQL DDL contrast sample directly from the untouched \texttt{raw} HTTP field to its activated white-box vector dimensions and SecVec's native attribution output. Color intensity encodes dimension importance directly from SecVec's white-box coordinates: on every unseen CVE, dark-crimson core attack primitives (\texttt{prim\_sql\_dml}, \texttt{prim\_xss\_tag}, \texttt{prim\_sens\_path}, \texttt{prim\_cmd\_bin}, \texttt{prim\_webshell}, \texttt{prim\_ssrf\_net}, \texttt{prim\_xxe\_ent}, \texttt{multi\_prim}) fire alongside medium encoding/lexical cues (\texttt{url\_enc}, \texttt{nested\_enc}, \texttt{tok\_switch}, \texttt{quote\_imbal}) and light general structural features (\texttt{shannon\_ent}, \texttt{len\_log}, \texttt{sym\_dens}), while the attribution column isolates the exact wire payload (e.g., the 11-byte \texttt{/etc/passwd} inside nested JSON in \texttt{CVE-2023-25573} or 12-byte \texttt{file:///etc/} in \texttt{CVE-2023-1177}) and verifies causality via risk collapse upon masking. On the benign SQL DDL contrast row, general structural dimensions remain active in neutral shades, but deep-emerald benign suppressors (\texttt{suppress\_code}, \texttt{suppress\_minjs}) replace all attack primitives, yielding an explicit \texttt{ALLOW} exoneration with zero emitted attack span.
     \item \textbf{Full-Corpus Generalization Beyond Selected Examples (Fig.~\ref{fig:native_corpus}):} To verify that Table~\ref{tab:native_showcase} reflects systematic behavior rather than hand-picked anecdotes, we ran SecVec's native Go audit over all 52,746 attacks across all five evaluation benchmarks, yielding \textbf{45,966 native alerts}. As shown in Fig.~\ref{fig:native_corpus}a, structural interpretability is uniform at corpus scale: \textbf{99.3\%} of all alerts directly emit valid wire/byte spans (99.6\% on Zero-Day CVE; 100.0\% on WCP 20k and Wild-GitHub), \textbf{100.0\%} of Top-1 and Top-3 drivers across all 45,966 alerts are explicit white-box coordinates (zero opaque sketch features in Top-3), and \textbf{96.9\%} carry explicit CWE/attack taxonomy labels. Causally, \textbf{84.9\%} of all alerts (96.3\% on Zero-Day CVE, 93.0\% on Wild-GitHub) include a verified built-in \texttt{DriverEvidence} counterfactual drop, and masking SecVec's natively emitted wire span flips \textbf{96.5\%} of alerts to benign (\textbf{97.4\%} across all 44,299 HTTP alerts; 100.0\% on WCP 20k).
     \item \textbf{Surgical Span Compactness Across Carriers (Fig.~\ref{fig:native_corpus}b):} Across all four HTTP corpora, SecVec's emitted spans remain consistently concise---isolating a median \textbf{20.8\%--27.1\%} of wire bytes (55--76\,B inside 259--343\,B HTTP requests) rather than flagging whole requests---while covering all primary HTTP carriers natively (\texttt{Query} 47.0\%, \texttt{Body} 37.3\%, \texttt{Path} 15.0\%, with 0.7\% unattributed multi-field/other alerts). The full-corpus statistics thus directly confirm that the granular, causally verified explanations in Table~\ref{tab:native_showcase} are representative of SecVec's standard output across tens of thousands of alerts.
 \end{itemize}
