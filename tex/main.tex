@@ -9,58 +9,36 @@
 \usepackage{array}
 \usepackage{xcolor}
 \usepackage{colortbl}
-\usepackage{tcolorbox}
+\usepackage{stfloats}
 \usepackage{cite}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{../figures/}}
 
-\definecolor{wsred}{HTML}{C0392B}
-\definecolor{wsgreen}{HTML}{1E8449}
-\definecolor{wsblue}{HTML}{1F618D}
-\definecolor{wsorange}{HTML}{B9770E}
-\definecolor{boxbg}{HTML}{FAFBFD}
-\definecolor{boxframe}{HTML}{5D6D7E}
-
-\tcbset{
-  casebox/.style={
-    colback=boxbg,
-    colframe=boxframe,
-    boxrule=0.6pt,
-    arc=2pt,
-    left=4pt,
-    right=4pt,
-    top=3pt,
-    bottom=3pt,
-    fontupper=\ttfamily\scriptsize,
-  }
-}
-
 \begin{document}
 
-\title{mSecVec: White-Box Context-Aware Web Attack Detection and Causal Evidence Attribution}
+\title{mSecVec: Evaluating White-Box Context-Aware Web Attack Detection and Causal Attribution}
 
 \author{
 \IEEEauthorblockN{SecVec Evaluation Benchmark Suite}
-\IEEEauthorblockA{Experimental Evaluation of SecVec v0.3.8 (WebSpotter NDSS 2026 Format)\\
-Pure-CPU Reproducible Evaluation Across 10 Security Benchmarks}
+\IEEEauthorblockA{Reproducible Pure-CPU Evaluation of SecVec v0.3.8 Across 10 Security Benchmarks}
 }
 
 \maketitle
 
 \begin{abstract}
-Production Web Application Firewalls (WAFs) and API gateways must simultaneously suppress false positives on developer-rich benign traffic, generalize across unseen websites and zero-day CVEs, provide causally faithful alert explanations, and resist training-label corruption and obfuscated evasions. Rule-based WAFs such as Coraza with OWASP CRS v4 suffer 62.3\% false-positive rates (FPR) on realistic developer payloads (minified JavaScript, source code, and technical articles) and collapse under nested encoding. Conversely, deep learning detectors and post-hoc localization frameworks such as WebSpotter (TextCNN + Integrated Gradients + 137M Nomic embeddings) rely on site-specific lexical memorization, truncate long documents beyond 700 characters, exhibit low causal faithfulness on zero-day CVEs, and incur multi-second CPU latency.
+Inline web attack detectors deployed in Web Application Firewalls (WAFs), API gateways, and traffic sensors must suppress false alarms on code-bearing benign traffic, generalize to unseen sites and exploit families, provide causally faithful attribution, and remain resilient to label noise and obfuscation under CPU latency budgets. Signature engines such as Coraza with OWASP CRS v4 incur high false-positive rates on developer payloads and degrade under multi-layer encoding. Conversely, neural sequence detectors and post-hoc attribution pipelines such as WebSpotter rely on fixed-length truncation and site-specific lexical cues, limiting causal faithfulness and cross-site transfer.
 
-We present \textbf{mSecVec}, a rigorous experimental evaluation of \textbf{SecVec v0.3.8}---a deterministic single-pass Ragel (\texttt{minirehs}) and white-box Matryoshka feature-space architecture---across 10 security benchmarks spanning 280,000+ records. Our main experimental findings demonstrate that:
-(i)~\textbf{Native White-Box Interpretability \& Causal Faithfulness:} SecVec emits three-layer audit metadata (\emph{Where}, \emph{Why} with counterfactual verification, and \emph{When to Abstain}), achieves \textbf{100.0\% (200/200)} exact byte-span overlap on 54\,KB long-document needles where WebSpotter's TextCNN-IG achieves 0/200, and attains \textbf{99.1\%} Deletion Flip causal faithfulness on zero-day CVE and \textbf{93.9\%} on FPAD (vs.\ 1.2\% and 80.8\% for WebSpotter);
-(ii)~\textbf{Comparative Detection \& Localization Superiority:} on Wild-GitHub, SecVec achieves \textbf{0.988 F1}, \textbf{0.00\% FPR (0/1,845)} across all five hard-negative benign genres (vs.\ 62.3\% for Coraza CRS v4), \textbf{0.886} 14-class Macro-F1 (+13.6\,pp over TextCNN), \textbf{0.909 F1 / 0.33\% FPR} on External-OOD (19,964 samples), and \textbf{0.984 F1} on Open-Set Leave-5-Families-Out unseen attack classes (+5.7\,pp over TextCNN). On cross-site production HTTP traffic (WCP 20k), SecVec reaches \textbf{0.998 F1 / 0.14\% FPR} where FPAD-trained TextCNN and TF-IDF+LR collapse to 100\% FPR; in standalone payload localization, SecVec matches WebSpotter on FPAD (\textbf{0.987 F1}) while outperforming it by \textbf{+1.3\,pp} on FPAD-OOD (\textbf{0.966}) and \textbf{+7.7\,pp} on zero-day CVE (\textbf{0.883} vs.\ 0.806) at \textbf{1.22\,ms/req} (\textbf{3,769$\times$} faster on CPU);
-(iii)~\textbf{Poisoning \& Adversarial Robustness:} under 20\% label poisoning, SecVec degrades by only \textbf{$-$1.2\,pp} on Wild-GitHub detection (vs.\ $-$4.1\,pp for TextCNN) and \textbf{$-$1.3\,pp / $-$1.8\,pp} on FPAD-OOD / FPAD localization (vs.\ $-$6.5\,pp / $-$7.5\,pp for WebSpotter), while delivering \textbf{0.778} mean recall across seven obfuscation transforms (+21.6\,pp over Coraza CRS v4) and \textbf{0.978 F1} (5.6\% FPR) on paired syntax twins; and
-(iv)~\textbf{White-Box Feature-Space Ablation:} removing SecVec's explicit white-box security annotations collapses Open-Set L5FO from 0.984 to 0.333 and 14-class Macro-F1 by $-$57.1\,pp, while removing HTTP peer-field competition annotations alone drops zero-day CVE localization by \textbf{$-$18.5\,pp}. Operational benchmarks (162\,$\mu$s P50 pure-CPU latency, 5,394 QPS on 6 cores, 0.009 allocs/req, 173k shadow triage, automated Coraza rule synthesis, and overhead curves) are detailed in the Appendices.
+We present \textbf{mSecVec}, a pure-CPU experimental evaluation of \textbf{SecVec v0.3.8}---a deterministic single-pass finite-state scanner (\texttt{minirehs}) paired with a 128-dimensional Matryoshka white-box feature space---across 10 security benchmarks (over 280,000 records). Following a native, zero-location-supervision comparison protocol for attribution and causal auditing, our evaluation establishes four core findings:
+(i)~\textbf{White-Box Interpretability \& Causal Faithfulness:} SecVec's white-box coordinates exhibit strong concept-to-CWE specificity and benign-suppressor selectivity, localize every embedded attack span across 54\,KB documents where truncated WebSpotter attribution achieves zero overlap, and preserve high causal deletion faithfulness (99.1\% on zero-day CVEs vs.\ 1.2\% for WebSpotter) with far lower spurious non-payload attribution (5.3\%--8.2\% vs.\ 38.9\%--99.6\% Causal SAR);
+(ii)~\textbf{Detection \& Generalization:} SecVec eliminates false alarms across five hard-negative developer genres (0.00\% FPR vs.\ 62.3\% for Coraza CRS v4), leads cross-source External-OOD and Open-Set Leave-5-Families-Out detection, and maintains 0.998 F1 (0.14\% FPR) on cross-site production HTTP traffic where FPAD-trained lexical and neural baselines collapse to 100\% FPR;
+(iii)~\textbf{Robustness:} under 20\% training-label corruption on Wild-GitHub, SecVec degrades noticeably less than lexical and neural baselines, achieves the highest mean recall across seven obfuscation transforms (0.778), and lowers syntax-twin FPR to 5.6\% (vs.\ $>$55\% for baselines), while exposing UTF-16 byte narrowing as an open limitation; and
+(iv)~\textbf{Ablation \& Runtime Efficiency:} removing white-box annotations sharply degrades open-set and multi-class generalization, and combining global request vectors with local field context consistently improves multi-field HTTP discrimination. Pure-CPU latency and multi-core scaling (162\,$\mu$s P50, 5,394 QPS on 6 workers) and a 173k-request shadow deployment (zero false \texttt{WOULD\_BLOCK} verdicts) are detailed in the Appendices.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Web attack detection, malicious payload localization, white-box feature space, causal faithfulness, poisoning robustness.
+Web attack detection, white-box feature representation, causal faithfulness, shortcut learning, robustness evaluation.
 \end{IEEEkeywords}
 
 % ==============================================================================
@@ -68,171 +46,127 @@ Web attack detection, malicious payload localization, white-box feature space, c
 \label{sec:intro}
 % ==============================================================================
 
-Deploying web attack detection inline inside production API gateways, reverse proxies, and network detection and response (NDR) sensors requires satisfying four simultaneous operational constraints: (1)~near-zero false positives on developer-rich benign traffic such as minified JavaScript bundles, SQL migrations, Markdown technical tutorials, and structured configs; (2)~generalization to unseen websites, unseen CVE exploits, and multi-layer obfuscation without per-site lexical memorization; (3)~actionable, causally faithful explainability that tells security operators \emph{where} an attack resides, \emph{why} it triggered, and \emph{when} scan coverage is incomplete; and (4)~resilience against corrupted training labels and sub-millisecond pure-CPU execution.
+Production web attack detectors operate under competing operational requirements. First, modern HTTP traffic routinely carries legitimate developer artifacts---minified JavaScript, SQL migrations, technical documentation, and structured JSON/XML configurations---that overlap lexically with attack syntax and trigger severe alert fatigue in signature-based WAFs. Second, detectors must generalize beyond training websites and known signatures to unseen attack families, zero-day CVEs, and nested encodings. Third, security analysts require explanations that causally reflect the detector's decision logic rather than post-hoc approximations that highlight surface context. Fourth, inline deployment inside reverse proxies and API gateways demands predictable sub-millisecond pure-CPU execution and resilience against noisy training labels.
 
-Industrial signature engines such as Coraza WAF v3~\cite{coraza} with OWASP Core Rule Set (CRS) v4 offer transparency, but trigger severe false-positive explosions (62.3\% overall FPR on code-bearing developer text even at default Paranoia Level 1) while missing nested URL or Base64-in-JSON evasions. Conversely, deep learning (DL) web attack detectors (TextCNN, FastText) and recent post-hoc localization frameworks such as WebSpotter~\cite{webspotter} (TextCNN + Integrated Gradients + 137M Nomic embeddings) achieve strong in-domain accuracy on benchmark HTTP corpora, yet suffer four structural bottlenecks:
+Rule-based engines such as Coraza WAF v3~\cite{coraza} with OWASP Core Rule Set (CRS) v4 provide transparent rule matches, yet suffer elevated false-positive rates on developer-rich payloads and degrade when attacks are wrapped in nested URL or Base64 encodings. Deep learning (DL) sequence classifiers (FastText, TextCNN) and post-hoc explanation pipelines such as WebSpotter~\cite{webspotter} improve in-domain accuracy on benchmark HTTP corpora, but exhibit three structural limitations that we diagnose empirically in this study:
 \begin{itemize}
-    \item \textbf{Fixed-Length Truncation Blindness:} Sequence models truncated at $\text{max\_len}=700$ characters cannot observe malicious ``needles'' embedded inside 8--54\,KB documents, producing 0\% byte-span localization overlap on long payloads.
-    \item \textbf{Site-Lexical Shortcutting \& Low Faithfulness:} End-to-end classifiers frequently correlate site routes or parameter templates with attack labels; on zero-day CVEs, erasing all localized malicious MSUs flips TextCNN predictions on only 1.2\% of requests, and cross-site transfer to production traffic collapses to 100\% FPR.
-    \item \textbf{Label-Poisoning Vulnerability:} Memorizing noisy surface tokens causes sharp degradation under 10\%--20\% corrupted training labels in both detection and localization.
-    \item \textbf{Lack of Abstention Contracts \& Heavy CPU Overhead:} Standard classifiers emit blind binary decisions even on truncated or malformed HTTP captures, while 50-step Integrated Gradients plus 137M Nomic embeddings require 4.6\,s per request on a single CPU thread.
+    \item \textbf{Fixed-Window Truncation:} Character-sequence models capped at $\text{max\_len}{=}700$ cannot inspect malicious segments embedded deep inside multi-kilobyte documents, failing to localize long-document payloads.
+    \item \textbf{Site-Template Shortcutting:} End-to-end classifiers trained on benchmark HTTP corpora can memorize benign route templates rather than attack syntax, yielding weak causal faithfulness on unseen CVEs and high false-positive rates when transferred across websites.
+    \item \textbf{Label-Noise Sensitivity and CPU Cost:} High-capacity lexical and character models fit corrupted training labels readily, while multi-step gradient attribution and neural embedding pipelines incur second-scale per-request latency on CPU.
 \end{itemize}
 
-\textbf{SecVec v0.3.8}~\cite{secvec} resolves these bottlenecks through a deterministic single-pass Ragel finite-state scanner (\texttt{minirehs}) paired with syntax-aware zero-truncation segmentation, bounded recursive decoding, and a \textbf{128d Matryoshka white-box feature space} (78.1\% explicitly human-interpretable coordinates) that structurally prohibits memorizing raw site routes, hostnames, or header identities. Every verdict natively emits three-layer audit metadata: (i)~byte-exact evidence spans (\emph{Where}), (ii)~ranked white-box feature drivers with counterfactual span-removal verification (\emph{Why}), and (iii)~scan coverage and uncertainty bitmasks that safely route incomplete captures to \texttt{REVIEW} (\emph{When to Abstain}).
+\textbf{SecVec v0.3.8}~\cite{secvec} addresses these constraints through a deterministic single-pass Ragel finite-state scanner (\texttt{minirehs}) coupled with zero-truncation segmentation, bounded recursive decoding, and a \textbf{128-dimensional Matryoshka white-box feature space}~\cite{matryoshka} in which 100 coordinates encode explicit human-auditable security concepts (attack primitives, benign-genre suppressors, encoding depth, and lexical syntax balance). Because detection and evidence attribution share the same deterministic representation, SecVec natively produces byte-exact evidence spans, concept-level feature drivers, and coverage-aware abstention signals without a second pass or neural backpropagation.
 
-We evaluate \textbf{SecVec} across four core experimental pillars in the main body: (1)~native white-box interpretability and causal faithfulness (Section~\ref{sec:interp}); (2)~comparative evaluation against standard rule-based, statistical ML, and deep learning baselines across payload detection, HTTP detection, and payload localization (Section~\ref{sec:compare}); (3)~robustness under detection/localization label poisoning and adversarial obfuscation (Section~\ref{sec:robust}); and (4)~focused white-box feature-space ablations isolating SecVec's core security annotations (Section~\ref{sec:ablation}). Operational benchmarks---including pure-CPU latency, multi-core scaling, memory/GC overhead, 173k production shadow triage, downstream WAF rule synthesis, and labeling-overhead sensitivity curves---are consolidated in Appendices~\ref{app:perf}--\ref{app:datasets}.
+This paper evaluates SecVec across four primary experimental pillars: (1)~white-box interpretability, long-document attribution, causal faithfulness, and zero-supervision shortcut forensics (Section~\ref{sec:interp}); (2)~comparative offline payload and multi-field HTTP request detection (Section~\ref{sec:compare}); (3)~robustness under training-label poisoning, adversarial obfuscation, and paired syntax twins (Section~\ref{sec:robust}); and (4)~controlled ablations of SecVec's white-box feature groups, Matryoshka prefix width, and multi-field HTTP context (Section~\ref{sec:ablation}). Operational CPU latency, multi-core scaling, a 173,924-request shadow deployment, and dataset statistics are consolidated in Appendices~\ref{app:perf}--\ref{app:datasets}.
 
 % ==============================================================================
 \section{Experimental Setup and Methodology}
 \label{sec:setup}
 % ==============================================================================
 
-\subsection{Datasets}
-We evaluate across 10 security benchmarks spanning three groups (complete statistics are listed in Table~\ref{tab:datasets}, Appendix~\ref{app:datasets}):
+\subsection{Evaluation Benchmarks}
+We evaluate across 10 datasets grouped into three benchmark suites (full split sizes and scopes are summarized in Table~\ref{tab:datasets}, Appendix~\ref{app:datasets}):
 \begin{enumerate}
-    \item \textbf{Multi-Genre Payload \& OOD Benchmarks:} \emph{Wild-GitHub} (7,479 train / 3,554 holdout covering 14 CWE/ATT\&CK attack families, 5 hard-negative benign genres, and 200 long-document needles up to 54\,KB with exact \texttt{[needle\_start, needle\_end)} annotations), \emph{External-OOD} (19,964 cross-source payloads from PayloadsAllTheThings, SecLists, and HuggingFace corpora), and \emph{HackSkills/PATT} (34 curated cross-family probes).
-    \item \textbf{Public HTTP Detection \& Localization Benchmarks:} \emph{FPAD} (37,779 train / 16,197 test), \emph{FPAD-OOD} (21,180 unseen attack payloads), and \emph{CVE} (42,449 train / 9,248 test across 238 training CVEs vs.\ 499 strictly disjoint zero-day test CVEs, 0\% overlap), all with MSU-level localization ground truth from~\cite{webspotter}.
-    \item \textbf{Production HTTP \& Adversarial Robustness Suites:} \emph{WCP 20k} (10,000 real benign HTTP requests across 556 production websites + 10,000 multi-family attacks) and \emph{WCP Shadow 173k} (173,924 requests, Appendix~\ref{app:shadow}); a 4,000-request \emph{Evasion Suite} applying seven independent obfuscation transforms to 500 real attacks; and 40 paired \emph{Protocol/Syntax Twins} contrasting active injections against benign SQL DDL, ORM, and template twins.
+    \item \textbf{Payload and Out-of-Distribution (OOD) Corpora:} \emph{Wild-GitHub} (7,479 train / 3,554 holdout) covers 14 Common Weakness Enumeration (CWE) attack families, five realistic hard-negative benign genres (minified JavaScript, source code, structured JSON/XML/YAML configs, technical articles, and natural prose), and 200 long-document ``needle'' payloads (1--54\,KB) with exact byte-span annotations. \emph{External-OOD} (19,964 samples) aggregates cross-source payloads from PayloadsAllTheThings, SecLists, and HuggingFace corpora; \emph{HackSkills/PATT} provides 34 curated cross-family probes.
+    \item \textbf{Public Multi-Field HTTP Benchmarks:} Following~\cite{webspotter}, we use \emph{FPAD} (37,779 train / 16,197 test), \emph{FPAD-OOD} (21,180 unseen attack payloads), and \emph{CVE} (42,449 train across 238 CVEs / 9,248 test across 499 strictly disjoint zero-day CVEs from 2021--2024, 0\% CVE overlap). Ground-truth Minimum Semantic Unit (MSU) boundaries from~\cite{webspotter} are used exclusively as an evaluation oracle for perturbation-based faithfulness and causal shortcut audits, never to train SecVec.
+    \item \textbf{Production Traffic and Adversarial Suites:} \emph{WCP 20k} pairs 10,000 benign HTTP requests from 556 real websites with 10,000 multi-family attacks; \emph{WCP Shadow 173k} extends this corpus to 173,924 requests for shadow-mode triage (Appendix~\ref{app:shadow}). The \emph{Evasion Suite} applies seven systematic obfuscation transforms to 500 base attacks (4,000 requests total), and \emph{Syntax Twins} pairs 22 active injections with 18 benign SQL DDL, ORM, and template counterparts.
 \end{enumerate}
 
-\subsection{Compared Methods and Fairness Protocol}
-To maintain strict methodological clarity and eliminate cherry-picking, every comparative experiment evaluates \textbf{exactly one canonical configuration per method} (only the Section~\ref{sec:ablation} ablation study inspects internal SecVec variants), using identical splits and random seeds (\texttt{42, 123, 888}):
+\subsection{Compared Systems, Baselines, and Nomenclature}
+\label{sec:baselines}
+To ensure fair and transparent comparison, each comparative experiment evaluates one canonical reference configuration per baseline under identical splits and random seeds (\texttt{42, 123, 888}). Because figures and tables abbreviate several methods and components, we define all compared targets explicitly below:
 \begin{itemize}
-    \item \textbf{Coraza CRS v4:} Coraza WAF v3 running OWASP Core Rule Set v4 at its official default standard Paranoia Level~1 (PL1)~\cite{coraza}.
-    \item \textbf{TF-IDF + LR:} Standard character 3--5-gram TF-IDF (30k sublinear features) paired with Logistic Regression.
-    \item \textbf{FastText:} Standard character-embedding neural classifier ($\text{max\_len}=700$).
-    \item \textbf{TextCNN:} Official WebSpotter character-level CNN detector ($\text{max\_len}=700$)~\cite{webspotter}.
-    \item \textbf{WebSpotter \& Localization Baselines:} Standard NDSS 2026 \textbf{WebSpotter} pipeline (TextCNN + Integrated Gradients + 137M \texttt{nomic-embed-text-v1.5}~\cite{nomic} + Random Forest at its standard 1\% location labeling protocol), alongside post-hoc explainers (\textbf{VG}, \textbf{IG}, \textbf{CADE}, \textbf{LIME}, \textbf{KernelSHAP}) and embedding baseline \textbf{CLS} (Nomic-137M + RF) following~\cite{webspotter}.
-    \item \textbf{SecVec:} Unified standalone \textbf{SecVec v0.3.8} operating on its canonical white-box feature space: 128d \texttt{PVec2x} for payload detection, evidence attribution, and evasion tests (retrained strictly on the task split when protocols alter training labels, i.e., Open-Set L5FO and label-poisoning sweeps); 248d \texttt{HTTPMulti} for multi-field HTTP detection; and standalone 158d \texttt{HTTPParam+Ctx} (128d deterministic field vector + 30d SecVec sibling risk ranks, zero neural backpropagation or Transformer embeddings) for MSU-level payload localization.
+    \item \textbf{Coraza CRS v4 (PL1):} OWASP Coraza WAF v3 running OWASP Core Rule Set v4 at its official default Paranoia Level~1~\cite{coraza}. As a binary rule engine, it does not output 14-class CWE labels (marked \texttt{--} or \texttt{N/A} in multi-class evaluations).
+    \item \textbf{TF-IDF + LR:} Character 3--5-gram TF-IDF (30k sublinear features) paired with $L_2$-regularized Logistic Regression.
+    \item \textbf{FastText:} Character-embedding neural classifier ($\text{max\_len}{=}700$) evaluated on payload benchmarks.
+    \item \textbf{TextCNN (WebSpotter):} Character-level convolutional detector ($\text{max\_len}{=}700$) from~\cite{webspotter}, evaluated both as a standalone payload/HTTP classifier (\textbf{TextCNN}) and as the underlying request detector inside WebSpotter.
+    \item \textbf{WebSpotter:} The NDSS 2026 interpretable detection and localization framework~\cite{webspotter}, consisting of \textbf{TextCNN} paired with post-hoc Integrated Gradients (\textbf{IG}; 50-step \textbf{IG-50} for CPU attribution timing) and 137M-parameter \textbf{Nomic-137M} (\texttt{nomic-embed-text-v1.5}~\cite{nomic}) embeddings. To keep comparisons symmetric with SecVec's native zero-location-supervision design, we restrict WebSpotter comparisons to native interpretability and attribution tasks (long-document byte-span localization, causal deletion/insertion faithfulness, and 0\%-location-supervision causal shortcut forensics) plus pure-CPU runtime profiling, excluding auxiliary MSU-labeled localizer setups for SecVec.
+    \item \textbf{Bi-LSTM:} Character-level bidirectional LSTM sequence detector ($\text{max\_len}{=}700$), included solely as an additional neural latency reference in Appendix~\ref{app:perf}.
+    \item \textbf{SecVec:} Unified \textbf{SecVec v0.3.8} operating on its deterministic white-box feature space: \texttt{128d PVec2x} for payload detection and attribution, native \texttt{HTTPDetector} for zero-supervision HTTP faithfulness, shortcut auditing, evasion/twin stress tests, and cross-site WCP traffic, and \texttt{248d HTTPMulti} (128d global request vector + 120d local field-aggregation context) for supervised in-domain HTTP detection. To maintain methodological transparency, SecVec uses its shipped release detector on standard zero-shot and holdout evaluations, whereas protocols that alter class coverage or training labels---specifically Open-Set L5FO, label-poisoning sweeps, in-domain HTTP training (FPAD/CVE), and controlled ablations---retrain identical tree-based heads from scratch on the exact task split. Runtime benchmarks compare the default \textbf{CGO} backend (Go invoking the C-compiled \texttt{minirehs} scanner) against the portable \textbf{Pure-Go} implementation.
 \end{itemize}
-All experiments run on a single Linux KVM host (6 Intel Broadwell vCPUs @ 2.0\,GHz, 17\,GiB RAM, pure CPU, Go 1.23.6, PyTorch 2.x). Single-thread timing measurements strictly enforce \texttt{OMP\_NUM\_THREADS=1} and \texttt{GOMAXPROCS=1}.
+
+All experiments execute on a single Linux KVM host (6 Intel Broadwell vCPUs @ 2.0\,GHz, 17\,GiB RAM, pure CPU, Go~1.23.6, PyTorch~2.x). Single-thread latency measurements enforce \texttt{OMP\_NUM\_THREADS=1} and \texttt{GOMAXPROCS=1}.
 
 % ==============================================================================
 \section{White-Box Interpretability and Causal Faithfulness}
 \label{sec:interp}
 % ==============================================================================
 
-\begin{figure}[t]
-\centering
-\begin{tcolorbox}[casebox, title={\sffamily\bfseries\scriptsize Case 1: Multi-Encoded SQLi (Where + Why + Counterfactual Proof)}]
-GET /api/v2/items?id=1\textcolor{wsred}{\bfseries\%2527\%20/*!50000UNION*/}\\
-\textcolor{wsred}{\bfseries\%20SELECT\%20username,password\%20FROM\%20users}\\
-\textcolor{wsred}{\bfseries\%20WHERE\%201=1--+} HTTP/1.1\\
-\rule{\linewidth}{0.3pt}\\
-\normalfont\scriptsize
-\textbf{Layer 1 (Where):} \texttt{AtkSQLi} (CWE-89, T1190), $p{=}1.000$, bytes \texttt{[20,88)}, chain \texttt{sql\_union\_from}, query value (rank 1, 2 decode layers).\\
-\textbf{Layer 2 (Why):} \texttt{multi\_prim\_confirm} (+2.62), \texttt{sub\_sqli\_union\_stack} (+1.28), \texttt{prim\_sql\_dml} (+1.25); counterfactual \texttt{val\_without\_span = 0.00}.
-\end{tcolorbox}
-\vspace{2pt}
-\begin{tcolorbox}[casebox, title={\sffamily\bfseries\scriptsize Case 2: Hard-Benign SQL DDL (White-Box Suppressor Exoneration)}]
-\textcolor{wsgreen}{\bfseries CREATE TABLE IF NOT EXISTS} tenant\_events\_44 (\\
-\ \ event\_id BIGSERIAL PRIMARY KEY, select\_mode VARCHAR(32) ...\\
-); \textcolor{wsgreen}{\bfseries CREATE INDEX} idx\_tenant\_events\_44\_org ON ...\\
-\rule{\linewidth}{0.3pt}\\
-\normalfont\scriptsize
-\textbf{Coraza CRS v4:} \textcolor{wsred}{False Alert (Rule 942350)}.\\
-\textbf{SecVec:} \textcolor{wsgreen}{\bfseries ALLOW} (\texttt{BenignCodeJS}, $p_{\text{atk}}{=}4.5{\times}10^{-7}$, HTTP risk 0.00085).\\
-\textbf{Drivers:} \texttt{suppress\_source\_code}=0.961 (+1.76), \texttt{suppress\_minified\_js}=0.892 (+1.40).
-\end{tcolorbox}
-\vspace{2pt}
-\begin{tcolorbox}[casebox, title={\sffamily\bfseries\scriptsize Case 3: Truncated Chunked HTTP (Coverage \& Abstention Contract)}]
-POST /api/v1/upload HTTP/1.1 \ \ Transfer-Encoding: chunked\\
-\texttt{10\textbackslash r\textbackslash n}q=search\_term\&\textcolor{wsorange}{\bfseries fi} \quad\normalfont\textit{[truncated chunked body]}\\
-\rule{\linewidth}{0.3pt}\\
-\normalfont\scriptsize
-\textbf{Layer 3 (Coverage):} \texttt{complete=false}, \texttt{issues=32}, \texttt{uncertainty=15}, \texttt{protocol\_anomaly=true} $\Rightarrow$ Shadow \textcolor{wsorange}{\bfseries REVIEW} (never blind \texttt{WOULD\_BLOCK}).
-\end{tcolorbox}
-\caption{Three-layer native white-box audit emitted by SecVec (\texttt{exp2\_whitebox\_cases.json}), extending WebSpotter's boxed ``Where'' presentation to causal ``Why'' drivers, benign exoneration, and coverage-aware abstention.}
-\label{fig:whitebox_cases}
-\end{figure}
+We evaluate interpretability along three axes: (i)~whether SecVec's internal representation aligns cleanly with human-readable security concepts (monosemanticity and open-set attribution), (ii)~whether attributed evidence remains accurate on multi-kilobyte inputs and causally governs predictions (faithfulness), and (iii)~whether request-level verdicts depend on malicious payloads rather than benign HTTP context (shortcut forensics).
 
-\subsection{Three-Layer Native White-Box Audit}
-Unlike post-hoc gradient explainers that approximate black-box neural decisions after the fact, SecVec embeds human-readable security semantics directly into its feature coordinates. Fig.~\ref{fig:whitebox_cases} showcases three verified production audit cases:
-\begin{itemize}
-    \item \textbf{Case 1 (Where + Why + Counterfactual Proof):} On a double-URL-encoded, inline-comment-obfuscated SQLi query, SecVec pinpoints the exact byte span \texttt{[20,88)}, identifies the CWE-89/T1190 attack chain across two decode layers, ranks the winning white-box drivers (\texttt{multi\_prim\_confirm}, \texttt{sub\_sqli\_union\_stack}, \texttt{prim\_sql\_dml}), and verifies causally that removing the span drops driver activation to \texttt{0.00}.
-    \item \textbf{Case 2 (Benign Suppressor Exoneration):} On a legitimate SQL schema migration DDL that triggers a false alert under Coraza CRS v4 (Rule~942350), SecVec explicitly explains \emph{why} the request is safely allowed: full-document lexical balance activates \texttt{suppress\_source\_code} (0.961) and \texttt{suppress\_minified\_js} (0.892), driving attack risk down to $4.5{\times}10^{-7}$.
-    \item \textbf{Case 3 (Coverage \& Abstention Contract):} On a truncated chunked HTTP capture, Layer~3 coverage telemetry flags \texttt{complete=false} and \texttt{protocol\_anomaly=true}, routing the transaction to \texttt{REVIEW} rather than silently allowing or blindly blocking.
-\end{itemize}
-
+\subsection{Global Concept Monosemanticity and Open-Set Mechanism}
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{fig2_monosemantic_l5fo.pdf}
-    \caption{\textbf{Global White-Box Monosemanticity and Open-Set Generalization Mechanism:} (a)~19$\times$21 mean white-box concept activation matrix across all 14 CWE attack families and 5 hard-negative benign genres on Wild-Holdout ($n{=}3,554$), displaying a sharp 14$\times$14 crimson CWE diagonal (\textbf{35.7$\times$} specificity), an active amber cross-family confirmation band strictly on attacks, a near-empty benign-to-attack block, and a 5$\times$5 blue suppressor diagonal (\textbf{477$\times$} selectivity); (b)~exact \texttt{TreeSHAP} decomposition on the canonical 128d \texttt{PVec2x} Open-Set L5FO classifier (zero training examples from the 5 held-out CWEs; \textbf{337/339 = 99.4\%} unseen recall), proving that \textbf{90.1\%--93.8\%} of unseen-CWE generalization stems from universal white-box structural invariants.}
+    \includegraphics[width=\textwidth]{fig1_monosemantic_l5fo.pdf}
+    \caption{\textbf{Global White-Box Monosemanticity and Open-Set Generalization Mechanism:} (a)~19$\times$21 mean concept-activation matrix across 14 CWE attack families and 5 hard-negative benign genres on Wild-Holdout ($n{=}3,554$). Columns group CWE attack primitives (\texttt{SQL Prim}--\texttt{CRLF Prim}), shared indicators (\texttt{MultiConfirm}, \texttt{Enc/Breakout}), and benign-genre suppressors (\texttt{Sup:MinJS}--\texttt{Sup:Prose}). (b)~Exact \texttt{TreeSHAP} attribution on the 128d \texttt{PVec2x} Open-Set L5FO classifier (zero training samples from the five held-out CWEs), partitioning positive attribution between white-box concept groups and greybox/opaque sketch coordinates.}
     \label{fig:monosemantic_l5fo}
 \end{figure*}
 
-\subsection{Global Monosemanticity and Open-Set Generalization Mechanism}
-Rather than relying on low-information 2D projections that only inspect cluster separation, Fig.~\ref{fig:monosemantic_l5fo} audits SecVec's white-box feature space directly at the concept level across all 3,554 Wild-Holdout payloads (1,709 attacks across 14 CWE families + 1,845 realistic developer hard-negative benign samples):
+Rather than inspecting coarse 2D projections, Fig.~\ref{fig:monosemantic_l5fo} audits SecVec's 128d \texttt{PVec2x} feature space directly at the concept level across all 3,554 Wild-Holdout samples. Three structural properties emerge:
 \begin{itemize}
-    \item \textbf{35.7$\times$ CWE Diagonal Monosemanticity (Fig.~\ref{fig:monosemantic_l5fo}a):} Across the 14$\times$14 attack-primitive submatrix, mean diagonal activation reaches \textbf{0.805} versus only \textbf{0.023} off-diagonal (\textbf{35.7$\times$} specificity), confirming that individual white-box coordinates act as clean, non-interfering CWE detectors rather than polysemantic black-box features. The few visible off-diagonal activations reflect genuine security-domain overlap rather than noise---for example, JNDI (\texttt{\$\{jndi:ldap://...\}}) naturally shares template syntax with SSTI (\texttt{1.00}) and external host resolution with SSRF (\texttt{0.95}), while high-severity SSTI payloads share code-execution chains with WebShell (\texttt{0.31}) and XXE/OpenRedirect share external authority references with SSRF (\texttt{0.25}--\texttt{0.26}).
-    \item \textbf{Zero Cross-Talk Benign Block \& 477$\times$ Suppressor Selectivity:} Across all 1,845 hard-negative benign samples (minified JS, source code, technical articles, structured JSON/XML, and natural prose), the lower-left benign-to-attack region stays nearly empty with a mean activation of just \textbf{0.0018} and \textbf{0.000} on \texttt{MultiConfirm} across every genre, whereas their matching anti-smuggling benign suppressors activate at a diagonal mean of \textbf{0.865} (\textbf{477$\times$} selectivity). Symmetrically, the upper-right attack-to-suppressor region averages just \textbf{0.0061} (essentially zero on 69 of 70 cells, with only \texttt{PromptInj} activating \texttt{Sup:Prose} at \texttt{0.36} because prompt injections are written in grammatical natural prose). This dual-polarity block-diagonal separation directly explains SecVec's \textbf{0.00\% (0/1,845)} hard-negative FPR in Section~\ref{sec:compare}.
-    \item \textbf{Mechanistic Proof of Open-Set L5FO Generalization (Fig.~\ref{fig:monosemantic_l5fo}b):} Computing exact \texttt{TreeSHAP} on the canonical 128d \texttt{PVec2x} L5FO classifier trained strictly \emph{without} \texttt{SSTI}, \texttt{SSRF}, \texttt{XXE}, \texttt{WebShell}, or \texttt{Deserialization} explains how SecVec achieves \textbf{337/339 (99.4\%)} unseen-family recall (\textbf{99.4\%} SSTI, \textbf{100.0\%} SSRF/XXE/WebShell, and \textbf{94.7\%} Deserialization; 0.984 F1 in Table~\ref{tab:wild_detection}). Across all five unseen CWEs, \textbf{90.1\%--93.8\%} of positive attribution comes from universal white-box structural invariants---principally \texttt{Multi-Prim \& Attack Prims} (32\%--42\%, dominated by the cross-family \texttt{multi\_prim\_confirm} anchor), \texttt{Entropy \& Scale} (36\%--43\%), \texttt{Encoding \& Breakout} (8\%--17\%), and \texttt{Suppressor Absence} (4\%--7\%)---while greybox/opaque sketch dimensions contribute only \textbf{6.2\%--9.9\%}. Downstream classifiers thus generalize zero-shot to unseen attack families via the deterministic white-box encoder's shared structural inductive bias rather than memorized CWE vocabulary.
+    \item \textbf{Concept-to-Threat Specificity (Fig.~\ref{fig:monosemantic_l5fo}a):} Across the 14$\times$14 CWE attack-primitive submatrix, mean diagonal activation is 35.7$\times$ higher than off-diagonal activation (0.805 vs.\ 0.023), indicating that individual coordinates act as localized CWE detectors rather than polysemantic features. The few non-zero off-diagonal cells correspond to genuine syntactic overlap---for instance, \texttt{JNDI} expressions (\texttt{\$\{jndi:ldap://...\}}) naturally contain both template-expression delimiters (\texttt{SSTI}) and external network authorities (\texttt{SSRF}).
+    \item \textbf{Dual-Polarity Benign Exoneration:} Across all five hard-negative benign genres, mean attack-primitive activation stays near zero (0.0018, with 0.000 on \texttt{MultiConfirm}), while matching anti-smuggling benign suppressors activate strongly along the 5$\times$5 suppressor diagonal (477$\times$ selectivity). Conversely, attack-to-suppressor leakage is negligible (0.0061 mean), with one interpretable boundary case: \texttt{PromptInj} partially triggers \texttt{Sup:Prose} (0.36) because prompt injections are phrased in grammatical natural language. This block-diagonal separation directly accounts for SecVec's zero false-positive rate on hard-negative developer traffic in Section~\ref{sec:compare}.
+    \item \textbf{Open-Set Attribution Mechanism (Fig.~\ref{fig:monosemantic_l5fo}b):} To understand why SecVec detects 99.4\% (337/339) of exploits from five entirely held-out CWE families under Open-Set Leave-5-Families-Out (L5FO), we compute exact \texttt{TreeSHAP} attributions on the split-retrained 128d classifier. Across all five unseen families (\texttt{SSTI}, \texttt{SSRF}, \texttt{XXE}, \texttt{WebShell}, \texttt{Deserialization}), over 90\% (90.1\%--93.8\%) of positive decision mass originates from universal white-box structural invariants---principally multi-primitive confirmation, entropy/length scale, encoding/breakout cues, and suppressor absence---whereas greybox and opaque sketch dimensions contribute under 10\%. Open-set generalization therefore derives from shared white-box structural priors rather than memorized class vocabulary.
 \end{itemize}
 
-\subsection{54\,KB Long-Document Localization and Causal Faithfulness}
+\subsection{Long-Document Needle Localization and Causal Faithfulness}
 \input{tables/tab1_longdoc_faithfulness}
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{fig3_longdoc_and_faithfulness.pdf}
-    \caption{Interpretability stress tests: (a)~detection recall and exact byte-span overlap across 200 Wild-GitHub long-document needles up to 54\,KB, exposing WebSpotter's 0\% localization overlap due to sequence truncation; and (b)~causal faithfulness comparing Deletion Flip (comprehensiveness) and Insertion Keep (sufficiency) across Wild-GitHub, FPAD, FPAD-OOD, and zero-day CVE.}
+    \includegraphics[width=\textwidth]{fig2_longdoc_and_faithfulness.pdf}
+    \caption{\textbf{Long-Document Attribution and Causal Faithfulness (0\% Location Supervision on SecVec):} (a)~Detection recall (\texttt{Det}) of FastText, TF-IDF + LR, and TextCNN alongside byte-span overlap (\texttt{Span}) of WebSpotter (\texttt{TextCNN+IG}) and native SecVec (\texttt{Det+Span}) across 200 Wild-GitHub needles (1--54\,KB); (b)~causal faithfulness measuring Deletion Flip comprehensiveness (\texttt{Del-Flip}) and Insertion Keep sufficiency (\texttt{Ins-Keep}) across Wild-GitHub, FPAD, FPAD-OOD, and zero-day CVE.}
     \label{fig:longdoc_faith}
 \end{figure*}
 
-Table~\ref{tab:longdoc_faithfulness} and Fig.~\ref{fig:longdoc_faith} rigorously verify whether attributed evidence truly governs detector verdicts:
+Table~\ref{tab:longdoc_faithfulness} and Fig.~\ref{fig:longdoc_faith} evaluate whether attributed spans accurately cover embedded threats in long inputs and causally govern detector verdicts:
 \begin{itemize}
-    \item \textbf{Zero-Truncation Long-Document Needles (200 Needles, 1--54\,KB):} SecVec's syntax-aware segmenter scans the entire document without truncation, achieving \textbf{200/200 (100.0\%)} exact byte-span overlap across every length bucket (1--8\,KB, 8--32\,KB, and $>$32\,KB; mean IoU 0.270). Conversely, WebSpotter's \texttt{TextCNN+IG} achieves \textbf{0/200 (0.0\%)} overlap because needles sit beyond \texttt{max\_len=700}; its 184/200 detection hits rely purely on superficial prefix artifacts.
-    \item \textbf{Causal Faithfulness (Deletion Comprehensiveness \& Insertion Sufficiency):} Erasing WebSpotter's localized malicious MSUs flips TextCNN's verdict on only \textbf{1.2\%} of zero-day CVE requests (and \textbf{2.1\%} on Wild-GitHub), confirming that TextCNN relies heavily on non-payload route/template shortcuts. In stark contrast, deleting SecVec's attributed evidence flips \textbf{99.1\%} of zero-day CVE alerts, \textbf{93.9\%} of FPAD alerts, \textbf{92.3\%} of FPAD-OOD alerts, and \textbf{71.7\%} of Wild-GitHub alerts while maintaining 99.2\%--100.0\% Insertion Keep sufficiency.
+    \item \textbf{Zero-Truncation Long-Document Coverage (Fig.~\ref{fig:longdoc_faith}a):} Because SecVec scans complete inputs without a fixed character window, it detects and overlaps the ground-truth byte span on all 200/200 embedded needles across every length tier up to 54\,KB (mean byte-span IoU 0.270). By contrast, WebSpotter's \texttt{TextCNN+IG} pipeline achieves 0/200 byte-span overlap because needles reside past its 700-character truncation limit; although TextCNN still flags most long-document samples at the binary level, those detections necessarily rely on prefix artifacts rather than the embedded exploit.
+    \item \textbf{Causal Faithfulness (Fig.~\ref{fig:longdoc_faith}b):} Following standard comprehensiveness and sufficiency tests~\cite{deyoung2020eraser,warnecke2020}, we measure how often alerts flip to benign when attributed evidence is deleted (\texttt{DelFlip}) and remain malicious when only attributed evidence is kept (\texttt{InsKeep}). On HTTP corpora, deleting native SecVec's attributed spans flips over 92\% of alerts on FPAD and FPAD-OOD and 99.1\% on zero-day CVE while preserving $\ge$99.8\% sufficiency. On Wild-GitHub payloads, SecVec flips 71.7\% of alerts, with residual alerts arising mainly when multi-clause payloads retain secondary attack primitives outside the primary highlighted span. By contrast, deleting WebSpotter's attributed tokens or MSUs flips only 2.1\% of Wild-GitHub alerts and 1.2\% of zero-day CVE alerts, indicating that its underlying detector relies heavily on context outside the attributed payload.
 \end{itemize}
 
-\subsection{Spurious Shortcut Forensics (0\% Location Supervision)}
-
+\subsection{Zero-Supervision Causal Shortcut Forensics}
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{fig4_spurious_shortcut.pdf}
-    \caption{\textbf{Zero-Location-Supervision Causal Shortcut Audit (WebSpotter vs.\ SecVec on Identical HTTP Perturbations):} (a)~Per-request ERASER causal confidence decomposition~\cite{deyoung2020eraser,warnecke2020} across FPAD, FPAD-OOD, and zero-day CVE (\texttt{strat500}), separating true payload attribution from spurious non-payload context (Causal SAR) for WebSpotter's native request detector (TextCNN) vs.\ SecVec's native \texttt{HTTPDetector}; and (b)~payload-free alert persistence after occluding all malicious MSUs plus alert rate on completely neutral HTTP requests (\texttt{GET /x?k=1}).}
+    \includegraphics[width=\textwidth]{fig3_spurious_shortcut.pdf}
+    \caption{\textbf{Zero-Location-Supervision Causal Shortcut Audit (WebSpotter vs.\ SecVec):} Both native request detectors---WebSpotter's \texttt{TextCNN} and SecVec's \texttt{HTTPDetector}, each operating with 0\% MSU location supervision---receive identical syntactically valid HTTP perturbations across FPAD, FPAD-OOD, and zero-day CVE (\texttt{strat500}). (a)~Per-request causal confidence decomposition into payload attribution vs.\ spurious non-payload context (\texttt{SAR}, Causal Spurious Attribution Ratio); (b)~residual alert rate after occluding all malicious MSUs (\texttt{Wild-GH} denotes Wild-GitHub) and false-alert rate on completely neutral benign HTTP requests (\texttt{Neutral HTTP}: \texttt{GET /x?k=1}).}
     \label{fig:spurious_shortcut}
 \end{figure*}
 
-To diagnose \emph{why} WebSpotter's zero-day CVE faithfulness collapses to 1.2\% (Fig.~\ref{fig:longdoc_faith}) and why its FPAD-trained detector suffers 100\% FPR on unseen production websites (Section~\ref{sec:compare}), Fig.~\ref{fig:spurious_shortcut} conducts a strictly symmetric causal shortcut audit~\cite{deyoung2020eraser,warnecke2020,arp2022dos}. Both native request-level detectors---\textbf{WebSpotter} (native TextCNN detector) and \textbf{SecVec} (native \texttt{HTTPDetector}), each operating with \textbf{0\% MSU location supervision}---receive \emph{identical}, syntactically valid HTTP perturbations across all 1,500 \texttt{strat500} attack requests:
+To diagnose why WebSpotter's zero-day CVE deletion faithfulness drops to 1.2\% and why FPAD-trained classifiers fail cross-site transfer (Section~\ref{sec:compare}), Fig.~\ref{fig:spurious_shortcut} applies a strictly symmetric causal occlusion audit~\cite{deyoung2020eraser,warnecke2020,arp2022dos}. Both native request-level detectors---WebSpotter (\texttt{TextCNN}) and SecVec (\texttt{HTTPDetector}), neither trained with MSU location labels---are evaluated on identical HTTP requests before ($\mathbf{x}$) and after replacing all ground-truth malicious MSUs with grammar-matched benign placeholders ($\mathbf{x}_{-\mathrm{mal}}$):
 \begin{itemize}
-    \item \textbf{5.9$\times$--12.1$\times$ Lower Causal Spurious Attribution Ratio (Fig.~\ref{fig:spurious_shortcut}a):} For every detected attack $\mathbf{x}$, occluding all ground-truth malicious MSUs with neutral grammar-matched placeholders ($\mathbf{x}_{-\mathrm{mal}}$) additively decomposes attack confidence into true causal payload attribution $\max(0, P(\mathbf{x}){-}P(\mathbf{x}_{-\mathrm{mal}}))/P(\mathbf{x})$ and spurious non-payload context $\min(P(\mathbf{x}), P(\mathbf{x}_{-\mathrm{mal}}))/P(\mathbf{x})$ (\textbf{Causal SAR}). Across FPAD, FPAD-OOD, and zero-day CVE, \textbf{SecVec} attributes \textbf{94.7\%}, \textbf{93.1\%}, and \textbf{91.8\%} of its verdict confidence causally to the malicious payload (Causal SAR \textbf{5.3\% / 6.9\% / 8.2\%}). In stark contrast, \textbf{WebSpotter} retains \textbf{38.9\%} (FPAD), \textbf{40.8\%} (FPAD-OOD), and \textbf{99.6\%} (zero-day CVE) of its confidence purely from non-payload context (only \textbf{0.4\%} causal payload attribution on unseen CVEs). Cross-checking under WebSpotter's own character space-masking baseline confirms the same collapse (WebSpotter Causal SAR \textbf{24.4\% / 24.1\% / 98.9\%}; zero-day CVE payload attribution only 1.1\%).
-    \item \textbf{Inverted Benign-Whitelist Shortcut \& Neutral-HTTP Bias (Fig.~\ref{fig:spurious_shortcut}b):} After masking all malicious MSUs, \textbf{WebSpotter} still alerts on \textbf{37.6\%} (FPAD), \textbf{39.6\%} (FPAD-OOD), \textbf{99.6\%} (zero-day CVE), and \textbf{97.9\%} (Wild-GitHub) of payload-free requests---versus \textbf{0.5\%}, \textbf{2.7\%}, \textbf{5.5\%}, and \textbf{28.3\%} for \textbf{SecVec}. Crucially, when fed completely neutral benign HTTP requests (\texttt{GET /x?k=1}, rightmost column), \textbf{WebSpotter} alerts on \textbf{100.0\%} ($P{=}1.000$; even all-zero/space inputs yield $P{=}0.766$--$0.982$), whereas \textbf{SecVec} emits \textbf{0.0\%} alerts ($P{=}0.001$). Rather than learning attack syntax, WebSpotter's detector memorizes an inverted training-site whitelist (flagging any unfamiliar route or application template as malicious), which exact $2^L$ coalitional Shapley checks across five diverse zero-day CVEs further confirm (WebSpotter puts 100.0\% on the neutral prior $v(\emptyset)$ and 0.0\%--0.1\% on exploits, vs.\ SecVec putting +99.7\%--99.9\% strictly on each exploit) and directly explains its 100.0\% cross-site FPR on WCP 20k.
+    \item \textbf{Causal Confidence Decomposition (Fig.~\ref{fig:spurious_shortcut}a):} Decomposing confidence into causal payload attribution $\max(0, P(\mathbf{x}){-}P(\mathbf{x}_{-\mathrm{mal}}))/P(\mathbf{x})$ and spurious non-payload context $\min(P(\mathbf{x}), P(\mathbf{x}_{-\mathrm{mal}}))/P(\mathbf{x})$ (\textbf{Causal SAR}) shows that SecVec derives over 91\% of its alert confidence directly from the malicious payload across all three HTTP suites (Causal SAR 5.3\%--8.2\%). Conversely, WebSpotter retains substantial confidence from benign request context on FPAD and FPAD-OOD (roughly 40\% Causal SAR) and nearly all of its confidence on zero-day CVE (99.6\% Causal SAR). Repeating the audit under WebSpotter's own character space-masking perturbation yields the same pattern (98.9\% CVE Causal SAR).
+    \item \textbf{Inverted Whitelist Bias on Neutral HTTP (Fig.~\ref{fig:spurious_shortcut}b):} After all malicious MSUs are occluded, WebSpotter continues alerting on nearly all zero-day CVE and Wild-GitHub requests and over one-third of FPAD requests, whereas SecVec's HTTP alert persistence remains at 0.5\%--5.5\%. Most revealingly, when queried with completely neutral benign requests (\texttt{GET /x?k=1}), WebSpotter raises alerts on 100.0\% of inputs while SecVec raises 0.0\%. This confirms that the end-to-end character detector learned an inverted training-site whitelist---defaulting to malicious whenever a request departs from memorized benign templates---directly explaining both its weak zero-day faithfulness and its cross-site false-positive collapse below.
 \end{itemize}
 
 % ==============================================================================
-\section{Comparative Evaluation}
+\section{Comparative Detection Evaluation}
 \label{sec:compare}
 % ==============================================================================
 
-\subsection{Offline Payload Detection, Hard-Negative Suppression, and Open-Set Generalization}
+\subsection{Offline Payload Detection and Generalization}
 \input{tables/tab2_wild_detection}
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{fig4_hardneg_and_ood.pdf}
-    \caption{Comparative payload detection stress tests (strictly one standard version per method): (a)~hard-negative false-positive rates across five realistic benign document genres on Wild-GitHub; and (b)~fine-grained 14-class CWE Macro-F1, cross-source External-OOD F1 (19,964 samples), and Open-Set Leave-5-Families-Out (L5FO) F1.}
+    \caption{\textbf{Comparative Payload Detection Stress Tests:} (a)~False-positive rates across five hard-negative benign genres on Wild-GitHub (\texttt{MinJS}: minified JavaScript; \texttt{Struct.\ Config}: JSON/XML/YAML); (b)~14-class CWE Macro-F1 (omitted as \texttt{N/A} for binary Coraza CRS v4), cross-source External-OOD F1 (19,964 samples), and Open-Set Leave-5-Families-Out (L5FO) F1.}
     \label{fig:hardneg_ood}
 \end{figure*}
 
-Table~\ref{tab:wild_detection} and Fig.~\ref{fig:hardneg_ood} compare SecVec against standard rule-based, lexical ML, and deep learning baselines across Wild-GitHub (3,554 holdout), External-OOD (19,964 samples), and Open-Set Leave-5-Families-Out (L5FO):
+Table~\ref{tab:wild_detection} and Fig.~\ref{fig:hardneg_ood} compare SecVec against rule-based, lexical, and neural baselines on payload-level detection, fine-grained classification, hard-negative suppression, and OOD generalization:
 \begin{itemize}
-    \item \textbf{Zero False Positives Across All Five Hard-Negative Genres:} Even at default PL1, Coraza CRS v4 incurs \textbf{62.28\%} overall FPR---flagging 88.7\% of minified JavaScript, 80.5\% of source code, and 66.1\% of technical articles. Supervised baselines (\texttt{TF-IDF + LR}, \texttt{FastText}, \texttt{TextCNN}) still incur 4.7\%--10.0\% FPR on natural prose containing SQL/code words. \textbf{SecVec} achieves \textbf{0.00\% FPR (0/1,845)} across all five genres with the highest overall detection F1 (\textbf{0.988}) and \textbf{0.886} 14-class CWE Macro-F1 (\textbf{+13.6\,pp} over TextCNN's 0.750 and \textbf{+8.8\,pp} over TF-IDF+LR's 0.798).
-    \item \textbf{Cross-Source External-OOD \& Open-Set Unseen CWE Families:} On 19,964 cross-source External-OOD payloads, every ML/DL baseline collapses to 30.6\%--48.8\% FPR (F1 0.831--0.875) and Coraza CRS v4 drops to 0.761 F1 (18.44\% FPR), whereas \textbf{SecVec} leads with \textbf{0.909 F1} at just \textbf{0.33\% FPR} (a \textbf{56$\times$--148$\times$} false-positive reduction) and \textbf{1.000 F1} on HackSkills/PATT. Under \textbf{Open-Set L5FO}---omitting five entire CWE families (\texttt{SSTI}, \texttt{SSRF}, \texttt{XXE}, \texttt{WebShell}, \texttt{Deserialization}) from training---\textbf{SecVec} detects \textbf{99.4\%} of unseen-family exploits (\textbf{0.984 F1}), outperforming TextCNN (0.927 F1) by \textbf{+5.7\,pp}, FastText (0.898) by \textbf{+8.6\,pp}, TF-IDF+LR (0.871) by \textbf{+11.3\,pp}, and Coraza CRS v4 (0.259) by \textbf{+72.5\,pp}.
+    \item \textbf{Hard-Negative Developer Traffic (Fig.~\ref{fig:hardneg_ood}a):} Rule-based Coraza CRS v4 (PL1) suffers a 62.3\% overall FPR on Wild-GitHub Holdout because minified JavaScript, source code, and technical articles match generic SQL/XSS/command signatures. Supervised lexical and neural baselines reduce overall FPR to 0.5\%--2.3\%, yet still misclassify 4.7\%--10.0\% of natural prose containing security terminology. By pairing attack primitives with explicit benign-genre suppressors, SecVec achieves 0.00\% FPR (0/1,845) across all five genres alongside the highest overall F1 (0.988) and 14-class CWE Macro-F1 (0.886, exceeding TextCNN by 13.6\,pp and TF-IDF + LR by 8.8\,pp).
+    \item \textbf{Cross-Source OOD and Open-Set Generalization (Fig.~\ref{fig:hardneg_ood}b):} Distribution shift widens the gap considerably. On the 19,964-sample External-OOD benchmark, every learned baseline incurs 30.6\%--48.8\% FPR (and Coraza incurs 18.4\% FPR), whereas SecVec maintains 0.909 F1 at 0.33\% FPR. Similarly, under Open-Set L5FO (with five CWE families withheld during training), split-retrained SecVec detects 99.4\% of unseen-family exploits (0.984 F1), outperforming TextCNN, FastText, TF-IDF + LR, and Coraza CRS v4 by 5.7--72.5\,pp F1.
 \end{itemize}
 
 \subsection{Multi-Field HTTP Request Detection}
 \input{tables/tab3_http_detection}
 
-Table~\ref{tab:http_detection} evaluates multi-field HTTP detection across production cross-site traffic (WCP 20k) and the WebSpotter HTTP benchmarks (FPAD, FPAD-OOD, zero-day CVE). On in-domain FPAD and zero-day CVE, \textbf{SecVec} matches supervised deep learning (\textbf{0.997} and \textbf{1.000 F1}) and outperforms TextCNN on unseen \textbf{FPAD-OOD} (\textbf{0.997} vs.\ 0.992 F1, +0.5\,pp) while beating Coraza CRS v4 by +6.4--18.3\,pp F1. Most decisively, on \textbf{WCP 20k} (10,000 real benign HTTP requests spanning 556 unseen production websites + 10,000 attacks), site-memorizing FPAD-trained \texttt{TF-IDF + LR} and \texttt{TextCNN} collapse completely to \textbf{100.0\% FPR} (0.667 F1), and Coraza CRS v4 triggers 2,966 false alarms (29.66\% FPR, 0.817 F1), whereas \textbf{SecVec} sustains \textbf{0.998 F1} at just \textbf{0.14\% FPR} (14 FPs---\textbf{212$\times$} fewer than Coraza).
-
-\subsection{Malicious Payload Localization (WebSpotter Parity)}
-\input{tables/tab4_localization}
-
-Table~\ref{tab:localization} directly compares standalone \textbf{SecVec} against \textbf{WebSpotter} and all post-hoc/embedding baselines on FPAD, FPAD-OOD, and zero-day CVE (\texttt{strat500}, 3 seeds). Without relying on TextCNN, Integrated Gradients, or 137M Nomic embeddings:
+Table~\ref{tab:http_detection} evaluates full HTTP request detection across in-domain benchmarks (FPAD, FPAD-OOD, zero-day CVE) and cross-site production traffic (WCP 20k):
 \begin{itemize}
-    \item \textbf{Dominance on Unseen Attacks \& Zero-Day CVEs:} On unseen CVEs, 137M Nomic text embeddings overfit to training CVE strings, dragging \texttt{CLS} down to 0.504 F1 and \textbf{WebSpotter} down to 0.806 F1 (0.744 Jaccard). Standalone \textbf{SecVec} reaches \textbf{0.883 F1 / 0.856 Jaccard}---\textbf{+7.7\,pp F1 (+11.2\,pp Jaccard)} above WebSpotter---while also outperforming WebSpotter by \textbf{+1.3\,pp} on \textbf{FPAD-OOD} (\textbf{0.966} vs.\ 0.953 F1) and matching it on in-domain \textbf{FPAD} (\textbf{0.987 F1 / 0.981 Jaccard}).
-    \item \textbf{3,769$\times$ Pure-CPU Speedup:} Standalone \textbf{SecVec} localizes payloads in \textbf{1.22\,ms/req} on a single CPU thread compared to WebSpotter's \textbf{4,598\,ms/req}, turning offline GPU triage into real-time CPU attribution. Full labeling-overhead sensitivity (0.5\%--100\%) is provided in Appendix~\ref{app:overhead}.
+    \item \textbf{In-Domain HTTP Benchmarks:} When trained on the corresponding benchmark splits, all three learned detectors---TF-IDF + LR, TextCNN (WebSpotter), and SecVec (\texttt{HTTPMulti})---achieve near-ceiling binary F1 on FPAD and zero-day CVE ($\ge$0.997) and substantially outperform Coraza CRS v4 (PL1), which misses a large fraction of benchmark attacks. On in-domain FPAD, TF-IDF + LR and TextCNN hold a slight edge over SecVec (0.9995--1.000 vs.\ 0.997 F1), reflecting their ability to leverage corpus-specific route vocabulary. On unseen attack payloads (FPAD-OOD), however, SecVec overtakes TextCNN (0.997 vs.\ 0.992 F1) while matching zero-day CVE detection at 1.000 F1.
+    \item \textbf{Cross-Site Production Transfer (WCP 20k):} Evaluating cross-site generalization on 10,000 benign requests from 556 unseen production websites paired with 10,000 attacks reveals the operational cost of route memorization. Consistent with the inverted-whitelist bias identified in Section~\ref{sec:interp}, FPAD-trained TF-IDF + LR and TextCNN flag 100.0\% of unseen benign requests as attacks (0.667 F1). Rule-based Coraza CRS v4 avoids total collapse but still triggers 29.7\% FPR (2,966 false alarms). In contrast, SecVec's native released HTTP detector attains 0.998 F1 at 0.14\% FPR (14 false alarms). We note as a scope caveat that SecVec's released detector benefits from multi-source pre-training rather than FPAD-only training; nevertheless, its architecture structurally excludes raw site-route memorization, enabling low-FPR deployment on unseen web applications without per-site retraining.
 \end{itemize}
 
 % ==============================================================================
@@ -240,75 +174,69 @@ Table~\ref{tab:localization} directly compares standalone \textbf{SecVec} agains
 \label{sec:robust}
 % ==============================================================================
 
-\subsection{Detection-Level and Localization-Level Label Poisoning}
+\subsection{Detection-Level Label Poisoning}
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.95\textwidth]{fig5_poisoning_robustness.pdf}
-    \caption{Robustness under detection-level (top row: Wild-GitHub, FPAD \& FPAD-OOD) and localization-level (bottom row: FPAD \& FPAD-OOD, 3 seeds) training label poisoning from 0\% to 20\% (mirroring WebSpotter Fig.~8).}
+    \includegraphics[width=\textwidth]{fig5_poisoning_robustness.pdf}
+    \caption{\textbf{Detection-Level Label Poisoning Robustness (0\%--20\% Random Corruption):} All detectors are trained from scratch on identically corrupted splits (mean $\pm$ std across three seeds for SecVec and TF-IDF + LR; seed 42 for TextCNN). (a)~Payload detection on Wild-GitHub; (b)~multi-field HTTP detection on FPAD and unseen-payload FPAD-OOD.}
     \label{fig:poisoning}
 \end{figure*}
 
-\input{tables/tab5_poisoning}
+\input{tables/tab4_poisoning}
 
-Fig.~\ref{fig:poisoning} and Table~\ref{tab:poisoning} evaluate resilience against random training-label corruption from 0\% to 20\% (doubling WebSpotter's 10\% maximum sweep):
+Fig.~\ref{fig:poisoning} and Table~\ref{tab:poisoning} evaluate resistance to random training-label corruption from 0\% to 20\% (twice the 10\% maximum ratio studied in~\cite{webspotter}), retraining every model from scratch on identical poisoned splits:
 \begin{itemize}
-    \item \textbf{Detection-Level Poisoning:} On Wild-GitHub (Fig.~\ref{fig:poisoning}a), \textbf{SecVec} degrades by only \textbf{$-$1.22\,pp} at 20\% label corruption (0.992 $\to$ 0.980 F1, FPR 1.34\%), demonstrating \textbf{3.3$\times$} higher stability than \texttt{TextCNN} (0.987 $\to$ 0.947, $-$4.05\,pp; FPR spikes to 4.12\% even at 1\% poisoning) and \textbf{2.3$\times$} higher stability than \texttt{TF-IDF + LR} (0.973 $\to$ 0.945, $-$2.81\,pp, FPR 4.75\%). On HTTP traffic (Fig.~\ref{fig:poisoning}b), \textbf{SecVec} drops by merely $-$0.23\,pp on FPAD (0.997 $\to$ 0.995) and strictly outperforms TextCNN on \textbf{FPAD-OOD} across all five corruption levels (0.997 $\to$ 0.994 vs.\ 0.992 $\to$ 0.990).
-    \item \textbf{Localization-Level Poisoning:} Because SecVec operates over compact, causally structured white-box coordinates rather than high-dimensional surface embeddings, standalone \textbf{SecVec} suffers minimal degradation at 20\% corrupted location labels---dropping only \textbf{$-$1.8\,pp} on FPAD (0.987 $\to$ \textbf{0.969}) and \textbf{$-$1.3\,pp} on FPAD-OOD (0.966 $\to$ \textbf{0.952}). By contrast, \textbf{WebSpotter} drops \textbf{$-$7.5\,pp} on FPAD (0.987 $\to$ 0.912) and \textbf{$-$6.5\,pp} on FPAD-OOD (0.953 $\to$ 0.887), giving SecVec a \textbf{+5.8\,pp / +6.5\,pp} robustness margin at 20\% poisoning (4.2$\times$--5.0$\times$ lower degradation).
+    \item \textbf{Payload Detection (Wild-GitHub, Fig.~\ref{fig:poisoning}a):} Because SecVec maps raw strings into a compact, semantically structured 128d space, gradient-boosted trees resist fitting isolated mislabeled tokens. Across 0\%--20\% label corruption, SecVec's F1 declines smoothly by 1.2\,pp (0.992 $\to$ 0.980, FPR 1.34\%), exhibiting markedly smaller degradation than TF-IDF + LR ($-$2.8\,pp, FPR 4.75\%) and TextCNN ($-$4.1\,pp, whose FPR jumps above 4\% already at 1\% corruption).
+    \item \textbf{Multi-Field HTTP Detection (FPAD \& FPAD-OOD, Fig.~\ref{fig:poisoning}b):} On FPAD, binary F1 stays above 0.994 for all three detectors even at 20\% corruption because FPAD's benign and attack distributions remain strongly separated at the route-structure level. Two nuances stand out: SecVec keeps a flat 0.18\% FPAD FPR across all corruption ratios (whereas TF-IDF + LR FPR climbs from 0.00\% to 0.84\% at 20\% noise), and SecVec consistently outperforms TextCNN across every poisoning level on unseen FPAD-OOD attacks.
 \end{itemize}
 
-\subsection{Adversarial Obfuscation Evasion and Syntax/Protocol Twins}
-\input{tables/tab6_evasion_twins}
+\subsection{Adversarial Obfuscation Evasion and Syntax Twins}
+\input{tables/tab5_evasion_twins}
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{fig6_evasion_and_twins.pdf}
-    \caption{Adversarial robustness: (a)~attack detection recall across seven systematic obfuscation transforms (4,000 requests); and (b)~context-sensitive differentiation on 40 paired syntax/protocol twins (active injections vs.\ benign SQL DDL/ORM/template twins).}
+    \caption{\textbf{Adversarial Obfuscation and Syntax-Twin Differentiation:} (a)~Attack detection recall across unmodified inputs (\texttt{Orig}) and seven obfuscation transforms (500 attacks each; 4,000 requests total); (b)~True Positive Rate (\texttt{Twin TPR}), False Positive Rate (\texttt{Twin FPR}), and F1 across 40 paired Syntax/Protocol Twins contrasting active injections with benign SQL DDL, ORM, and template constructs.}
     \label{fig:evasion_twins}
 \end{figure*}
 
-Table~\ref{tab:evasion_twins} and Fig.~\ref{fig:evasion_twins} evaluate evasion recall across seven systematic transformations (double/triple URL encoding, Base64-in-JSON, JSON Unicode escapes, SQL/XSS syntax splitting, GhostBits UTF-16 narrowing, and SOAP CDATA) alongside 40 paired syntax/protocol twins. Standard \texttt{Coraza CRS v4} collapses on triple-URL (9.0\%) and Base64-in-JSON (0.4\%) to 0.562 mean obfuscated recall while raising 55.6\% FPR (10/18) on benign syntax twins. Standard \texttt{TextCNN} collapses on Base64-in-JSON (7.4\%) and JSON-Unicode (10.6\%) to 0.663 mean recall with 61.1\% twin FPR (11/18). Through bounded recursive decoding and context-aware AST/syntax validation, \textbf{SecVec} reaches \textbf{0.778} mean obfuscated recall (\textbf{+21.6\,pp} over Coraza CRS v4; 96.0\% 2xURL, 88.2\% 3xURL, 64.0\% Base64-in-JSON, 91.2\% JSON-Unicode, 93.4\% syntax split) while achieving \textbf{0.978 F1} (22/22 TPR, 1/18 = \textbf{5.6\% FPR}) on paired syntax/protocol twins.
+Table~\ref{tab:evasion_twins} and Fig.~\ref{fig:evasion_twins} jointly test evasion resilience across seven systematic transformations and false-positive control on 40 syntactically similar benign/malicious twins:
+\begin{itemize}
+    \item \textbf{Multi-Layer Obfuscation Trade-Offs (Fig.~\ref{fig:evasion_twins}a):} Overall, SecVec attains the highest mean recall across the seven obfuscated suites (0.778 vs.\ 0.663 for TextCNN and 0.562 for Coraza CRS v4). The primary advantage arises on nested encoding transforms: bounded recursive decoding enables SecVec to retain strong recall on double/triple URL encoding, JSON Unicode escapes (\texttt{JSON-Uni}), and Base64-in-JSON (\texttt{B64-JSON}), whereas Coraza fails on triple-URL and Base64-in-JSON and TextCNN collapses on both \texttt{B64-JSON} (7.4\%) and \texttt{JSON-Uni} (10.6\%). Notably, TextCNN preserves very high recall on URL-encoded, syntax-split, and SOAP-wrapped inputs, but Panel~(b) shows this stems largely from broad lexical over-triggering rather than syntax comprehension.
+    \item \textbf{Observed Limitation on UTF-16 Narrowing (\texttt{Ghost16}):} Objectively, SecVec exhibits a clear weakness on UTF-16 byte narrowing (\texttt{Ghost16}), where recall drops to 27.6\%---below both Coraza (52.4\%) and TextCNN (49.0%). Because \texttt{Ghost16} interleaves null/high bytes across ASCII characters before transport normalization, adding an explicit UTF-16/charset canonicalization pass prior to scanning is a concrete target for future hardening.
+    \item \textbf{Syntax/Protocol Twin Separation (Fig.~\ref{fig:evasion_twins}b):} On 40 paired twins sharing SQL/code keywords, both Coraza CRS v4 (55.6\% FPR) and TextCNN (61.1\% FPR) fail to distinguish benign DDL/ORM statements from active injections. SecVec resolves this ambiguity via its context-aware AST/suppressor features, detecting 22/22 active injections while raising only 1/18 false positives (5.6\% FPR, 0.978 F1).
+\end{itemize}
 
 % ==============================================================================
-\section{White-Box Feature Space Ablation Study}
+\section{White-Box Feature-Space and Context Ablation Study}
 \label{sec:ablation}
 % ==============================================================================
 
-\input{tables/tab7_ablation}
+\input{tables/tab6_ablation}
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{fig7_whitebox_ablation.pdf}
-    \caption{Focused ablation of SecVec's core white-box feature-space annotations: (a)~payload-level white-box primitives, suppressors, and encoding/syntax-balance annotations across Wild-GitHub 14-class Macro-F1, External-OOD, and Open-Set L5FO; and (b)~unconfounded HTTP field-level white-box structural annotations on zero-day CVE localization.}
+    \caption{\textbf{Controlled Feature-Space and Context Ablations (0\% Location Supervision):} (a)~Payload-level ablation of white-box coordinate groups inside 128d \texttt{PVec2x} across Wild-GitHub 14-class Macro-F1 (\texttt{Wild Mac14}), External-OOD F1, and Open-Set L5FO F1; (b)~multi-field HTTP request context ablation comparing Full 248d \texttt{HTTPMulti} (Global+Local) against Global-Only (128d) and Local-Only (120d) on FPAD, FPAD-OOD, and zero-day CVE Multi-Class Macro-F1.}
     \label{fig:ablation}
 \end{figure*}
 
-To isolate the exact contribution of SecVec's core architectural innovation---its explicit white-box security annotations---Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} conduct unconfounded ablations across three focused dimensions:
+To isolate the contribution of SecVec's architectural components without pre-training or location-supervision confounding, Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} retrain identical downstream classifiers from scratch across three controlled ablation axes (which also accounts for the small baseline difference between split-trained Full \texttt{PVec2x} here and the shipped release detector in Table~\ref{tab:wild_detection}):
 
-\textbf{1) Payload-Level White-Box Security Annotations (Table~\ref{tab:ablation}A, Fig.~\ref{fig:ablation}a):}
-Keeping \emph{only} the 100 auditable white-box coordinates (removing both the 8d greybox rhythm spectrum and 20d opaque n-gram sketch) preserves or improves performance across Wild-GitHub Macro-14 (\textbf{0.903} vs.\ 0.894) and External-OOD (\textbf{0.923} vs.\ 0.917), proving that SecVec's accuracy stems from transparent security annotations rather than opaque hashing. Removing individual core white-box innovations exposes distinct, complementary roles:
-\begin{itemize}
-    \item \emph{Attack Primitives \& Sub-Primitives (\texttt{[24..39, 64..75, 82..87]}):} Dropping explicit CWE primitives causes a \textbf{$-$6.4\,pp} drop in 14-class Macro-F1 (0.894 $\to$ 0.830) and a \textbf{$-$2.4\,pp} drop on External-OOD (0.917 $\to$ 0.893).
-    \item \emph{Benign Purity \& Hard-Negative Suppressors (\texttt{[0..7, 60..62, 76..82]}):} Dropping explicit purity and code/JS/prose suppressor annotations causes the largest cross-source OOD degradation (\textbf{$-$4.5\,pp}: 0.917 $\to$ 0.872), elevates Wild-GitHub FPR (0.54\% $\to$ 0.70\%), and lowers both Macro-14 (0.894 $\to$ 0.881) and Open-Set L5FO (0.984 $\to$ 0.975).
-    \item \emph{Encoding, Decoding \& Lexical Syntax-Balance (\texttt{[16..23, 63]}):} Dropping recursive decode-depth and quote/bracket balance annotations raises Wild-GitHub FPR (0.54\% $\to$ 0.70\%) and degrades External-OOD (0.917 $\to$ 0.911) and L5FO (0.984 $\to$ 0.981).
-    \item \emph{No White-Box Annotations (Opaque Sketch Only, 12d):} Removing all white-box annotations triggers a catastrophic collapse across every metric---Wild-GitHub FPR explodes \textbf{25.7$\times$} (0.54\% $\to$ 13.88\%), 14-class Macro-F1 plunges \textbf{$-$57.1\,pp} (0.894 $\to$ 0.323), External-OOD plunges \textbf{$-$26.5\,pp} (0.917 $\to$ 0.652), and Open-Set L5FO collapses \textbf{$-$65.1\,pp} (0.984 $\to$ 0.333).
-\end{itemize}
-
-\textbf{2) HTTP Field-Level White-Box Structural Annotations (Table~\ref{tab:ablation}B, Fig.~\ref{fig:ablation}b):}
-Ablating each structural annotation block cleanly inside SecVec's deterministic 128d \texttt{HTTPParam} vector (zero prebuilt-score confounding) reveals why SecVec excels on unseen zero-day CVEs:
-\begin{itemize}
-    \item \emph{Peer-Field Competition Annotations (\texttt{[104..111]}):} Encoding relative risk excess over sibling parameters, peak peer attack activation, repeated-key conflicts, and route fit is the single most decisive localization innovation---removing it alone collapses zero-day CVE F1 by \textbf{$-$18.5\,pp} (0.866 $\to$ 0.681; Jaccard 0.832 $\to$ 0.583).
-    \item \emph{Position \& Semantic Role (\texttt{[88..95]}), Cross-Track Evidence (\texttt{[112..119]}), and Shape/Decode Fit (\texttt{[96..103]}):} Each block contributes incremental precision on zero-day CVEs ($-$0.9\,pp, $-$0.3\,pp, and $-$0.2\,pp when dropped individually), while removing \emph{all} HTTP structural annotations (\texttt{Payload-Only [0..87]}) collapses zero-day CVE F1 by \textbf{$-$19.4\,pp} vs.\ 128d base (and \textbf{$-$21.1\,pp} vs.\ full 158d SecVec with sibling risk-rank context: 0.883 $\to$ 0.672).
-\end{itemize}
-
-\textbf{3) Matryoshka White-Box Prefix Width (Table~\ref{tab:ablation}C):}
-Expanding from 64d (\texttt{PVec}, 68.8\% white-box) to \textbf{128d (\texttt{PVec2x}, 78.1\% white-box)} adds the sub-primitive and hard-negative suppressor annotations, boosting External-OOD by \textbf{+2.1\,pp} (0.896 $\to$ 0.917) and reducing Wild-GitHub FPR (0.65\% $\to$ 0.54\%). Expanding further to 256d (\texttt{PVec4x}, 60.9\% white-box) adds L4/transport and wide-sketch coordinates unnecessary for L7 payloads, lowering 14-class Macro-F1 (0.894 $\to$ 0.881) and External-OOD (0.917 $\to$ 0.911), confirming \textbf{128d} as the Pareto-optimal L7 white-box prefix.
+\begin{enumerate}
+    \item \textbf{Payload White-Box Feature Groups (Table~\ref{tab:ablation}A, Fig.~\ref{fig:ablation}a):} Restricting the encoder strictly to its 100 auditable white-box coordinates---dropping both the 8d greybox rhythm spectrum and 20d opaque hash sketch---preserves full accuracy and even edges slightly higher on 14-class Macro-F1 (0.903 vs.\ 0.894) and External-OOD (0.923 vs.\ 0.917). Conversely, stripping all white-box annotations and retaining only the 12d opaque n-gram sketch causes sharp degradation across every metric: Wild-GitHub FPR increases from 0.54\% to 13.88\%, Macro-14 drops by 57.1\,pp, and Open-Set L5FO falls from 0.984 to 0.333. Individual white-box groups serve complementary roles: removing attack primitives primarily hurts fine-grained 14-class discrimination ($-$6.4\,pp Macro-14), removing benign purity and suppressors produces the steepest cross-source OOD drop ($-$4.5\,pp), and removing encoding/lexical-balance coordinates elevates hard-negative FPR.
+    \item \textbf{Matryoshka Prefix Width (Table~\ref{tab:ablation}B):} Expanding from the compact 64d prefix (\texttt{PVec}, 68.8\% white-box) to the canonical 128d prefix (\texttt{PVec2x}, 78.1\% white-box) introduces fine-grained sub-primitives and hard-negative suppressors, lifting External-OOD F1 by 2.1\,pp while lowering Wild-GitHub FPR. Extending further to 256d (\texttt{PVec4x}, 60.9\% white-box) adds L4/transport and wider sketch dimensions that dilute L7 payload signal slightly on Macro-14 and External-OOD, confirming 128d as the best accuracy-to-compactness operating point for application-layer payloads.
+    \item \textbf{Multi-Field HTTP Context Aggregation (Table~\ref{tab:ablation}C, Fig.~\ref{fig:ablation}b):} Inside the 248d \texttt{HTTPMulti} request representation, combining the 128d global request vector with the 120d local field-aggregation context consistently outperforms either branch alone. Dropping the global vector (Local-Only) degrades multi-class Macro-F1 by 2.3--3.1\,pp across FPAD, FPAD-OOD, and zero-day CVE (and reduces FPAD/FPAD-OOD binary F1 by $\sim$1\,pp). Dropping local field context (Global-Only) retains strong binary detection but lowers zero-day CVE multi-class Macro-F1 by 1.1\,pp and raises FPAD FPR slightly, confirming that local per-field statistics refine threat-family disambiguation on complex multi-parameter requests.
+\end{enumerate}
 
 % ==============================================================================
-\section{Conclusion}
+\section{Conclusion and Scope}
 \label{sec:conclusion}
 % ==============================================================================
 
-We presented \textbf{mSecVec}, a pure-CPU evaluation of \textbf{SecVec v0.3.8} across 10 security benchmarks. By centering detection and evidence attribution on an explicit, deterministic white-box Matryoshka feature space rather than site-specific lexical memorization or black-box sequence truncation, SecVec achieves 0.00\% hard-negative FPR across five developer genres, 100\% byte-span overlap on 54\,KB long-document needles, 99.1\% zero-day CVE causal deletion faithfulness, +7.7\,pp higher zero-day CVE localization F1 than WebSpotter at 3,769$\times$ lower CPU latency, and up to 5.0$\times$ stronger resistance against 20\% label poisoning---while operating at 162\,$\mu$s P50 pure-CPU latency with near-zero heap allocations (Appendices~\ref{app:perf}--\ref{app:waf}).
+We presented \textbf{mSecVec}, a reproducible pure-CPU evaluation of \textbf{SecVec v0.3.8} across 10 security benchmarks using a strictly native, zero-location-supervision comparison standard for interpretability and causal auditing. Structuring detection around an explicit 128d white-box Matryoshka feature space yields strong concept monosemanticity, full coverage on 54\,KB long-document payloads, substantially higher causal faithfulness and lower spurious context reliance than end-to-end character classifiers, zero false positives across five hard-negative developer genres, improved robustness to detection-level label noise and nested encodings, and sub-millisecond pure-CPU inspection (Appendices~\ref{app:perf}--\ref{app:shadow}).
+
+Two practical scope boundaries highlighted by our evaluation warrant future work: (i)~UTF-16 byte-narrowing (\texttt{Ghost16}) bypasses SecVec's current decoding stack more frequently than standard URL/JSON/Base64 wrappers and should be addressed via charset canonicalization; and (ii)~purely grammatical prompt injections partially overlap with natural-prose suppressors, pointing toward semantic intent cues that complement lexical structure.
 
 \begin{thebibliography}{10}
 \bibitem{webspotter}
@@ -335,49 +263,33 @@ D.~Arp \emph{et al.}, ``Dos and Don'ts of Machine Learning in Computer Security,
 
 \section{Pure-CPU Latency, Multi-Core Scaling, and Resource Overhead}
 \label{app:perf}
-Table~\ref{tab:online_perf} and Fig.~\ref{fig:latency_scaling} benchmark pure-CPU runtime latency, throughput, multi-core scaling, memory footprint, and Go heap allocation pressure across all engines on the same 6-core Intel Broadwell 2.0\,GHz KVM host:
-\begin{itemize}
-    \item \textbf{Sub-Millisecond Pure-CPU Inspection:} Single-thread \textbf{SecVec HTTP (CGO)} inspects complex multi-field WCP HTTP/1.1 requests at \textbf{162.1\,$\mu$s P50} (525.3\,$\mu$s mean, 1,904 QPS, 27.7\,Mbps)---representing a \textbf{62.8$\times$} speedup over Coraza CRS v4 (30.3 QPS, 7.72\,ms P50), \textbf{124$\times$} over WebSpotter's TextCNN (65.05\,ms), and \textbf{17,776$\times$} over WebSpotter IG-50 attribution (9,338\,ms).
-    \item \textbf{Near-Zero Allocation \& Bounded Memory:} Using reusable per-lane \texttt{HTTPRegionWorkspace} arenas, SecVec allocates just \textbf{0.0088 Go objects/req (3.4\,B/req)} with \textbf{0 GC cycles} over 20,000-request timed passes, compared to Coraza CRS v4's \textbf{5,628 allocs/req (610\,KB/req)}---a \textbf{640,000$\times$} reduction in GC allocation overhead.
-    \item \textbf{100.000\% CGO/Pure-Go Parity \& 6-Core Scaling:} Replaying both WCP 20k HTTP (20,000/20,000) and Wild-GitHub 128d payloads (3,554/3,554) confirms \textbf{100.000\% bit-identical decision parity} between CGO and Pure-Go builds ($<$9\% Pure-Go overhead). Across 6 CPU workers, SecVec scales smoothly to \textbf{5,394 QPS (78.4\,Mbps)} at a flat \textbf{320\,MB} peak RSS.
-\end{itemize}
-
-\input{tables/tab8_online_perf}
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=\textwidth]{fig8_latency_and_scaling.pdf}
-    \caption{Pure-CPU runtime and resource efficiency: (a)~single-thread inference/explanation latency across five orders of magnitude (log scale, mirroring WebSpotter Fig.~12); and (b)~multi-core CPU scaling from 1 to 6 workers on WCP 20k HTTP and Wild-GitHub payloads versus single-thread Coraza CRS v4 and TextCNN.}
+    \includegraphics[width=0.95\textwidth]{fig8_latency_and_scaling.pdf}
+    \caption{\textbf{Pure-CPU Runtime and Resource Efficiency:} (a)~Single-thread per-request latency across five orders of magnitude (log scale), including Bi-LSTM, Nomic-137M (per MSU), and WebSpotter 50-step IG (\texttt{IG-50}) as reference points; (b)~multi-core throughput scaling from 1 to 6 workers on WCP 20k compared with single-thread Coraza CRS v4 (PL1) and TextCNN.}
     \label{fig:latency_scaling}
 \end{figure*}
 
-\section{Large-Scale Production Shadow Deployment (173,924 Requests)}
+Table~\ref{tab:online_perf} and Fig.~\ref{fig:latency_scaling} benchmark pure-CPU inference/attribution latency, multi-core scaling, memory footprint, and Go heap allocation overhead across all engines on the same 6-vCPU Intel Broadwell 2.0\,GHz KVM host:
+\begin{itemize}
+    \item \textbf{Single-Thread Latency:} Native \textbf{SecVec HTTP (CGO)} processes multi-field WCP HTTP/1.1 requests at 162.1\,$\mu$s P50 latency (525.3\,$\mu$s mean, 1,904 QPS), running over 60$\times$ faster than Coraza CRS v4 (PL1), 124$\times$ faster than WebSpotter's TextCNN detector, and over four orders of magnitude faster than WebSpotter's 50-step Integrated Gradients attribution (\texttt{IG-50}, 9.34\,s/req) or Nomic-137M single-MSU encoding (1.68\,s).
+    \item \textbf{Allocation Efficiency and Backend Parity:} Reusable per-lane workspace arenas keep SecVec heap allocations at 0.0088 objects/req (3.4\,B/req, zero GC pauses during timed passes) versus 5,628 allocs/req (610\,KB/req) for Coraza CRS v4. Replaying both WCP 20k and Wild-GitHub confirms 100.0\% identical decisions between the CGO and portable Pure-Go backends ($<$9\% Pure-Go throughput overhead).
+    \item \textbf{Multi-Core Scaling (Fig.~\ref{fig:latency_scaling}b):} Across 1--6 worker threads on WCP 20k, SecVec HTTP (CGO) scales steadily to 5,394 QPS (78.4\,Mbps) at a flat 320\,MB peak RSS. The Pure-Go HTTP backend saturates around 4 workers ($\sim$4,160 QPS), and payload-only CGO peaks at 4 workers before dipping slightly at 6 workers due to host KVM vCPU contention.
+\end{itemize}
+
+\input{tables/tab7_online_perf}
+
+\section{Large-Scale Production Shadow Deployment}
 \label{app:shadow}
-Table~\ref{tab:wcp_shadow} reports SecVec's production shadow deployment (\texttt{ShadowInto}) across 173,924 real HTTP requests (100,000 benign + 73,924 multi-family attacks). Overall alert accuracy reaches \textbf{0.9982 F1} (99.84\% precision, 99.81\% recall, 0.12\% FPR). Crucially, SecVec's tiered action policy emits \textbf{0 / 100,000 (0.0000\%)} false \texttt{WOULD\_BLOCK} verdicts while blocking 33,761 high-confidence attacks and routing 304 ambiguous or incomplete benign captures safely to \texttt{REVIEW}.
+Table~\ref{tab:wcp_shadow} summarizes a non-intrusive shadow deployment (\texttt{ShadowInto}) of native SecVec across 173,924 WCP HTTP requests (100,000 benign and 73,924 multi-family attacks). Overall alert accuracy reaches 0.998 F1 at 0.12\% FPR. Under SecVec's tiered action policy, high-confidence enforcement emits \textbf{0 / 100,000} false \texttt{WOULD\_BLOCK} verdicts while blocking 33,761 attacks and routing 304 ambiguous or incomplete benign captures safely to \texttt{REVIEW}.
 
-\input{tables/tab9_wcp_shadow}
-
-\section{Downstream Automated WAF Rule Synthesis}
-\label{app:waf}
-Following WebSpotter \S VI--VII-G, we extract localized malicious MSUs from Coraza CRS v4's missed attacks on FPAD (3,321 misses) and zero-day CVE (1,105 misses), cluster them via hierarchical edit-distance clustering, synthesize parameter-scoped Coraza SecLang rules (\texttt{ARGS\_GET:<k>}, \texttt{ARGS\_POST:<k>}, \texttt{REQUEST\_FILENAME}), and vet candidate rules strictly against training-split normal traffic (\texttt{FPAD/train.jsonl}, label=0, zero test leakage). Table~\ref{tab:waf_rules} shows that standalone \textbf{SecVec} synthesizes fewer, cleaner rules than WebSpotter (982 vs.\ 1,012 on FPAD; 116 vs.\ 178 on CVE), achieving the top zero-day CVE F1 (\textbf{0.997}) at \textbf{0.018\% FPR} (only 1 FP across 5,588 benign requests---zero new false alarms vs.\ 36 FPs for WebSpotter) while boosting FPAD recall by \textbf{+22.5\,pp} (0.687 $\to$ 0.912) with \textbf{4.7$\times$ fewer false alarms} than WebSpotter (7 vs.\ 33 FPs, 0.9993 precision).
-
-\input{tables/tab10_waf_rules}
-
-\section{Localization Labeling Overhead Sensitivity (0.5\%--100\%)}
-\label{app:overhead}
-Fig.~\ref{fig:overhead_curve} traces standalone \textbf{SecVec}'s localization F1 across five location-labeling budgets (0.5\%, 1\%, 10\%, 50\%, 100\%; 3 seeds, mean $\pm$ std) relative to WebSpotter's standard 1\% operating point and CLS (Nomic-137M). On zero-day CVE, standalone SecVec already surpasses WebSpotter at just 1\% labels (0.811 RF / 0.829 HGB vs.\ 0.806) and climbs to \textbf{0.895 F1} on the full test set (0.883 on \texttt{strat500}); on FPAD-OOD, SecVec surpasses WebSpotter by 10\% labels (0.962 vs.\ 0.953) and reaches \textbf{0.971} at 100\% (training in $<$9\,s on CPU without GPU or Transformer encoding).
-
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=\textwidth]{fig9_overhead_curve.pdf}
-    \caption{Standalone SecVec localization F1-score as a function of labeling overhead (0.5\%--100\%, 3 seeds, mean $\pm$ std; mirroring WebSpotter Fig.~7) compared against standard WebSpotter and CLS (Nomic-137M) references.}
-    \label{fig:overhead_curve}
-\end{figure*}
+\input{tables/tab8_wcp_shadow}
 
 \section{Evaluation Dataset Statistics}
 \label{app:datasets}
-Table~\ref{tab:datasets} summarizes all 10 retained evaluation datasets used in this study (mirroring WebSpotter Table~VII).
+Table~\ref{tab:datasets} documents the class counts, split sizes, and evaluation roles of all 10 benchmark datasets used in this study.
 
-\input{tables/tab11_datasets}
+\input{tables/tab9_datasets}
 
 \end{document}

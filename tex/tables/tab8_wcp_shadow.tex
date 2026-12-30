@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{Large-scale WCP production shadow deployment of SecVec across 173,924 HTTP requests.}
+\caption{Production shadow deployment of native SecVec across 173,924 WCP HTTP requests.}
 \label{tab:wcp_shadow}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
@@ -23,5 +23,5 @@ Shellshock & 48 & 0 & 48 & 0 & 0 & 100.00\% \\
 \end{tabular}%
 }
 \vspace{2pt}
-\par\noindent\scriptsize $\star$ \texttt{BLOCK} denotes \texttt{WOULD\_BLOCK} in shadow mode: SecVec emits \textbf{0 / 100,000} false \texttt{WOULD\_BLOCK} verdicts while routing 304 ambiguous or incomplete benign captures safely to \texttt{REVIEW}.
+\par\noindent\scriptsize $\star$ \texttt{BLOCK} denotes \texttt{WOULD\_BLOCK} in non-intrusive shadow mode: SecVec emits 0 / 100,000 false \texttt{WOULD\_BLOCK} verdicts while routing 304 ambiguous or incomplete benign captures to \texttt{REVIEW}.
 \end{table}

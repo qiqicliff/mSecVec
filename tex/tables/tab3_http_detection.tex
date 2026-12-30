@@ -1,23 +1,23 @@
 \begin{table*}[t]
 \centering
-\caption{Multi-field HTTP request detection across production WCP 20k (cross-site real traffic), FPAD, FPAD-OOD (unseen attacks), and zero-day CVE (0\% CVE overlap).}
+\caption{Multi-field HTTP request detection across cross-site production traffic (WCP 20k), in-domain FPAD, unseen-payload FPAD-OOD, and disjoint zero-day CVE benchmarks.}
 \label{tab:http_detection}
 \scriptsize
 \setlength{\tabcolsep}{4.0pt}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{l|ccc|ccc|cc|cc}
 \toprule
-\multirow{2}{*}{\textbf{Method}} & \multicolumn{3}{c|}{\textbf{WCP 20k (Cross-Site Production)}} & \multicolumn{3}{c|}{\textbf{FPAD (16,197)}} & \multicolumn{2}{c|}{\textbf{FPAD-OOD (21,180)}} & \multicolumn{2}{c}{\textbf{CVE Zero-Day (9,248)}} \\
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{3}{c|}{\textbf{WCP 20k (Cross-Site)}} & \multicolumn{3}{c|}{\textbf{FPAD (16,197)}} & \multicolumn{2}{c|}{\textbf{FPAD-OOD (21,180)}} & \multicolumn{2}{c}{\textbf{CVE Zero-Day (9,248)}} \\
  & \textbf{Rec} & \textbf{F1} & \textbf{FPR} & \textbf{Rec} & \textbf{F1} & \textbf{FPR} & \textbf{Rec} & \textbf{F1} & \textbf{Rec} & \textbf{F1} \\
 \midrule
-Coraza CRS v4 & 0.896 & 0.817 & 29.66\% & 0.687 & 0.814 & 0.02\% & 0.726 & 0.841 & 0.881 & 0.936 \\
+Coraza CRS v4 (PL1) & 0.896 & 0.817 & 29.66\% & 0.687 & 0.814 & 0.02\% & 0.726 & 0.841 & 0.881 & 0.936 \\
 TF-IDF + LR & 1.000 & 0.667 & 100.00\% & 1.000 & 1.000 & 0.00\% & 1.000 & 1.000 & 1.000 & 1.000 \\
-TextCNN & 1.000 & 0.667 & 100.00\% & 1.000 & 1.000 & 0.09\% & 0.984 & 0.992 & 1.000 & 1.000 \\
+TextCNN (WebSpotter) & 1.000 & 0.667 & 100.00\% & 1.000 & 1.000 & 0.09\% & 0.984 & 0.992 & 1.000 & 1.000 \\
 \midrule
 \textbf{SecVec} & 0.997 & \textbf{0.998} & \textbf{0.14\%} & 0.995 & 0.997 & 0.18\% & 0.994 & \textbf{0.997} & 0.999 & \textbf{1.000} \\
 \bottomrule
 \end{tabular}%
 }
 \vspace{2pt}
-\par\noindent\scriptsize Note: On WCP 20k (10,000 benign requests from 556 real websites + 10,000 multi-family attacks), FPAD-trained TF-IDF + LR and TextCNN suffer 100.0\% FPR due to site-lexical memorization, and Coraza CRS v4 incurs 29.66\% FPR (2,966 FPs), whereas SecVec achieves \textbf{0.998} F1 at \textbf{0.14\%} FPR (14 FPs). On FPAD-OOD, SecVec outperforms TextCNN (+0.5\,pp F1) and matches 1.000 F1 on zero-day CVE.
+\par\noindent\scriptsize Note: \textbf{FPAD-OOD} and \textbf{CVE} test sets contain attack requests only, so FPR is omitted for those columns. For in-domain benchmarks (FPAD, FPAD-OOD, CVE), all learned detectors---TF-IDF + LR, TextCNN (WebSpotter's request classifier), and SecVec (\texttt{HTTPMulti})---are trained on the corresponding training split. For cross-site WCP 20k (10,000 benign requests across 556 real websites + 10,000 attacks), FPAD-trained TF-IDF + LR and TextCNN are evaluated without retraining alongside rule-based Coraza CRS v4 (PL1) and SecVec's native released HTTP detector.
 \end{table*}

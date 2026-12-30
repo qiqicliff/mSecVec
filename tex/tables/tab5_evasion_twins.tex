@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering
+\caption{Adversarial obfuscation evasion recall across seven systematic transformations (500 attacks per transform, 4,000 requests total) and context-sensitive syntax/protocol twins (40 paired cases).}
+\label{tab:evasion_twins}
+\scriptsize
+\setlength{\tabcolsep}{3.3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l|cccccccc|c|ccc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{9}{c|}{\textbf{Adversarial Obfuscation Suite (Recall on 500 Attacks / Transform)}} & \multicolumn{3}{c}{\textbf{Syntax Twins (40)}} \\
+ & \textbf{Orig} & \textbf{2xURL} & \textbf{3xURL} & \textbf{B64-JSON} & \textbf{JSON-Uni} & \textbf{SynSplit} & \textbf{Ghost16} & \textbf{SOAP} & \textbf{Mean-7} & \textbf{TPR} & \textbf{FPR} & \textbf{F1} \\
+\midrule
+Coraza CRS v4 (PL1) & 0.880 & 0.724 & 0.090 & 0.004 & 0.878 & 0.870 & 0.524 & 0.842 & 0.562 & 0.636 & 55.6\% & 0.609 \\
+TextCNN & 0.996 & 0.996 & 0.994 & 0.074 & 0.106 & 0.996 & 0.490 & 0.984 & 0.663 & 0.682 & 61.1\% & 0.625 \\
+\midrule
+\textbf{SecVec} & 0.970 & 0.960 & 0.882 & 0.640 & 0.912 & 0.934 & 0.276 & 0.842 & \textbf{0.778} & \textbf{1.000} & \textbf{5.6\%} & \textbf{0.978} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\par\noindent\scriptsize Note: Transform abbreviations: \textbf{Orig} (unmodified), \textbf{2xURL}/\textbf{3xURL} (double/triple URL encoding), \textbf{B64-JSON} (Base64 payload inside JSON), \textbf{JSON-Uni} (JSON Unicode \texttt{\textbackslash uXXXX} escapes), \textbf{SynSplit} (SQL/XSS syntax splitting), \textbf{Ghost16} (UTF-16 byte narrowing), \textbf{SOAP} (XML CDATA wrapping), and \textbf{Mean-7} (mean recall over the seven obfuscations). TextCNN uses the Wild-GitHub payload-domain checkpoint; SecVec uses its native released detector. \textbf{TPR/FPR}: true/false positive rates on 22 active injections paired with 18 benign syntax twins.
+\end{table*}
