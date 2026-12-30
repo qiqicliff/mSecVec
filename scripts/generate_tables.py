@@ -3,19 +3,18 @@
 Programmatically generate all IEEEtran booktabs LaTeX tables directly from verified
 mSecVec/results/*.json files.
 
-Table numbering (10 tables total; 0% MSU supervision on SecVec throughout):
-  Main-Body Tables (Tables I-VII):
+Table numbering (9 tables total; 0% MSU supervision on SecVec throughout):
+  Main-Body Tables (Tables I-VI):
     Table I   (Sec. III-A): Native SecVec White-Box Interpretability (8 Unseen CVEs + 1 Benign DDL)
     Table II  (Sec. IV-A) : Offline Payload Detection, Causal Verification, Hard-Negative Genre FPR, External-OOD & L5FO
     Table III (Sec. IV-B) : 54 KB Long-Document Needle Detection & Byte-Span Localization
     Table IV  (Sec. IV-C) : Multi-Field HTTP Detection — Raw Metrics vs. C-Rec & Joint Request+Span Attribution (JF-Rec)
-    Table V   (Sec. V-A)  : Detection-Level Label Poisoning Robustness (Raw F1 & Causal Verification)
-    Table VI  (Sec. V-B)  : 7-Transform Adversarial Obfuscation (Paired Benign-Wrapper & Causal Evasion) + Syntax Twins
-    Table VII (Sec. VI)   : White-Box Feature-Space, Matryoshka Prefix & HTTP Context Ablation (with Causal & TreeSHAP Audit)
-  Appendix Tables (Tables VIII-X):
-    Table VIII(Appendix B): Pure-CPU Single-Thread Latency, Throughput & Heap Allocation Overhead
-    Table IX  (Appendix C): Large-Scale WCP Production Shadow Deployment (173,924 Requests)
-    Table X   (Appendix D): Evaluation Dataset Statistics (All 10 Benchmarks)
+    Table V   (Sec. V-B)  : 7-Transform Adversarial Obfuscation (Paired Benign-Wrapper & Causal Evasion) + Syntax Twins
+    Table VI  (Sec. VI)   : White-Box Feature-Space, Matryoshka Prefix & HTTP Context Ablation (with Causal & TreeSHAP Audit)
+  Appendix Tables (Tables VII-IX):
+    Table VII (Appendix B): Pure-CPU Single-Thread Latency, Throughput & Heap Allocation Overhead
+    Table VIII(Appendix C): Large-Scale WCP Production Shadow Deployment (173,924 Requests)
+    Table IX  (Appendix D): Evaluation Dataset Statistics (All 10 Benchmarks)
 """
 import glob
 import json
@@ -447,70 +446,8 @@ def gen_tab4_http_detection():
     write_tex("tab4_http_detection", "\n".join(lines))
 
 
-def gen_tab5_poisoning():
-    """Table V (Sec V-A): Detection-Level Label Poisoning Robustness (Raw F1 & Causal Verification)."""
-    d3 = json.load(open(os.path.join(RES_DIR, "exp3_robustness.json")))
-    ca_full = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))
-    pa = d3["part_a_detection_poisoning"]
-    p2 = ca_full.get("part2_poisoning_causal", {})
-    p1 = ca_full["part1_http_causal_detection"]
-    ratios = ["0.0", "0.01", "0.05", "0.1", "0.2"]
-
-    def rvals(d, key="f1", bold_last=False):
-        out = []
-        for idx, r in enumerate(ratios):
-            s = f3(d[r][key])
-            if bold_last and idx == len(ratios) - 1:
-                s = r"\textbf{" + s + "}"
-            out.append(s)
-        return " & ".join(out)
-
-    w = pa["wild_github"]
-    fh = pa["fpad_http"]
-
-    # Extract verified causal metrics at 20% poisoning (and 0%) once part2_poisoning_causal is populated
-    def w_bf(k):
-        return pct(p2["Wild_GitHub"][k]["0.2"]["blank_fpr"], 1) if "Wild_GitHub" in p2 else "--"
-    def w_cr(k):
-        return f3(p2["Wild_GitHub"][k]["0.2"]["c_rec"]) if "Wild_GitHub" in p2 else "--"
-    def h_cr(k, ds):
-        return f3(p2[k][ds]["0.2"]["c_rec_strict"]) if k in p2 else "--"
-    def h_np(k, ds):
-        return pct(p2[k][ds]["0.2"]["nomal_persist"], 1) if k in p2 else "--"
-
-    d1_ind = json.load(open(os.path.join(RES_DIR, "exp1_offline_detection.json")))["part_b_http"]["in_domain"]
-    sv_fp_raw = f3(d1_ind["SecVec_Released"]["FPAD"]["alert_only"]["f1"])
-    sv_oo_raw = f3(d1_ind["SecVec_Released"]["FPAD-OOD"]["alert_only"]["f1"])
-    lines = [
-        r"\begin{table*}[t]",
-        r"\centering",
-        r"\caption{Detection-level training-label poisoning robustness (0\%--20\% random corruption) pairing raw Binary F1 with causal attribution verification at 20\% noise (\texttt{BlkFPR}, \texttt{Persist}, and strict \texttt{C-Rec}).}",
-        r"\label{tab:poisoning}",
-        r"\scriptsize",
-        r"\setlength{\tabcolsep}{3.1pt}",
-        r"\resizebox{\linewidth}{!}{%",
-        r"\begin{tabular}{l|ccccc|cc|ccc|ccc}",
-        r"\toprule",
-        r"\multirow{2}{*}{\textbf{Method}} & \multicolumn{5}{c|}{\textbf{Wild-GitHub Raw F1 (0\%--20\%)}} & \multicolumn{2}{c|}{\textbf{Wild @20\%}} & \multicolumn{3}{c|}{\textbf{FPAD HTTP @20\%}} & \multicolumn{3}{c}{\textbf{FPAD-OOD @20\%}} \\",
-        r" & \textbf{0\%} & \textbf{1\%} & \textbf{5\%} & \textbf{10\%} & \textbf{20\%} & \textbf{BlkFPR\,$\downarrow$} & \textbf{C-Rec\,$\uparrow$} & \textbf{Raw F1} & \textbf{Persist\,$\downarrow$} & \textbf{C-Rec\,$\uparrow$} & \textbf{Raw F1} & \textbf{Persist\,$\downarrow$} & \textbf{C-Rec\,$\uparrow$} \\",
-        r"\midrule",
-        f"TF-IDF + LR & {rvals(w['TFIDF_LR'])} & {w_bf('TFIDF_LR')} & {w_cr('TFIDF_LR')} & {f3(fh['TFIDF_LR']['FPAD']['0.2']['bin_f1'])} & {h_np('TFIDF_LR', 'FPAD')} & {h_cr('TFIDF_LR', 'FPAD')} & {f3(fh['TFIDF_LR']['FPAD-OOD']['0.2']['bin_f1'])} & {h_np('TFIDF_LR', 'FPAD-OOD')} & {h_cr('TFIDF_LR', 'FPAD-OOD')} \\\\",
-        f"TextCNN (WebSpotter) & {rvals(w['TextCNN_700'])} & {w_bf('TextCNN')} & {w_cr('TextCNN')} & {f3(fh['TextCNN_WebSpotter']['FPAD']['0.2']['bin_f1'])} & {h_np('TextCNN', 'FPAD')} & {h_cr('TextCNN', 'FPAD')} & {f3(fh['TextCNN_WebSpotter']['FPAD-OOD']['0.2']['bin_f1'])} & {h_np('TextCNN', 'FPAD-OOD')} & {h_cr('TextCNN', 'FPAD-OOD')} \\\\",
-        r"\midrule",
-        f"\\textbf{{SecVec (Retrained)}} & {rvals(w['SecVec_Scratch_128d'], 'f1', True)} & \\textbf{{{w_bf('SecVec_128d')}}} & \\textbf{{{w_cr('SecVec_128d')}}} & {f3(fh['SecVec_HTTPMulti_Scratch']['FPAD']['0.2']['bin_f1'])} & {h_np('SecVec_HTTPMulti', 'FPAD')} & {h_cr('SecVec_HTTPMulti', 'FPAD')} & {f3(fh['SecVec_HTTPMulti_Scratch']['FPAD-OOD']['0.2']['bin_f1'])} & {h_np('SecVec_HTTPMulti', 'FPAD-OOD')} & {h_cr('SecVec_HTTPMulti', 'FPAD-OOD')} \\\\",
-        f"\\textbf{{SecVec (Native, 0\\% site-train)}} & -- & -- & -- & -- & -- & -- & -- & {sv_fp_raw} & \\textbf{{{pct(p1['FPAD']['SecVec_Native']['nomal_persist'], 1)}}} & \\textbf{{{f3(p1['FPAD']['SecVec_Native']['c_rec_strict'])}}} & {sv_oo_raw} & \\textbf{{{pct(p1['FPAD-OOD']['SecVec_Native']['nomal_persist'], 1)}}} & \\textbf{{{f3(p1['FPAD-OOD']['SecVec_Native']['c_rec_strict'])}}} \\\\",
-        r"\bottomrule",
-        r"\end{tabular}%",
-        r"}",
-        r"\vspace{2pt}",
-        r"\par\noindent\scriptsize Note: Top three rows retrain identically from scratch on corrupted splits (128d \texttt{PVec2x} on Wild-GitHub; 248d \texttt{HTTPMulti} on FPAD). On Wild-GitHub, SecVec starts at 0.0\% blank-input FPR (\textbf{BlkFPR}) vs.\ 100.0\% for both baselines; at 20\% corruption, SecVec loses only 1.2\,pp F1 (FPR 1.34\%) and remains the only model with non-zero strict causal recall (\texttt{C-Rec}=0.193, \texttt{BlkFPR}=32.7\%), whereas TF-IDF + LR (100.0\% \texttt{BlkFPR}) and TextCNN (41.6\% \texttt{BlkFPR}, flags neutral \texttt{x=1}) both drop to \texttt{C-Rec}=0.000. On single-site FPAD/FPAD-OOD, flat Raw F1 ($\ge$0.990) under 20\% poisoning masks route memorization (\texttt{C-Rec}$\le$0.005): TextCNN's lower \texttt{Persist} (25.2\%--27.3\%) reflects memorized site-route flips while still flagging neutral \texttt{GET /x?k=1}. Avoiding single-site retraining altogether, native SecVec is immune to per-site label poisoning and maintains 0.818 / 0.814 \texttt{C-Rec} (0.810 / 0.814 \texttt{JF-Rec}).",
-        r"\end{table*}",
-    ]
-    write_tex("tab5_poisoning", "\n".join(lines))
-
-
-def gen_tab6_evasion_twins():
-    """Table VI (Sec V-B): 7-Transform Adversarial Obfuscation (Paired Benign-Wrapper & C-Rec) + Syntax Twins."""
+def gen_tab5_evasion_twins():
+    """Table V (Sec V-B): 7-Transform Adversarial Obfuscation (Paired Benign-Wrapper & C-Rec) + Syntax Twins."""
     d3 = json.load(open(os.path.join(RES_DIR, "exp3_robustness.json")))
     ev_ca = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))["part3_evasion_benign_wrappers"]
     tw = d3["part_c_evasion_twins"]["protocol_twins"]
@@ -563,11 +500,11 @@ def gen_tab6_evasion_twins():
         r"\par\noindent\scriptsize Note: Each transform applies identical encoding/framing (\textbf{2xURL/3xURL}, \textbf{B64-JSON}, \textbf{JSON-Uni}, \textbf{SynSplit}, \textbf{Ghost16} UTF-16 narrowing, \textbf{SOAP} XML CDATA) to 500 attacks and 500 real benign WCP values. \textbf{WrapFPR}: false-positive rate on wrapped benign traffic; \textbf{C-Rec}: paired fraction flagging \texttt{Transform(attack)} while clearing \texttt{Transform(benign)}; \textbf{PairF1}: binary F1 over paired attack+benign requests. TextCNN's high raw recall on \texttt{SOAP} (0.984) and URL transforms (0.996) collapses under pairing because it flags 100.0\% of benign SOAP envelopes and 37.6\%--38.6\% of benign URL traffic (\texttt{TextCNN (FPAD)} flags 100.0\% of all benign wrappers). SecVec achieves 0.1\% \texttt{WrapFPR}, leading \texttt{Mean-7 C-Rec} by +21.5\,pp over Coraza and +44.5\,pp over TextCNN.",
         r"\end{table*}",
     ])
-    write_tex("tab6_evasion_twins", "\n".join(lines))
+    write_tex("tab5_evasion_twins", "\n".join(lines))
 
 
-def gen_tab7_ablation():
-    """Table VII (Sec VI): White-Box Feature-Space, Matryoshka Prefix & HTTP Context Ablation with Causal & TreeSHAP Audit."""
+def gen_tab6_ablation():
+    """Table VI (Sec VI): White-Box Feature-Space, Matryoshka Prefix & HTTP Context Ablation with Causal & TreeSHAP Audit."""
     d5 = json.load(open(os.path.join(RES_DIR, "exp5_ablation.json")))
     ca_all = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))
     ca4 = ca_all["part4_ablation_causal"]
@@ -669,11 +606,11 @@ def gen_tab7_ablation():
         r"\par\noindent\scriptsize Note: Panels (A)--(B) retrain identical classifiers from scratch on \texttt{wild\_train} (3-seed means over all 1,709 Wild-GitHub attacks). \textbf{Prose}: hard-negative natural-prose FPR; \textbf{BlkFPR}: false alerts on empty space-masked strings; \textbf{WB-SHAP} / \textbf{SecSHAP}: share of exact \texttt{TreeSHAP} attribution mass on all white-box dims vs.\ explicit security concepts (attack primitives, suppressors, encoding/syntax \texttt{[16..39, 60..87]}). $\dagger$ Removing greybox+sketch (\texttt{White-Box Only 100d}) trivially forces 100\% white-box share while breaking null-boundary calibration (\texttt{BlkFPR}: 0.0\%$\to$75.8\%, \texttt{Prose}: 3.3\%$\to$4.7\%, \texttt{C-Rec}: 0.228$\to$0.083); dropping encoding/syntax (\texttt{119d}) raises \texttt{Prose} FPR +60\% relative (3.3\%$\to$5.3\%) and lowers \texttt{WB-SHAP}/\texttt{SecSHAP} ($-$3.4/$-$5.4\,pp) despite a slight unencoded \texttt{Mac14} tick. In Panel (C), \textbf{WCP Neut} reports verified neutral \texttt{GET /x?k=1} alerts when trained on 278 WCP sites (0\% Global+Local vs.\ 100\% Local-Only), and \textbf{CVE C-Rec / JF-Rec} contrast single-site CVE retraining (0.000) against SecVec's native multi-field scanner (0.860 / 0.852).",
         r"\end{table*}",
     ])
-    write_tex("tab7_ablation", "\n".join(lines))
+    write_tex("tab6_ablation", "\n".join(lines))
 
 
-def gen_tab8_online_perf():
-    """Table VIII (Appendix B): Pure-CPU Latency, Throughput, and Memory/GC Resource Overhead."""
+def gen_tab7_online_perf():
+    """Table VII (Appendix B): Pure-CPU Latency, Throughput, and Memory/GC Resource Overhead."""
     d4 = json.load(open(os.path.join(RES_DIR, "exp4_online_monitoring.json")))
     sv = d4["secvec_http_single"]
     sp = d4["secvec_payload_single"]
@@ -733,11 +670,11 @@ def gen_tab8_online_perf():
         r"\par\noindent\scriptsize Note: \textbf{CGO} invokes SecVec's C-compiled \texttt{minirehs} scanner from Go; \textbf{Pure-Go} uses the portable Go backend (100.0\% decision parity on WCP 20k and Wild-GitHub). \textbf{Bi-LSTM} is a character-level bidirectional LSTM reference (\texttt{max\_len}=700); \textbf{Nomic-137M (1 MSU)} is the single-MSU encoding latency of \texttt{nomic-embed-text-v1.5}; \textbf{WebSpotter (IG-50)} is 50-step Integrated Gradients attribution on TextCNN. \textbf{QPS}: requests/sec; \textbf{Mbps}: input throughput; \textbf{Allocs/Req} \& \textbf{B/Req}: Go heap allocations and bytes per request (Go engines only).",
         r"\end{table*}",
     ])
-    write_tex("tab8_online_perf", "\n".join(lines))
+    write_tex("tab7_online_perf", "\n".join(lines))
 
 
-def gen_tab9_wcp_shadow():
-    """Table IX (Appendix C): Large-Scale WCP Production Shadow Deployment (173,924 Requests)."""
+def gen_tab8_wcp_shadow():
+    """Table VIII (Appendix C): Large-Scale WCP Production Shadow Deployment (173,924 Requests)."""
     d4 = json.load(open(os.path.join(RES_DIR, "exp4_online_monitoring.json")))
     ws = d4["wcp_shadow"]
     s173, bfam = ws["wcp_173k_summary"], ws["wcp_173k_by_family"]
@@ -774,11 +711,11 @@ def gen_tab9_wcp_shadow():
         r"\par\noindent\scriptsize $\star$ \texttt{BLOCK} denotes \texttt{WOULD\_BLOCK} in non-intrusive shadow mode: SecVec emits 0 / 100,000 false \texttt{WOULD\_BLOCK} verdicts while routing 304 ambiguous or incomplete benign captures to \texttt{REVIEW}.",
         r"\end{table}",
     ])
-    write_tex("tab9_wcp_shadow", "\n".join(lines))
+    write_tex("tab8_wcp_shadow", "\n".join(lines))
 
 
-def gen_tab10_datasets():
-    """Table X (Appendix D): Evaluation Dataset Statistics."""
+def gen_tab9_datasets():
+    """Table IX (Appendix D): Evaluation Dataset Statistics."""
     lines = [
         r"\begin{table}[h!t]",
         r"\centering",
@@ -808,23 +745,22 @@ def gen_tab10_datasets():
         r"}",
         r"\end{table}",
     ]
-    write_tex("tab10_datasets", "\n".join(lines))
+    write_tex("tab9_datasets", "\n".join(lines))
 
 
 def main():
     for old in glob.glob(os.path.join(TAB_DIR, "*.tex")):
         os.remove(old)
-    print("Generating top-conference mSecVec LaTeX tables (10 tables)...")
+    print("Generating top-conference mSecVec LaTeX tables (9 tables)...")
     gen_tab1_native_audit_showcase()
     gen_tab2_wild_detection()
     gen_tab3_longdoc_needles()
     gen_tab4_http_detection()
-    gen_tab5_poisoning()
-    gen_tab6_evasion_twins()
-    gen_tab7_ablation()
-    gen_tab8_online_perf()
-    gen_tab9_wcp_shadow()
-    gen_tab10_datasets()
+    gen_tab5_evasion_twins()
+    gen_tab6_ablation()
+    gen_tab7_online_perf()
+    gen_tab8_wcp_shadow()
+    gen_tab9_datasets()
     print("[DONE] Tables generated in", TAB_DIR)
 
 

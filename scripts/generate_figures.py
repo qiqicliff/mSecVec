@@ -224,75 +224,68 @@ def make_fig3_hardneg_and_ood():
 
 
 def make_fig4_poisoning_robustness():
-    """Fig. 4 (Sec V-A): Label Poisoning Robustness — Wild-GitHub F1 Decay & Causal Grounding vs. Raw Illusion."""
+    """Fig. 4 (Sec V-A): Label Poisoning Robustness (0%-20%) on Wild-GitHub & Multi-Site WCP (Unseen Sites)."""
     d3 = json.load(open(os.path.join(RES_DIR, "exp3_robustness.json")))
     ca = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))
-    pa = d3["part_a_detection_poisoning"]
-    p1 = ca["part1_http_causal_detection"]
-    p2 = ca.get("part2_poisoning_causal", {})
+    w_det = d3["part_a_detection_poisoning"]["wild_github"]
+    wcp_p = ca["part2_wcp_poisoning"]
     ratios = ["0.0", "0.01", "0.05", "0.1", "0.2"]
     x = np.arange(len(ratios))
     x_lbls = ["0", "1", "5", "10", "20"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.45, 2.95))
-    fig.subplots_adjust(wspace=0.28, top=0.77)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.45, 3.05))
+    fig.subplots_adjust(wspace=0.26, top=0.73)
 
-    # Panel (a): Wild-GitHub Binary F1 under 0%-20% poisoning + @20% strict causal recall
-    w_det = pa["wild_github"]
-    for mkey, lbl, col, ls, mk in [
-        ("SecVec_Scratch_128d", "SecVec (C-Rec@20%: 0.193)", C_RED, "-", "o"),
-        ("TFIDF_LR", "TF-IDF + LR (C-Rec@20%: 0.000)", C_PURPLE, "--", "s"),
-        ("TextCNN_700", "TextCNN (C-Rec@20%: 0.000)", C_BLUE, "-.", "^"),
-    ]:
+    # Panel (a): Wild-GitHub Payload Poisoning (0%-20%)
+    wild_specs = [
+        ("SecVec_Scratch_128d", "SecVec 128d (C-Rec@20%: 0.193)", C_RED, "-", "o", 0.0005),
+        ("TFIDF_LR", "TF-IDF + LR (C-Rec@20%: 0.000)", C_PURPLE, "--", "s", -0.0030),
+        ("TextCNN_700", "TextCNN (C-Rec@20%: 0.000)", C_BLUE, "-.", "^", 0.0032),
+    ]
+    for mkey, lbl, col, ls, mk, y_off in wild_specs:
         ys = [w_det[mkey][r]["f1"] for r in ratios]
         es = [w_det[mkey][r].get("f1_std", 0.0) for r in ratios]
         ax1.errorbar(x, ys, yerr=es, color=col, linestyle=ls, marker=mk, capsize=2.0, elinewidth=0.8, label=lbl)
+        ax1.text(x[-1] + 0.10, ys[-1] + y_off, f"{ys[-1]:.3f}", ha="left", va="center",
+                 fontsize=5.7, fontweight="bold", color=col,
+                 bbox=dict(facecolor="white", edgecolor="none", pad=0.12, alpha=0.90))
     ax1.set_xticks(x); ax1.set_xticklabels(x_lbls)
-    ax1.set_xlabel("(a) Wild-GitHub Label Corruption Ratio (%)", fontsize=8.0, labelpad=4)
+    ax1.set_xlim(-0.22, 4.78)
+    ax1.set_xlabel("(a) Wild-GitHub Payload Poisoning Ratio (%)", fontsize=7.9, labelpad=4)
     ax1.set_ylabel("Binary F1-Score")
     ax1.set_ylim(0.935, 1.002)
     style_ax(ax1, "both")
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=1, frameon=True, edgecolor="#888888", fontsize=5.8, handlelength=1.6)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=1, frameon=True,
+               edgecolor="#888888", fontsize=5.6, handlelength=1.6)
 
-    # Panel (b): FPAD & FPAD-OOD at 20% Poisoning — Raw F1 vs. Strict Causally Verified Recall (C-Rec)
-    d1_ind = json.load(open(os.path.join(RES_DIR, "exp1_offline_detection.json")))["part_b_http"]["in_domain"]
-    sv_fp_raw = d1_ind["SecVec_Released"]["FPAD"]["alert_only"]["f1"] * 100.0
-    sv_oo_raw = d1_ind["SecVec_Released"]["FPAD-OOD"]["alert_only"]["f1"] * 100.0
-
-    cats = ["FPAD\n(Raw F1)", "FPAD\n(C-Rec)", "FPAD-OOD\n(Raw F1)", "FPAD-OOD\n(C-Rec)"]
-    x2 = np.arange(len(cats))
-    w2 = 0.25
-    fh = pa["fpad_http"]
-    tf_fp_c = p2.get("TFIDF_LR", {}).get("FPAD", {}).get("0.2", {}).get("c_rec_strict", 0.0) * 100.0
-    tf_oo_c = p2.get("TFIDF_LR", {}).get("FPAD-OOD", {}).get("0.2", {}).get("c_rec_strict", 0.0) * 100.0
-    tc_fp_c = p2.get("TextCNN", {}).get("FPAD", {}).get("0.2", {}).get("c_rec_strict", 0.0) * 100.0
-    tc_oo_c = p2.get("TextCNN", {}).get("FPAD-OOD", {}).get("0.2", {}).get("c_rec_strict", 0.0) * 100.0
-    sv_fp_c = p1["FPAD"]["SecVec_Native"]["c_rec_strict"] * 100.0
-    sv_oo_c = p1["FPAD-OOD"]["SecVec_Native"]["c_rec_strict"] * 100.0
-
-    b_specs = [
-        ("TF-IDF + LR (@20%)", [fh["TFIDF_LR"]["FPAD"]["0.2"]["bin_f1"] * 100.0, tf_fp_c, fh["TFIDF_LR"]["FPAD-OOD"]["0.2"]["bin_f1"] * 100.0, tf_oo_c], C_PURPLE, ".."),
-        ("TextCNN (@20%)", [fh["TextCNN_WebSpotter"]["FPAD"]["0.2"]["bin_f1"] * 100.0, tc_fp_c, fh["TextCNN_WebSpotter"]["FPAD-OOD"]["0.2"]["bin_f1"] * 100.0, tc_oo_c], C_BLUE, "//"),
-        ("SecVec Native (0% site-tr.)", [sv_fp_raw, sv_fp_c, sv_oo_raw, sv_oo_c], C_RED, ""),
+    # Panel (b): WCP Site-Disjoint Multi-Field HTTP Poisoning (0%-20%, 275 Train -> 268 Unseen Sites)
+    sv_cr = wcp_p["SecVec_HTTPMulti_248d"]["0.2"]["c_rec"]
+    tf_cr = wcp_p["TFIDF_LR"]["0.2"]["c_rec"]
+    tc_cr = wcp_p["TextCNN_700"]["0.2"]["c_rec"]
+    nat_f1 = wcp_p["SecVec_Native"]["f1"]
+    nat_cr = wcp_p["SecVec_Native"]["c_rec"]
+    wcp_specs = [
+        ("SecVec_HTTPMulti_248d", f"SecVec 248d (C-Rec@20%: {sv_cr:.3f})", C_RED, "-", "o", 0.0012),
+        ("TFIDF_LR", f"TF-IDF + LR (C-Rec@20%: {tf_cr:.3f})", C_PURPLE, "--", "s", 0.0024),
+        ("TextCNN_700", f"TextCNN (C-Rec@20%: {tc_cr:.3f})", C_BLUE, "-.", "^", -0.0022),
     ]
-    for i, (lbl, vals, col, hatch) in enumerate(b_specs):
-        off = (i - 1.0) * w2
-        ax2.bar(x2 + off, vals, width=w2, label=lbl, color=col, edgecolor="#222222", linewidth=0.5, hatch=hatch, alpha=0.92)
-        for j, (bx, v) in enumerate(zip(x2 + off, vals)):
-            if j in (1, 3):
-                if i == 0:
-                    ax2.text(bx - 0.05, v + 2.6, f"{v:.1f}", ha="center", va="bottom", fontsize=5.2, fontweight="bold", color=col)
-                elif i == 1:
-                    ax2.text(bx + 0.02, v + 8.5, f"{v:.1f}", ha="center", va="bottom", fontsize=5.2, fontweight="bold", color=col)
-                else:
-                    ax2.text(bx, v + 2.2, f"{v:.1f}", ha="center", va="bottom", fontsize=5.6, fontweight="bold", color=col)
-
-    ax2.set_xticks(x2); ax2.set_xticklabels(cats, fontsize=6.7)
-    ax2.set_ylabel("Score (%)")
-    ax2.set_ylim(0, 114)
-    ax2.set_xlabel("(b) HTTP @20% Poisoning: Raw F1 vs. C-Rec", fontsize=7.6, labelpad=4)
-    style_ax(ax2, "y")
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True, edgecolor="#888888", fontsize=5.7, handlelength=1.1, columnspacing=0.5)
+    for mkey, lbl, col, ls, mk, y_off in wcp_specs:
+        ys = [wcp_p[mkey][r]["f1"] for r in ratios]
+        es = [wcp_p[mkey][r].get("f1_std", 0.0) for r in ratios]
+        ax2.errorbar(x, ys, yerr=es, color=col, linestyle=ls, marker=mk, capsize=2.0, elinewidth=0.8, label=lbl)
+        ax2.text(x[-1] + 0.10, ys[-1] + y_off, f"{ys[-1]:.3f}", ha="left", va="center",
+                 fontsize=5.7, fontweight="bold", color=col,
+                 bbox=dict(facecolor="white", edgecolor="none", pad=0.12, alpha=0.90))
+    ax2.axhline(nat_f1, color=C_EMERALD, linestyle=":", linewidth=1.25,
+                label=f"SecVec Native (0% train, C-Rec: {nat_cr:.3f})")
+    ax2.set_xticks(x); ax2.set_xticklabels(x_lbls)
+    ax2.set_xlim(-0.22, 4.78)
+    ax2.set_xlabel("(b) WCP Unseen-Site HTTP Poisoning Ratio (%)", fontsize=7.9, labelpad=4)
+    ax2.set_ylabel("Binary F1-Score")
+    ax2.set_ylim(0.935, 1.002)
+    style_ax(ax2, "both")
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=1, frameon=True,
+               edgecolor="#888888", fontsize=5.35, handlelength=1.6)
 
     save_fig(fig, "fig4_poisoning_robustness")
 
