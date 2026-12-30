@@ -357,7 +357,7 @@ def make_fig5_poisoning_robustness():
     x_lbls = ["0", "1", "5", "10", "20"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.45, 2.95))
-    fig.subplots_adjust(wspace=0.28, top=0.76)
+    fig.subplots_adjust(wspace=0.28, top=0.77)
 
     # Panel (a): Wild-GitHub Binary F1 under 0%-20% poisoning + @20% strict causal recall
     w_det = pa["wild_github"]
@@ -370,12 +370,11 @@ def make_fig5_poisoning_robustness():
         es = [w_det[mkey][r].get("f1_std", 0.0) for r in ratios]
         ax1.errorbar(x, ys, yerr=es, color=col, linestyle=ls, marker=mk, capsize=2.0, elinewidth=0.8, label=lbl)
     ax1.set_xticks(x); ax1.set_xticklabels(x_lbls)
-    ax1.set_xlabel("Label Corruption Ratio (%)")
+    ax1.set_xlabel("(a) Wild-GitHub Label Corruption Ratio (%)", fontsize=8.0, labelpad=4)
     ax1.set_ylabel("Binary F1-Score")
     ax1.set_ylim(0.935, 1.002)
-    ax1.set_title("(a) Wild-GitHub Payload Poisoning (0%–20%)", pad=26, fontsize=8.3)
     style_ax(ax1, "both")
-    ax1.legend(loc="lower left", frameon=True, edgecolor="#888888", fontsize=6.0)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=1, frameon=True, edgecolor="#888888", fontsize=5.8, handlelength=1.6)
 
     # Panel (b): FPAD & FPAD-OOD at 20% Poisoning — Raw F1 vs. Strict Causally Verified Recall (C-Rec)
     d1_ind = json.load(open(os.path.join(RES_DIR, "exp1_offline_detection.json")))["part_b_http"]["in_domain"]
@@ -384,7 +383,7 @@ def make_fig5_poisoning_robustness():
 
     cats = ["FPAD\n(Raw F1)", "FPAD\n(C-Rec)", "FPAD-OOD\n(Raw F1)", "FPAD-OOD\n(C-Rec)"]
     x2 = np.arange(len(cats))
-    w2 = 0.24
+    w2 = 0.25
     fh = pa["fpad_http"]
     tf_fp_c = p2.get("TFIDF_LR", {}).get("FPAD", {}).get("0.2", {}).get("c_rec_strict", 0.0) * 100.0
     tf_oo_c = p2.get("TFIDF_LR", {}).get("FPAD-OOD", {}).get("0.2", {}).get("c_rec_strict", 0.0) * 100.0
@@ -401,17 +400,21 @@ def make_fig5_poisoning_robustness():
     for i, (lbl, vals, col, hatch) in enumerate(b_specs):
         off = (i - 1.0) * w2
         ax2.bar(x2 + off, vals, width=w2, label=lbl, color=col, edgecolor="#222222", linewidth=0.5, hatch=hatch, alpha=0.92)
-        dx = -0.05 if i == 0 else (-0.01 if i == 1 else 0.0)
         for j, (bx, v) in enumerate(zip(x2 + off, vals)):
             if j in (1, 3):
-                ax2.text(bx + dx, v + 2.0, f"{v:.1f}", ha="center", va="bottom", fontsize=5.2, fontweight="bold", color=col)
+                if i == 0:
+                    ax2.text(bx - 0.05, v + 2.6, f"{v:.1f}", ha="center", va="bottom", fontsize=5.2, fontweight="bold", color=col)
+                elif i == 1:
+                    ax2.text(bx + 0.02, v + 8.5, f"{v:.1f}", ha="center", va="bottom", fontsize=5.2, fontweight="bold", color=col)
+                else:
+                    ax2.text(bx, v + 2.2, f"{v:.1f}", ha="center", va="bottom", fontsize=5.6, fontweight="bold", color=col)
 
     ax2.set_xticks(x2); ax2.set_xticklabels(cats, fontsize=6.7)
     ax2.set_ylabel("Score (%)")
     ax2.set_ylim(0, 114)
-    ax2.set_title("(b) HTTP @20% Poisoning: Raw F1 vs. Causal C-Rec", pad=26, fontsize=8.3)
+    ax2.set_xlabel("(b) HTTP @20% Poisoning: Raw F1 vs. C-Rec", fontsize=7.6, labelpad=4)
     style_ax(ax2, "y")
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=2, frameon=True, edgecolor="#888888", fontsize=5.7, handlelength=1.1, columnspacing=0.5)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True, edgecolor="#888888", fontsize=5.7, handlelength=1.1, columnspacing=0.5)
 
     save_fig(fig, "fig5_poisoning_robustness")
 
@@ -450,10 +453,10 @@ def make_fig6_evasion_and_twins():
         if mkey == "SecVec_Released":
             ax1.text(x[-1] + off, c_vals[-1] + 2.0, f"{c_vals[-1]:.1f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_RED)
         elif mkey == "TextCNN_Wild":
-            ax1.text(x[7] + off, 2.2, "0%", ha="center", va="bottom", fontsize=5.4, fontweight="bold", color="#154360",
-                     bbox=dict(facecolor="white", edgecolor="none", pad=0.2, alpha=0.85))
-            ax1.text(x[-1] + off, c_vals[-1] + 2.2, f"{c_vals[-1]:.1f}", ha="center", va="bottom", fontsize=5.3, fontweight="bold", color="#154360",
-                     bbox=dict(facecolor="white", edgecolor="none", pad=0.2, alpha=0.88), zorder=6)
+            ax1.text(x[7] + off, 2.5, "0%", ha="center", va="bottom", fontsize=5.1, fontweight="bold", color="#154360",
+                     bbox=dict(facecolor="white", edgecolor="none", pad=0.18, alpha=0.90))
+            ax1.text(x[-1] + off - 0.02, c_vals[-1] + 2.8, f"{c_vals[-1]:.1f}", ha="center", va="bottom", fontsize=4.9, fontweight="bold", color="#154360",
+                     bbox=dict(facecolor="white", edgecolor="none", pad=0.15, alpha=0.92), zorder=6)
 
     ax1.set_xticks(x)
     ax1.set_xticklabels(tlbls, fontsize=6.4, rotation=22, ha="right")
@@ -502,14 +505,14 @@ def make_fig6_evasion_and_twins():
 
 
 def make_fig7_whitebox_ablation():
-    """Fig. 7 (Sec VI): Payload White-Box Feature Groups (+ Null-Boundary Integrity) & HTTP Context Ablation."""
+    """Fig. 7 (Sec VI): Payload White-Box Feature Groups (Detection + SecSHAP + Null Integrity) & HTTP Context Ablation."""
     d5 = json.load(open(os.path.join(RES_DIR, "exp5_ablation.json")))
     ca4 = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))["part4_ablation_causal"]
     wp = d5["whitebox_payload_ablation"]
     hm = d5["httpmulti_ablation"]
     pa_c = ca4["payload_ablation"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.60, 3.05), gridspec_kw={"width_ratios": [1.22, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.65, 3.10), gridspec_kw={"width_ratios": [1.26, 1.0]})
     fig.subplots_adjust(wspace=0.33, top=0.77)
 
     ab_a = [
@@ -521,31 +524,37 @@ def make_fig7_whitebox_ablation():
         ("OpaqueSketch_Only_12d", "OpaqueSketch_Only", "Sketch Only (No WB)"),
     ]
     y1 = np.arange(len(ab_a))
-    h1 = 0.20
+    h1 = 0.19
     mac_v = [wp[k5]["wild_macro14"] for k5, _, _ in ab_a]
     ood_v = [wp[k5]["ext_ood_f1"] for k5, _, _ in ab_a]
-    l5_v = [wp[k5]["l5fo_f1"] for k5, _, _ in ab_a]
+    sec_v = [pa_c[kc]["sec_concept_shap_share"] for _, kc, _ in ab_a]
     nb_v = [1.0 - pa_c[kc]["blank_fpr"] for _, kc, _ in ab_a]  # Null-Boundary Integrity = 1 - BlankFPR!
 
     ax1.barh(y1 - 1.5 * h1, mac_v, height=h1, color=C_RED, edgecolor="#222222", linewidth=0.45, label="Wild Mac14")
     ax1.barh(y1 - 0.5 * h1, ood_v, height=h1, color=C_BLUE, edgecolor="#222222", linewidth=0.45, hatch="//", label="Ext-OOD F1")
-    ax1.barh(y1 + 0.5 * h1, l5_v, height=h1, color=C_GREEN, edgecolor="#222222", linewidth=0.45, hatch="..", label="Open-Set L5FO")
+    ax1.barh(y1 + 0.5 * h1, sec_v, height=h1, color=C_TEAL, edgecolor="#222222", linewidth=0.45, hatch="..", label="SecSHAP (WB Attr.)")
     ax1.barh(y1 + 1.5 * h1, nb_v, height=h1, color=C_AMBER, edgecolor="#222222", linewidth=0.45, hatch="xx", label="Null Integrity (1−BlkFPR)")
-    # Highlight the White-Box Only 100d & Sketch Only boundary collapse cleanly!
-    ax1.text(nb_v[1] + 0.02, y1[1] + 1.5 * h1, f"{nb_v[1]*100:.1f}%", va="center", ha="left", fontsize=5.6, fontweight="bold", color="#7D3C00")
-    ax1.text(nb_v[5] + 0.02, y1[5] + 1.5 * h1, f"{nb_v[5]*100:.1f}%", va="center", ha="left", fontsize=5.6, fontweight="bold", color="#7D3C00")
+
+    # Clean non-overlapping callouts exposing EVERY ablation failure!
+    _wb_box = dict(facecolor="white", edgecolor="none", pad=0.18, alpha=0.92)
+    ax1.text(sec_v[0] + 0.025, y1[0] + 0.48 * h1, f"{sec_v[0]*100:.1f}%", va="center", ha="left", fontsize=5.1, fontweight="bold", color=C_TEAL, bbox=_wb_box, zorder=6)
+    ax1.text(nb_v[1] + 0.025, y1[1] + 1.50 * h1, f"{nb_v[1]*100:.1f}%", va="center", ha="left", fontsize=5.2, fontweight="bold", color="#7D3C00", bbox=_wb_box, zorder=6)
+    ax1.text(sec_v[2] + 0.025, y1[2] + 0.48 * h1, f"{sec_v[2]*100:.1f}%", va="center", ha="left", fontsize=5.1, fontweight="bold", color=C_TEAL, bbox=_wb_box, zorder=6)
+    ax1.text(sec_v[3] + 0.025, y1[3] + 0.48 * h1, f"{sec_v[3]*100:.1f}%", va="center", ha="left", fontsize=5.1, fontweight="bold", color=C_TEAL, bbox=_wb_box, zorder=6)
+    ax1.text(sec_v[4] + 0.025, y1[4] + 0.48 * h1, f"{sec_v[4]*100:.1f}%", va="center", ha="left", fontsize=5.1, fontweight="bold", color=C_TEAL, bbox=_wb_box, zorder=6)
+    ax1.text(nb_v[5] + 0.025, y1[5] + 1.48 * h1, f"{nb_v[5]*100:.1f}%", va="center", ha="left", fontsize=5.2, fontweight="bold", color="#7D3C00", bbox=_wb_box, zorder=6)
 
     ax1.set_yticks(y1)
     ax1.set_yticklabels([lbl for _, _, lbl in ab_a], fontsize=6.8)
-    ax1.invert_yaxis()
-    ax1.set_xlim(0.0, 1.08)
-    ax1.set_xlabel("(a) Payload White-Box Groups + Null Integrity", fontsize=7.9, labelpad=6)
+    ax1.set_ylim(len(ab_a) - 0.35, -0.60)
+    ax1.set_xlim(0.0, 1.09)
+    ax1.set_xlabel("(a) Payload Groups: Accuracy, SecSHAP & Null Integrity", fontsize=7.8, labelpad=6)
     style_ax(ax1, "x")
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, 1.03), ncol=2, frameon=True, edgecolor="#888888", fontsize=5.8, handlelength=1.1, columnspacing=0.5)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, 1.03), ncol=2, frameon=True, edgecolor="#888888", fontsize=5.7, handlelength=1.1, columnspacing=0.5)
 
     ds_list = ["FPAD", "FPAD-OOD", "CVE"]
-    x2 = np.arange(len(ds_list))
-    w2 = 0.24
+    x2 = np.arange(len(ds_list)) * 1.08
+    w2 = 0.27
     ctx_specs = [
         ("Full_248d_Global+Local", "Full 248d (Global+Local)", C_RED, ""),
         ("Global_Only_128d", "Global-Only (128d)", C_BLUE, "//"),
@@ -555,14 +564,14 @@ def make_fig7_whitebox_ablation():
         vals = [hm[ds][ckey]["macro_f1"] * 100.0 for ds in ds_list]
         off = (i - 1.0) * w2
         ax2.bar(x2 + off, vals, width=w2, color=col, edgecolor="#222222", linewidth=0.5, hatch=hatch, alpha=0.92, label=lbl)
-        x_nudge = -0.025 if i == 0 else (0.025 if i == 2 else 0.0)
+        x_nudge = -0.045 if i == 0 else (0.045 if i == 2 else 0.005)
         for bx, v in zip(x2 + off, vals):
-            ax2.text(bx + x_nudge, v + 0.9, f"{v:.1f}", ha="center", va="bottom", fontsize=5.6,
+            ax2.text(bx + x_nudge, v + 0.9, f"{v:.1f}", ha="center", va="bottom", fontsize=5.4,
                      fontweight="bold" if i == 0 else "normal", color=col if i == 0 else "#222222")
     ax2.set_xticks(x2)
     ax2.set_xticklabels(["FPAD\n(In-Domain)", "FPAD-OOD\n(Unseen)", "CVE\n(Zero-Day)"], fontsize=7.0)
     ax2.set_ylabel("Multi-Class Macro-F1 (%)")
-    ax2.set_ylim(64, 103)
+    ax2.set_ylim(64, 103.5)
     ax2.set_xlabel("(b) HTTP Request Context (HTTPMulti)", fontsize=7.9, labelpad=6)
     style_ax(ax2, "y")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True, edgecolor="#888888", fontsize=5.9, handlelength=1.1, columnspacing=0.5)
@@ -673,7 +682,10 @@ def make_fig9_latency_and_scaling():
     ax2.axhline(cor["PL1"]["requests_per_second"], color=C_GRAY, linestyle=":", linewidth=1.3, label="Coraza CRS v4 (30.3 QPS)")
     ax2.axhline(py["TextCNN_512d_WebSpotter"]["qps"], color=C_BLUE, linestyle=":", linewidth=1.3, label="TextCNN (15.4 QPS)")
     for wi, q in zip(ws, cgo_http_qps):
-        ax2.text(wi, q + (220 if wi != 4 else 260), f"{q:,.0f}", ha="center", va="bottom", fontsize=6.5, color=C_RED, fontweight="bold")
+        dx = 0.22 if wi == 1 else (0.0 if wi != 6 else -0.15)
+        dy = 240 if wi != 4 else 280
+        ax2.text(wi + dx, q + dy, f"{q:,.0f}", ha="center", va="bottom", fontsize=6.5, color=C_RED, fontweight="bold",
+                 bbox=dict(facecolor="white", edgecolor="none", pad=0.2, alpha=0.85))
     ax2.set_xlim(0.65, 6.35); ax2.set_xticks(ws)
     ax2.set_xlabel("CPU Worker Threads"); ax2.set_ylabel("Throughput (Requests / sec)"); ax2.set_ylim(0, 6200)
     ax2.set_title("(b) Multi-Core CPU Scaling (WCP 20k)", pad=6)

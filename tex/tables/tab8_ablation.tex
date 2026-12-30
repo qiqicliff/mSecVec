@@ -1,37 +1,37 @@
 \begin{table*}[t]
 \centering
-\caption{Controlled feature-space and context ablations (0\% location supervision; all variants retrained from scratch on identical splits) combining standard accuracy with \textbf{causal boundary integrity} (\texttt{BlkFPR}, \texttt{C-Rec}, and 54\,KB \texttt{Needle Rec}).}
+\caption{Controlled feature-space and context ablations (0\% location supervision; all variants retrained from scratch on identical splits, 3-seed means) combining standard detection metrics with \textbf{causal boundary integrity} (\texttt{BlkFPR}) and \textbf{exact \texttt{TreeSHAP} white-box attribution fidelity} (\texttt{WB-SHAP}, \texttt{SecSHAP}).}
 \label{tab:ablation}
 \scriptsize
-\setlength{\tabcolsep}{3.4pt}
+\setlength{\tabcolsep}{2.9pt}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{l|c|ccccc|ccc}
+\begin{tabular}{l|c|cccccc|ccc}
 \toprule
-\textbf{(A) Payload White-Box Feature Groups (128d \texttt{PVec2x})} & \textbf{Dim} & \textbf{Wild F1} & \textbf{Wild FPR} & \textbf{Mac14} & \textbf{Ext-OOD} & \textbf{L5FO} & \textbf{BlkFPR\,$\downarrow$} & \textbf{C-Rec\,$\uparrow$} & \textbf{Needle\,$\uparrow$} \\
+\textbf{(A) Payload White-Box Feature Groups (128d \texttt{PVec2x})} & \textbf{Dim} & \textbf{Wild F1} & \textbf{Wild FPR} & \textbf{Prose\,$\downarrow$} & \textbf{Mac14} & \textbf{Ext-OOD} & \textbf{L5FO} & \textbf{BlkFPR\,$\downarrow$} & \textbf{WB-SHAP} & \textbf{SecSHAP} \\
 \midrule
-\textbf{Full \texttt{PVec2x} (White-Box + Greybox + Sketch)} & 128 & 0.992 & 0.54\% & 0.894 & 0.917 & \textbf{0.984} & \textbf{0.0\%} & \textbf{0.228} & \textbf{0.985} \\
-White-Box Annotations Only (w/o Greybox \& Opaque Sketch) & 100 & 0.992 & 0.65\% & 0.903 & 0.923 & 0.978 & 75.8\% & 0.083 & 0.980 \\
-\quad w/o Attack Primitives \& Sub-Primitives (\texttt{[24..39, 64..75, 82..87]}) & 94 & 0.991 & 0.54\% & 0.830 & 0.893 & 0.984 & 0.0\% & 0.227 & 0.985 \\
-\quad w/o Benign Purity \& Hard-Negative Suppressors (\texttt{[0..7, 60..62, 76..82]}) & 110 & 0.991 & 0.70\% & 0.881 & 0.872 & 0.975 & 0.0\% & 0.232 & 0.985 \\
-\quad w/o Encoding, Decoding \& Lexical Syntax-Balance (\texttt{[16..23, 63]}) & 119 & 0.992 & 0.70\% & 0.907 & 0.911 & 0.981 & 0.0\% & 0.248 & 0.985 \\
-Opaque N-gram Sketch Only (No White-Box Annotations, \texttt{[48..59]}) & 12 & 0.815 & 13.88\% & 0.323 & 0.652 & 0.333 & 98.6\% & 0.009 & 0.865 \\
+\textbf{Full \texttt{PVec2x} (White-Box + Greybox + Sketch)} & 128 & \textbf{0.992} & \textbf{0.54\%} & \textbf{3.3\%} & 0.894 & 0.917 & \textbf{0.984} & \textbf{0.0\%} & \textbf{88.9\%} & \textbf{56.3\%} \\
+White-Box Annotations Only (w/o Greybox \& Opaque Sketch) & 100 & 0.992 & 0.65\% & 4.7\% & 0.903 & 0.923 & 0.978 & 75.8\% & 100.0\%$^\dagger$ & 58.2\%$^\dagger$ \\
+\quad w/o Attack Primitives \& Sub-Primitives (\texttt{[24..39, 64..75, 82..87]}) & 94 & 0.991 & 0.54\% & 3.3\% & 0.830 & 0.893 & 0.984 & 0.0\% & 86.8\% & 17.5\% \\
+\quad w/o Benign Purity \& Hard-Negative Suppressors (\texttt{[0..7, 60..62, 76..82]}) & 110 & 0.991 & 0.70\% & 5.3\% & 0.881 & 0.872 & 0.975 & 0.0\% & 83.8\% & 29.0\% \\
+\quad w/o Encoding, Decoding \& Lexical Syntax-Balance (\texttt{[16..23, 63]}) & 119 & 0.992 & 0.70\% & 5.3\% & 0.907 & 0.911 & 0.981 & 0.0\% & 85.5\% & 50.9\% \\
+Opaque N-gram Sketch Only (No White-Box Annotations, \texttt{[48..59]}) & 12 & 0.815 & 13.88\% & 10.7\% & 0.323 & 0.652 & 0.333 & 98.6\% & 0.0\% & 0.0\% \\
 \midrule\midrule
-\textbf{(B) Matryoshka White-Box Prefix Width} & \textbf{Dim (WB\%)} & \textbf{Wild F1} & \textbf{Wild FPR} & \textbf{Mac14} & \textbf{Ext-OOD} & \textbf{L5FO} & \textbf{BlkFPR\,$\downarrow$} & \textbf{C-Rec\,$\uparrow$} & \textbf{Needle\,$\uparrow$} \\
+\textbf{(B) Matryoshka White-Box Prefix Width} & \textbf{Dim (WB\%)} & \textbf{Wild F1} & \textbf{Wild FPR} & \textbf{Prose\,$\downarrow$} & \textbf{Mac14} & \textbf{Ext-OOD} & \textbf{L5FO} & \textbf{BlkFPR\,$\downarrow$} & \textbf{WB-SHAP} & \textbf{SecSHAP} \\
 \midrule
-Compact Prefix (\texttt{PVec}, Core L7 Primitives) & 64 (68.8\%) & 0.991 & 0.65\% & 0.893 & 0.896 & 0.981 & 0.0\% & 0.230 & 0.985 \\
-\textbf{Canonical Prefix (\texttt{PVec2x}, +Sub-Primitives \& Suppressors)} & \textbf{128 (78.1\%)} & 0.992 & 0.54\% & 0.894 & 0.917 & 0.984 & 0.0\% & 0.228 & 0.985 \\
-Extended Prefix (\texttt{PVec4x}, +Transport \& Wide Sketch) & 256 (60.9\%) & 0.992 & 0.54\% & 0.881 & 0.911 & 0.985 & 0.0\% & 0.230 & 0.990 \\
+Compact Prefix (\texttt{PVec}, Core L7 Primitives) & 64 (68.8\%) & 0.991 & 0.65\% & 4.7\% & 0.893 & 0.896 & 0.981 & 0.0\% & 87.1\% & 16.9\% \\
+\textbf{Canonical Prefix (\texttt{PVec2x}, +Sub-Primitives \& Suppressors)} & \textbf{128 (78.1\%)} & \textbf{0.992} & \textbf{0.54\%} & \textbf{3.3\%} & \textbf{0.894} & \textbf{0.917} & 0.984 & \textbf{0.0\%} & \textbf{88.9\%} & \textbf{56.3\%} \\
+Extended Prefix (\texttt{PVec4x}, +Transport \& Wide Sketch) & 256 (60.9\%) & 0.992 & 0.54\% & 3.3\% & 0.881 & 0.911 & 0.985 & 0.0\% & 82.6\% & 53.5\% \\
 \midrule\midrule
-\textbf{(C) Multi-Field HTTP Detection Context (\texttt{HTTPMulti} vs.\ Native)} & \textbf{Dim} & \textbf{FPAD F1} & \textbf{FPAD Mac} & \textbf{OOD F1} & \textbf{OOD Mac} & \textbf{CVE F1} & \textbf{CVE Mac} & \textbf{WCP Neut} & \textbf{CVE C-Rec} \\
+\textbf{(C) Multi-Field HTTP Detection Context (\texttt{HTTPMulti} vs.\ Native)} & \textbf{Dim} & \textbf{FPAD F1} & \textbf{FPAD Mac} & \textbf{OOD F1} & \textbf{OOD Mac} & \textbf{CVE F1} & \textbf{CVE Mac} & \textbf{WCP Neut} & \textbf{CVE C-Rec} & \textbf{CVE JF-Rec} \\
 \midrule
-\textbf{Full \texttt{HTTPMulti} (Global Request + Local Field Context)} & 248 & \textbf{0.997} & \textbf{0.963} & \textbf{0.997} & \textbf{0.744} & 1.000 & \textbf{0.724} & \textbf{0.0\%} & 0.000 \\
-\quad Global Request Vector Only (\texttt{[0..127]}) & 128 & 0.997 & 0.964 & 0.996 & 0.741 & 1.000 & 0.713 & 0.0\% & 0.000 \\
-\quad Local Field-Aggregation Context Only (\texttt{[128..247]}) & 120 & 0.986 & 0.932 & 0.988 & 0.721 & 0.998 & 0.696 & 100.0\% & 0.000 \\
+\textbf{Full \texttt{HTTPMulti} (Global Request + Local Field Context)} & 248 & \textbf{0.997} & 0.963 & \textbf{0.997} & \textbf{0.744} & 1.000 & \textbf{0.724} & \textbf{0.0\%} & 0.000 & 0.000 \\
+\quad Global Request Vector Only (\texttt{[0..127]}) & 128 & 0.997 & 0.964 & 0.996 & 0.741 & 1.000 & 0.713 & 0.0\% & 0.000 & 0.000 \\
+\quad Local Field-Aggregation Context Only (\texttt{[128..247]}) & 120 & 0.986 & 0.932 & 0.988 & 0.721 & 0.998 & 0.696 & 100.0\% & 0.000 & 0.000 \\
 \midrule
-\textbf{SecVec Native Multi-Field Scanner (0\% single-site train)} & 128d/fld & 0.904 & -- & 0.896 & -- & 0.952 & -- & \textbf{0.0\%} & \textbf{0.860} \\
+\textbf{SecVec Native Multi-Field Scanner (0\% single-site train)} & 128d/fld & 0.904 & -- & 0.896 & -- & 0.952 & -- & \textbf{0.0\%} & \textbf{0.860} & \textbf{0.852} \\
 \bottomrule
 \end{tabular}%
 }
 \vspace{2pt}
-\par\noindent\scriptsize Note: Panels (A)--(B) retrain identical classifiers from scratch on \texttt{wild\_train} (3-seed means). \textbf{BlkFPR}: false-positive rate on empty space-masked strings; \textbf{C-Rec}: detects original attack $\land$ flips when attributed byte span is deleted $\land$ clears empty string; \textbf{Needle}: recall on 200 long-doc needles (1--54\,KB). Notably, dropping greybox+sketch (\texttt{White-Box Only 100d}) slightly edges raw \texttt{Mac14}/\texttt{Ext-OOD} only by breaking null-input boundary calibration (\texttt{BlkFPR}: 0.0\%$\to$75.8\%, \texttt{C-Rec}: 0.228$\to$0.083). In Panel (C), \textbf{WCP Neut} reports neutral \texttt{GET /x?k=1} false-alert rate when trained on 278 diverse WCP sites (0\% for Global+Local vs.\ 100\% for Local-Only); \textbf{CVE C-Rec} contrasts single-site CVE retraining (envelope shortcut, 0.000) against SecVec's native field scanner (0.860).
+\par\noindent\scriptsize Note: Panels (A)--(B) retrain identical classifiers from scratch on \texttt{wild\_train} (3-seed means over all 1,709 Wild-GitHub attacks). \textbf{Prose}: hard-negative natural-prose FPR; \textbf{BlkFPR}: false alerts on empty space-masked strings; \textbf{WB-SHAP} / \textbf{SecSHAP}: share of exact \texttt{TreeSHAP} attribution mass on all white-box dims vs.\ explicit security concepts (attack primitives, suppressors, encoding/syntax \texttt{[16..39, 60..87]}). $\dagger$ Removing greybox+sketch (\texttt{White-Box Only 100d}) trivially forces 100\% white-box share while breaking null-boundary calibration (\texttt{BlkFPR}: 0.0\%$\to$75.8\%, \texttt{Prose}: 3.3\%$\to$4.7\%, \texttt{C-Rec}: 0.228$\to$0.083); dropping encoding/syntax (\texttt{119d}) raises \texttt{Prose} FPR +60\% relative (3.3\%$\to$5.3\%) and lowers \texttt{WB-SHAP}/\texttt{SecSHAP} ($-$3.4/$-$5.4\,pp) despite a slight unencoded \texttt{Mac14} tick. In Panel (C), \textbf{WCP Neut} reports verified neutral \texttt{GET /x?k=1} alerts when trained on 278 WCP sites (0\% Global+Local vs.\ 100\% Local-Only), and \textbf{CVE C-Rec / JF-Rec} contrast single-site CVE retraining (0.000) against SecVec's native multi-field scanner (0.860 / 0.852).
 \end{table*}

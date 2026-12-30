@@ -361,7 +361,10 @@
         "ins_keep": 0.9981949458483754,
         "c_rec": 0.22795440911817635,
         "blank_fpr": 0.0,
-        "needle_rec": 0.985
+        "needle_rec": 0.985,
+        "prose_fpr": 0.03333333333333333,
+        "wb_shap_share": 0.888558265338415,
+        "sec_concept_shap_share": 0.5625337107464702
       },
       "Whitebox_Only_100d": {
         "dim": 100,
@@ -369,7 +372,10 @@
         "ins_keep": 0.9981938591210114,
         "c_rec": 0.08278344331133773,
         "blank_fpr": 0.758248350329934,
-        "needle_rec": 0.98
+        "needle_rec": 0.98,
+        "prose_fpr": 0.04666666666666667,
+        "wb_shap_share": 1.0000000000000002,
+        "sec_concept_shap_share": 0.5816365233967967
       },
       "wo_AttackPrimitives": {
         "dim": 94,
@@ -377,15 +383,21 @@
         "ins_keep": 0.9981916817359856,
         "c_rec": 0.22675464907018597,
         "blank_fpr": 0.0,
-        "needle_rec": 0.985
+        "needle_rec": 0.985,
+        "prose_fpr": 0.03333333333333333,
+        "wb_shap_share": 0.8677997493965289,
+        "sec_concept_shap_share": 0.1748886441947942
       },
       "wo_PuritySuppressors": {
-        "dim": 111,
-        "del_flip": 0.2326702833031947,
-        "ins_keep": 0.9993972272453285,
-        "c_rec": 0.23155368926214756,
+        "dim": 110,
+        "del_flip": 0.21363910681955342,
+        "ins_keep": 0.995775497887749,
+        "c_rec": 0.21235752849430115,
         "blank_fpr": 0.0,
-        "needle_rec": 0.985
+        "needle_rec": 0.985,
+        "prose_fpr": 0.05333333333333334,
+        "wb_shap_share": 0.83772345122645,
+        "sec_concept_shap_share": 0.2899015221092275
       },
       "wo_EncodingSyntax": {
         "dim": 119,
@@ -393,7 +405,10 @@
         "ins_keep": 0.9981938591210114,
         "c_rec": 0.24775044991001796,
         "blank_fpr": 0.0,
-        "needle_rec": 0.985
+        "needle_rec": 0.985,
+        "prose_fpr": 0.05333333333333334,
+        "wb_shap_share": 0.8553517280641888,
+        "sec_concept_shap_share": 0.5092047892410491
       },
       "OpaqueSketch_Only": {
         "dim": 12,
@@ -401,7 +416,10 @@
         "ins_keep": 0.9158527422990232,
         "c_rec": 0.008998200359928014,
         "blank_fpr": 0.9862027594481105,
-        "needle_rec": 0.8649999999999999
+        "needle_rec": 0.8649999999999999,
+        "prose_fpr": 0.10666666666666667,
+        "wb_shap_share": 0.0,
+        "sec_concept_shap_share": 0.0
       }
     },
     "matryoshka_ablation": {
@@ -411,7 +429,10 @@
         "ins_keep": 0.9981916817359856,
         "c_rec": 0.23035392921415718,
         "blank_fpr": 0.0,
-        "needle_rec": 0.985
+        "needle_rec": 0.985,
+        "prose_fpr": 0.04666666666666667,
+        "wb_shap_share": 0.8712972683799604,
+        "sec_concept_shap_share": 0.1688765299659795
       },
       "PVec4x_256d": {
         "dim": 256,
@@ -419,7 +440,10 @@
         "ins_keep": 0.9987966305655837,
         "c_rec": 0.23035392921415718,
         "blank_fpr": 0.0,
-        "needle_rec": 0.9899999999999999
+        "needle_rec": 0.9899999999999999,
+        "prose_fpr": 0.03333333333333333,
+        "wb_shap_share": 0.826179031245054,
+        "sec_concept_shap_share": 0.5352648668846383
       },
       "PVec2x_128d": {
         "dim": 128,
@@ -427,7 +451,10 @@
         "ins_keep": 0.9981949458483754,
         "c_rec": 0.22795440911817635,
         "blank_fpr": 0.0,
-        "needle_rec": 0.985
+        "needle_rec": 0.985,
+        "prose_fpr": 0.03333333333333333,
+        "wb_shap_share": 0.888558265338415,
+        "sec_concept_shap_share": 0.5625337107464702
       }
     },
     "httpmulti_ablation": {
@@ -509,6 +536,11 @@
           "c_rec_strict": 0.0
         }
       }
+    },
+    "wcp_278site_neutral_fpr": {
+      "Full_248d_Global+Local": 0.0,
+      "Global_Only_128d": 0.0,
+      "Local_Only_120d": 1.0
     }
   },
   "wall_sec": 437.43305468559265,
@@ -709,5 +741,111 @@
         }
       }
     }
-  }
+  },
+  "part1_http_field_attribution": {
+    "FPAD": {
+      "SecVec_Native": {
+        "n": 500,
+        "raw_rec": 0.822,
+        "c_rec_strict": 0.818,
+        "span_hit_rate": 0.812,
+        "span_hit_of_det": 0.9878345498783455,
+        "field_hit_rate": 0.794,
+        "field_hit_of_det": 0.9659367396593674,
+        "jf_rec_span": 0.81,
+        "jf_rec_field": 0.792
+      },
+      "TextCNN_WebSpotter": {
+        "n": 500,
+        "ig_top1_msu_hit": 0.988,
+        "ig_top1_field_hit": 0.992,
+        "jf_rec_span": 0.0,
+        "jf_rec_field": 0.0
+      }
+    },
+    "FPAD-OOD": {
+      "SecVec_Native": {
+        "n": 500,
+        "raw_rec": 0.836,
+        "c_rec_strict": 0.814,
+        "span_hit_rate": 0.82,
+        "span_hit_of_det": 0.9808612440191388,
+        "field_hit_rate": 0.816,
+        "field_hit_of_det": 0.9760765550239234,
+        "jf_rec_span": 0.814,
+        "jf_rec_field": 0.808
+      },
+      "TextCNN_WebSpotter": {
+        "n": 500,
+        "ig_top1_msu_hit": 0.958,
+        "ig_top1_field_hit": 0.962,
+        "jf_rec_span": 0.0,
+        "jf_rec_field": 0.0
+      }
+    },
+    "CVE": {
+      "SecVec_Native": {
+        "n": 500,
+        "raw_rec": 0.912,
+        "c_rec_strict": 0.86,
+        "span_hit_rate": 0.862,
+        "span_hit_of_det": 0.9451754385964912,
+        "field_hit_rate": 0.874,
+        "field_hit_of_det": 0.9583333333333334,
+        "jf_rec_span": 0.852,
+        "jf_rec_field": 0.852
+      },
+      "TextCNN_WebSpotter": {
+        "n": 500,
+        "ig_top1_msu_hit": 0.914,
+        "ig_top1_field_hit": 0.936,
+        "jf_rec_span": 0.0,
+        "jf_rec_field": 0.0
+      }
+    }
+  },
+  "part0_wild_table4_causal": {
+    "TFIDF_LR": {
+      "n_attacks": 1709,
+      "raw_rec": 0.9637214745465185,
+      "del_flip": 0.02185792349726776,
+      "blank_fpr": 1.0,
+      "neutral_alert": true,
+      "c_rec_1span": 0.0
+    },
+    "TextCNN_700": {
+      "n_attacks": 1709,
+      "raw_rec": 0.9777647747220597,
+      "del_flip": 0.019150209455415918,
+      "blank_fpr": 1.0,
+      "neutral_alert": true,
+      "c_rec_1span": 0.0
+    },
+    "FastText_700": {
+      "n_attacks": 1709,
+      "raw_rec": 0.946752486834406,
+      "del_flip": 0.03522867737948084,
+      "blank_fpr": 1.0,
+      "neutral_alert": true,
+      "c_rec_1span": 0.0
+    },
+    "Coraza_CRS4_PL1": {
+      "n_attacks": 1709,
+      "raw_rec": 0.8174370977179637,
+      "del_flip": 0.4931997136721546,
+      "blank_fpr": 0.0,
+      "neutral_alert": false,
+      "c_rec_1span": 0.40315974253949677
+    },
+    "SecVec_Released_128d": {
+      "n_attacks": 1709,
+      "raw_rec": 0.9754242246928028,
+      "del_flip": 0.7174565086982604,
+      "blank_fpr": 0.0,
+      "neutral_alert": false,
+      "c_rec_1span": 0.6998244587478057,
+      "c_rec_multispan": 0.9695728496196606
+    }
+  },
+  "upgrade_wall_sec": 657.4736678600311
 }

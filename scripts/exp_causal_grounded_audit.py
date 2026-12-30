@@ -476,7 +476,7 @@ def run_part1_and_part4(bundles):
         ("Full_128d", all128),
         ("Whitebox_Only_100d", [i for i in all128 if i not in (set(range(40, 60)) | set(range(120, 128)))]),
         ("wo_AttackPrimitives", [i for i in all128 if i not in (set(range(24, 40)) | set(range(64, 76)) | set(range(82, 88)))]),
-        ("wo_PuritySuppressors", [i for i in all128 if i not in (set(range(0, 8)) | set(range(60, 63)) | set(range(76, 82)))]),
+        ("wo_PuritySuppressors", [i for i in all128 if i not in (set(range(0, 8)) | set(range(60, 63)) | set(range(76, 83)))]),
         ("wo_EncodingSyntax", [i for i in all128 if i not in (set(range(16, 24)) | {63})]),
         ("OpaqueSketch_Only", list(range(48, 60))),
         ("PVec_64d", list(range(64))),
