@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
 """
 Programmatically generate all IEEEtran booktabs LaTeX tables directly from verified
-mSecVec/results/exp*.json files.
+mSecVec/results/*.json files.
 
-Evaluation standards enforced (aligned with INTERPRETABILITY/ WebSpotter vs. SecVec protocol):
-  - Strictly excludes MSU-annotation-driven SecVec localization experiments (zero MSU-labeled
-    SecVec localizer, zero localization-level poisoning, zero MSU labeling-overhead sweeps,
-    zero MSU-supervised WAF rule synthesis).
-  - Native 0%-location-supervision comparisons between WebSpotter and SecVec are retained
-    for long-document byte-span localization, causal faithfulness, and shortcut forensics.
-  - Every abbreviated baseline, dataset, and metric is clearly defined in table notes and text.
-  - Main-body tables: Tables I-VI (Interpretability, Payload Detection, HTTP Detection,
-    Detection Label Poisoning, Adversarial Evasion/Twins, White-Box & Context Ablation).
-  - Appendix tables: Tables VII-IX (Pure-CPU Runtime, 173k Shadow Triage, Dataset Statistics).
+Evaluation standards enforced:
+  - Table I showcases SecVec v0.3.8's native single-pass raw interpretability output
+    (direct wire-byte span extraction, CWE/ATT&CK verdict, white-box TopDrivers, built-in
+    counterfactual span verification, benign-suppressor exoneration, and incomplete-capture
+    abstention) with ZERO WebSpotter comparison and ZERO MSU location supervision.
+  - Native 0%-location-supervision comparisons against WebSpotter are retained exclusively
+    for long-document attribution, causal faithfulness, and shortcut forensics.
+  - Main-body tables: Tables I-VII; Appendix tables: Tables VIII-X.
 """
 import glob
 import json
@@ -43,8 +41,92 @@ def write_tex(name, body):
     print(f"  [Table] {p}")
 
 
-def gen_tab1_longdoc_faithfulness():
-    """Table I (Sec III-B): 54 KB Long-Document Needle Localization & Causal Faithfulness."""
+def gen_tab1_native_audit_showcase():
+    """Table I (Sec III-A): Native SecVec v0.3.8 Raw Output Interpretability Showcase (10 Real Samples)."""
+    audit = json.load(open(os.path.join(RES_DIR, "native_explainability_audit.json")))
+    agg = audit["aggregate_all"]
+    agg_h = audit["aggregate_http"]
+
+    # Every row below is verbatim from results/native_explainability_audit.json (8 unseen attacks)
+    # and results/exp2_whitebox_cases.json (2 non-attack contrast cases: benign exoneration & abstention).
+    body = r"""
+\begin{table*}[t]
+\centering
+\caption{Native single-pass interpretability output of \textbf{SecVec v0.3.8} across eight unseen real-world attacks (spanning eight CWE families and four HTTP carriers/containers) plus two non-attack contrast cases (benign exoneration and incomplete-capture abstention). All highlighted byte spans, field metadata, white-box \texttt{TopDrivers}, and counterfactual checks are emitted directly by SecVec's native Go engine with \textbf{0\% location supervision}.}
+\label{tab:native_showcase}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{1.95cm} >{\raggedright\arraybackslash}p{7.65cm} >{\raggedright\arraybackslash}p{2.55cm} >{\raggedright\arraybackslash}p{5.20cm} @{}}
+\toprule
+\multicolumn{4}{@{}l@{}}{\parbox{\textwidth}{\scriptsize\textbf{Key:}\; \hlspan{Emitted Malicious Span}~(\texttt{raw[start:end]}) \;$\cdot$\; \hlbenign{Exonerated Code}~(suppressors) \;$\cdot$\; \hlrev{Truncated Tail}~(\texttt{REVIEW}) \;$\cdot$\; \textbf{CF}: \texttt{value\_without\_span}}} \\
+\midrule
+\textbf{Source \& Verdict} & \textbf{Raw HTTP Wire Input with SecVec's Directly Emitted Span} & \textbf{Native \emph{Where}} & \textbf{Native \emph{Why} (\texttt{top\_drivers} \& Counterfactual)} \\
+\midrule
+\rowcolor{secrowbg}\multicolumn{4}{@{}l@{}}{\textbf{Part A: Native Malicious Payload Attribution (Direct Wire-Byte Span + White-Box Causal Drivers + Built-In Counterfactual Proof)}} \\
+\midrule
+\textbf{AtkSQLi}\newline{\tiny CWE-89 $\cdot$ T1190}\newline{\tiny\textcolor{ctxgray}{CVE-2022-32028}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{GET /tienda1/admin/manage\_user.php?id=}\newline\hlspan{-1\%20union\%20select\%201,md5(999999999),3,4,5--+}} &
+\texttt{query} (value)\newline\texttt{[38,85)/118\,B}\newline\texttt{layers:1 (dec)}\newline\texttt{sql\_union\_core} &
+\texttt{multi\_prim\_confirm} (0.74, +1.99); \texttt{prim\_sql\_dml} (1.00, +1.25); \texttt{sub\_sqli\_union\_stack} (0.92, +1.18).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\addlinespace[1.5pt]
+\textbf{AtkXSS}\newline{\tiny CWE-79 $\cdot$ T1059.007}\newline{\tiny\textcolor{ctxgray}{CVE-2023-4173}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{GET /tienda1/classified/}\newline\hlspan{\%22\%3E\%3Cimg\%20src\%3Da\%20onerror\%3D}\newline\hlspan{alert('document.domain')\%3E}\textcolor{ctxgray}{/search?id=1\&category=1}} &
+\texttt{path} (segment)\newline\texttt{[24,86)/142\,B}\newline\texttt{layers:1 (dec)}\newline\texttt{xss\_breakout} &
+\texttt{multi\_prim\_confirm} (0.67, +1.79); \texttt{prim\_xss\_tag\_dom} (1.00, +1.66); \texttt{sub\_xss\_breakout} (1.00, +1.37).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\addlinespace[1.5pt]
+\textbf{AtkPathTrav}\newline{\tiny CWE-22 $\cdot$ T1083}\newline{\tiny\textcolor{ctxgray}{CVE-2023-25573}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{POST /tienda1/api/jmeter/download/files \textbar{} JSON:}\newline\textcolor{ctxgray}{\{"reportId":"Nc2e","bodyFiles":[\{"id":"5lU",}\newline\textcolor{ctxgray}{"name":"}\hlspan{/etc/passwd}\textcolor{ctxgray}{"\}]\}} } &
+\texttt{body} (\texttt{json})\newline\texttt{[176,187)/191\,B}\newline\texttt{layers:0 (raw)}\newline\texttt{path\_sens\_file} &
+\texttt{multi\_prim\_confirm} (0.76, +2.05); \texttt{prim\_sensitive\_path} (1.00, +1.28); \texttt{short\_probe\_risk} (0.90, +1.11).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\addlinespace[1.5pt]
+\textbf{AtkCMDi}\newline{\tiny CWE-78 $\cdot$ T1059}\newline{\tiny\textcolor{ctxgray}{CVE-2022-40881}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{POST /tienda1/network\_test.php \textbar{} Form Body:}\newline\textcolor{ctxgray}{host=}\hlspan{\%0acat\$\{IFS\}/etc/passwd\%0a}\textcolor{ctxgray}{\&command=ping}} &
+\texttt{body} (\texttt{form})\newline\texttt{[137,163)/176\,B}\newline\texttt{layers:1}\newline\texttt{cmd\_shell\_exec} &
+\texttt{multi\_prim\_confirm} (0.67, +1.69); \texttt{sub\_cmdi\_unix} (0.92, +1.36); \texttt{prim\_cmd\_bin\_os} (1.00, +1.24).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\addlinespace[1.5pt]
+\textbf{AtkWebShell}\newline{\tiny CWE-94 $\cdot$ T1505.003}\newline{\tiny\textcolor{ctxgray}{CVE-2022-0346}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{GET /?id=3\&p=1\&xsg-provider=}\newline\hlspan{data:\%2F\%2Ftext\%2Fhtml,\%3C\%3Fphp\%20echo\%20}\newline\hlspan{md5(\%22CVE-2022-0346\%22);\%20\%2F\%2F}\textcolor{ctxgray}{\&xsg-format=yyy\ldots}} &
+\texttt{query} (value)\newline\texttt{[28,104)/176\,B}\newline\texttt{layers:1}\newline\texttt{webshell\_php} &
+\texttt{multi\_prim\_confirm} (0.67, +1.64); \texttt{prim\_webshell\_code} (1.00, +1.00); \texttt{token\_switch\_rate} (0.77, +0.75).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\addlinespace[1.5pt]
+\textbf{AtkSSRF}\newline{\tiny CWE-918 $\cdot$ T1090}\newline{\tiny\textcolor{ctxgray}{CVE-2023-1177}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{POST /ajax-api/2.0/mlflow/model-versions/create \textbar{} JSON:}\newline\textcolor{ctxgray}{\{"name":"2h8A6Bj0LtELQM5igWuOrYqVNke",}\newline\textcolor{ctxgray}{"source":"}\hlspan{file:///etc/}\textcolor{ctxgray}{"\}}} &
+\texttt{body} (\texttt{json})\newline\texttt{[180,192)/194\,B}\newline\texttt{layers:0 (raw)}\newline\texttt{path\_sens\_file} &
+\texttt{multi\_prim\_confirm} (0.76, +1.97); \texttt{prim\_ssrf\_net\_scheme} (0.92, +1.30); \texttt{prim\_sensitive\_path} (0.92, +0.91).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.000} \\
+\addlinespace[1.5pt]
+\textbf{AtkJNDI}\newline{\tiny CWE-917 $\cdot$ T1190}\newline{\tiny\textcolor{ctxgray}{WCP:log4shell\#8701}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{GET /?p=}\hlspan{\%24\%7Bjndi\%3Adns\%3A/fake.domain/asds\%7D}\newline\textcolor{ctxgray}{HTTP/1.1 \textbar{} Host: bench.example.test \textbar{} User-Agent: Mozilla\ldots}} &
+\texttt{query} (value)\newline\texttt{[8,47)/212\,B}\newline\texttt{layers:1 (dec)}\newline\texttt{jndi\_lookup} &
+\texttt{multi\_prim\_confirm} (0.64, +1.70); \texttt{prim\_template\_expr} (0.92, +1.40); \texttt{sub\_jndi\_lookup} (0.92, +1.16).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\addlinespace[1.5pt]
+\textbf{AtkSSTI}\newline{\tiny CWE-1336 $\cdot$ T1190}\newline{\tiny\textcolor{ctxgray}{WCP:ssti\#11506}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{POST / HTTP/1.1 \textbar{} Host: bench.example.test \textbar{} Form Body:}\newline\textcolor{ctxgray}{p=}\hlspan{\%7B\%7Bconstructor.constructor}\newline\hlspan{\%28prompt\%601\%60\%29\%28\%29\%7D\%7D}} &
+\texttt{body} (\texttt{form})\newline\texttt{[242,302)/302\,B}\newline\texttt{layers:1}\newline\texttt{ssti\_expr} &
+\texttt{sub\_ssti\_engine} (0.92, +1.68); \texttt{multi\_prim\_confirm} (0.64, +1.62); \texttt{prim\_template\_expr} (0.92, +1.35).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\midrule
+\rowcolor{secrowbg}\multicolumn{4}{@{}l@{}}{\textbf{Part B: Native Non-Attack Transparency (White-Box Benign Exoneration \& Coverage-Aware Safe Abstention)}} \\
+\midrule
+\textbf{BenignCodeJS}\newline{\tiny\textcolor{benignfg}{\textbf{ALLOW}} $\cdot$ T0}\newline{\tiny\textcolor{ctxgray}{Wild-GH \#1374}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{POST /api/v1/migrations/validate \textbar{} Body:}\newline\hlbenign{CREATE TABLE IF NOT EXISTS tenant\_events\_44}\newline\hlbenign{(event\_id BIGSERIAL, select\_mode VARCHAR(32)\ldots)}} &
+\texttt{body} (text)\newline\texttt{alert: false}\newline\texttt{risk: 0.0009}\newline\texttt{proto: 0.972} &
+\texttt{suppress\_source\_code} (0.96, +1.76); \texttt{suppress\_minified\_js} (0.89, +1.40); \texttt{multi\_prim\_confirm}=0.00.\newline\textbf{Exoneration:} SQL tokens vetoed by suppressors \\
+\addlinespace[1.5pt]
+\textbf{Incomplete}\newline{\tiny\textcolor{revfg}{\textbf{REVIEW}} $\cdot$ Abstain}\newline{\tiny\textcolor{ctxgray}{Truncated HTTP}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{POST /api/v1/upload \textbar{} Transfer-Encoding: chunked \textbar{} Body:}\newline\textcolor{ctxgray}{10\textbackslash r\textbackslash n q=search\_term\&}\hlrev{fi [EOF truncated]}} &
+\texttt{complete:false}\newline\texttt{issues: 32}\newline\texttt{uncert: 15}\newline\texttt{proto\_anom: T} &
+Native coverage contract flags partial wire capture and routes to \texttt{REVIEW} rather than issuing a blind \texttt{ALLOW}/\texttt{BLOCK}. \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize \textbf{Full-Corpus Generalization (Fig.~\ref{fig:native_corpus}):} Auditing all \textbf{""" + f"{agg['native_alerts']:,}" + r"""} native SecVec alerts across all five full attack corpora (""" + f"{agg['total_attacks']:,}" + r""" attacks: Wild-GitHub, Zero-Day CVE, FPAD, FPAD-OOD, and WCP 20k) confirms that the structured output above holds systematically at scale: \textbf{""" + f"{agg['span_emitted_rate']*100:.1f}\\%" + r"""} directly emit wire/byte-exact spans (median 55--76\,B, or 20.8\%--27.1\% of full HTTP wire bytes), \textbf{""" + f"{agg['wb_top3_share_mean']*100:.1f}\\%" + r"""} of top-3 drivers are explicit white-box coordinates (\textbf{100.0\%} white-box Top-1 across all """ + f"{agg['native_alerts']:,}" + r""" alerts), \textbf{""" + f"{agg['cf_driver_verified_rate']*100:.1f}\\%" + r"""} carry built-in counterfactual operator-chain drops (96.3\% on zero-day CVEs), and \textbf{""" + f"{agg['cf_verdict_flip_rate']*100:.1f}\\%" + r"""} flip to benign upon masking SecVec's natively emitted span (\textbf{""" + f"{agg_h['cf_verdict_flip_rate']*100:.1f}\\%" + r"""} across all """ + f"{agg_h['native_alerts']:,}" + r""" HTTP alerts).}
+\end{table*}
+"""
+    write_tex("tab1_native_audit_showcase", body)
+
+
+def gen_tab2_longdoc_faithfulness():
+    """Table II (Sec III-C): 54 KB Long-Document Needle Localization & Causal Faithfulness."""
     d2 = json.load(open(os.path.join(RES_DIR, "exp2_explainability.json")))
     n200 = d2["part_b_longdoc_wild"]["needles_200"]
     wf = d2["part_b_longdoc_wild"]["wild_faithfulness"]
@@ -83,11 +165,11 @@ def gen_tab1_longdoc_faithfulness():
         r"\par\noindent\scriptsize Note: WebSpotter denotes its character-level TextCNN detector paired with Integrated Gradients (IG; \texttt{max\_len}=700) on Wild-GitHub and its full HTTP localization pipeline on FPAD, FPAD-OOD, and CVE. SecVec uses its native released detector and evidence spans with 0\% location supervision. \textbf{IoU}: byte-span Intersection over Union; \textbf{DelFlip}: fraction of alerts flipped to benign when attributed evidence is removed; \textbf{InsKeep}: fraction of alerts retained when only attributed evidence is preserved.",
         r"\end{table*}",
     ]
-    write_tex("tab1_longdoc_faithfulness", "\n".join(lines))
+    write_tex("tab2_longdoc_faithfulness", "\n".join(lines))
 
 
-def gen_tab2_wild_detection():
-    """Table II (Sec IV-A): Offline Payload Detection, Hard-Negative Genre FPR, External-OOD & L5FO."""
+def gen_tab3_wild_detection():
+    """Table III (Sec IV-A): Offline Payload Detection, Hard-Negative Genre FPR, External-OOD & L5FO."""
     d1 = json.load(open(os.path.join(RES_DIR, "exp1_offline_detection.json")))
     wh = d1["part_a_wild"]["wild_holdout"]
     ext = d1["part_a_wild"]["external_ood"]
@@ -149,11 +231,11 @@ def gen_tab2_wild_detection():
         r"\par\noindent\scriptsize Note: \textbf{Pre/Rec/FPR}: precision, recall, and false-positive rate; \textbf{Mac14}: 14-class CWE attack Macro-F1 (omitted for Coraza CRS v4, which is a binary rule engine). Hard-negative benign genres: \textbf{MinJS} (minified JavaScript), \textbf{Code} (source code), \textbf{Struct} (JSON/XML/YAML configs), \textbf{Tech} (technical articles), \textbf{Prose} (natural prose). \textbf{Open-Set L5FO} excludes five CWE families (\texttt{SSTI}, \texttt{SSRF}, \texttt{XXE}, \texttt{WebShell}, \texttt{Deserialization}) from training; all learned models, including SecVec (\texttt{PVec2x}), are retrained strictly on the remaining nine families. On the 34-sample HackSkills/PATT probe set, SecVec achieves 1.000 F1 vs.\ 0.909 (TF-IDF + LR) and 0.868 (TextCNN and FastText).",
         r"\end{table*}",
     ])
-    write_tex("tab2_wild_detection", "\n".join(lines))
+    write_tex("tab3_wild_detection", "\n".join(lines))
 
 
-def gen_tab3_http_detection():
-    """Table III (Sec IV-B): Multi-Field HTTP Request Detection (WCP 20k, FPAD, FPAD-OOD, CVE)."""
+def gen_tab4_http_detection():
+    """Table IV (Sec IV-B): Multi-Field HTTP Request Detection (WCP 20k, FPAD, FPAD-OOD, CVE)."""
     d1 = json.load(open(os.path.join(RES_DIR, "exp1_offline_detection.json")))
     d4 = json.load(open(os.path.join(RES_DIR, "exp4_online_monitoring.json")))
     ind = d1["part_b_http"]["in_domain"]
@@ -225,11 +307,11 @@ def gen_tab3_http_detection():
         r"\par\noindent\scriptsize Note: \textbf{FPAD-OOD} and \textbf{CVE} test sets contain attack requests only, so FPR is omitted for those columns. For in-domain benchmarks (FPAD, FPAD-OOD, CVE), all learned detectors---TF-IDF + LR, TextCNN (WebSpotter's request classifier), and SecVec (\texttt{HTTPMulti})---are trained on the corresponding training split. For cross-site WCP 20k (10,000 benign requests across 556 real websites + 10,000 attacks), FPAD-trained TF-IDF + LR and TextCNN are evaluated without retraining alongside rule-based Coraza CRS v4 (PL1) and SecVec's native released HTTP detector.",
         r"\end{table*}",
     ])
-    write_tex("tab3_http_detection", "\n".join(lines))
+    write_tex("tab4_http_detection", "\n".join(lines))
 
 
-def gen_tab4_poisoning():
-    """Table IV (Sec V-A): Detection-Level Label Poisoning Robustness (0% to 20%; 0% MSU labels)."""
+def gen_tab5_poisoning():
+    """Table V (Sec V-A): Detection-Level Label Poisoning Robustness (0% to 20%; 0% MSU labels)."""
     d3 = json.load(open(os.path.join(RES_DIR, "exp3_robustness.json")))
     pa = d3["part_a_detection_poisoning"]
     ratios = ["0.0", "0.01", "0.05", "0.1", "0.2"]
@@ -270,11 +352,11 @@ def gen_tab4_poisoning():
         r"\par\noindent\scriptsize Note: All detectors are trained from scratch on identically corrupted training splits (128d \texttt{PVec2x} for Wild-GitHub; 248d \texttt{HTTPMulti} for FPAD/FPAD-OOD). At 20\% label corruption on Wild-GitHub, SecVec loses 1.2\,pp F1 (FPR 1.34\%) compared to 2.8\,pp for TF-IDF + LR (FPR 4.75\%) and 4.1\,pp for TextCNN (FPR 1.84\%). On FPAD, SecVec maintains a constant 0.18\% FPR from 0\% to 20\% poisoning, whereas TF-IDF + LR FPR rises from 0.00\% to 0.84\%.",
         r"\end{table*}",
     ]
-    write_tex("tab4_poisoning", "\n".join(lines))
+    write_tex("tab5_poisoning", "\n".join(lines))
 
 
-def gen_tab5_evasion_twins():
-    """Table V (Sec V-B): 7-Transform Adversarial Obfuscation & Syntax/Protocol Twins."""
+def gen_tab6_evasion_twins():
+    """Table VI (Sec V-B): 7-Transform Adversarial Obfuscation & Syntax/Protocol Twins."""
     d3 = json.load(open(os.path.join(RES_DIR, "exp3_robustness.json")))
     ev = d3["part_c_evasion_twins"]["evasion_suite"]
     tw = d3["part_c_evasion_twins"]["protocol_twins"]
@@ -322,11 +404,11 @@ def gen_tab5_evasion_twins():
         r"\par\noindent\scriptsize Note: Transform abbreviations: \textbf{Orig} (unmodified), \textbf{2xURL}/\textbf{3xURL} (double/triple URL encoding), \textbf{B64-JSON} (Base64 payload inside JSON), \textbf{JSON-Uni} (JSON Unicode \texttt{\textbackslash uXXXX} escapes), \textbf{SynSplit} (SQL/XSS syntax splitting), \textbf{Ghost16} (UTF-16 byte narrowing), \textbf{SOAP} (XML CDATA wrapping), and \textbf{Mean-7} (mean recall over the seven obfuscations). TextCNN uses the Wild-GitHub payload-domain checkpoint; SecVec uses its native released detector. \textbf{TPR/FPR}: true/false positive rates on 22 active injections paired with 18 benign syntax twins.",
         r"\end{table*}",
     ])
-    write_tex("tab5_evasion_twins", "\n".join(lines))
+    write_tex("tab6_evasion_twins", "\n".join(lines))
 
 
-def gen_tab6_ablation():
-    """Table VI (Sec VI): MSU-Free White-Box Feature-Space, Matryoshka Prefix & HTTPMulti Context Ablation."""
+def gen_tab7_ablation():
+    """Table VII (Sec VI): MSU-Free White-Box Feature-Space, Matryoshka Prefix & HTTPMulti Context Ablation."""
     d5 = json.load(open(os.path.join(RES_DIR, "exp5_ablation.json")))
     wp = d5["whitebox_payload_ablation"]
     hm = d5["httpmulti_ablation"]
@@ -404,11 +486,11 @@ def gen_tab6_ablation():
         r"\par\noindent\scriptsize Note: Unlike Table~\ref{tab:wild_detection} (which evaluates the shipped release detector on Wild-GitHub and External-OOD), Panels (A)--(B) retrain identical classifiers from scratch on \texttt{wild\_train} for every feature subset so all deltas are strictly unconfounded. \textbf{WB\%}: share of explicitly named white-box dimensions; \textbf{Mac}: multi-class attack Macro-F1; \textbf{OOD}: FPAD-OOD.",
         r"\end{table*}",
     ])
-    write_tex("tab6_ablation", "\n".join(lines))
+    write_tex("tab7_ablation", "\n".join(lines))
 
 
-def gen_tab7_online_perf():
-    """Table VII (Appendix A): Pure-CPU Latency, Throughput, and Memory/GC Resource Overhead."""
+def gen_tab8_online_perf():
+    """Table VIII (Appendix A): Pure-CPU Latency, Throughput, and Memory/GC Resource Overhead."""
     d4 = json.load(open(os.path.join(RES_DIR, "exp4_online_monitoring.json")))
     sv = d4["secvec_http_single"]
     sp = d4["secvec_payload_single"]
@@ -472,11 +554,11 @@ def gen_tab7_online_perf():
         r"\par\noindent\scriptsize Note: \textbf{CGO} invokes SecVec's C-compiled \texttt{minirehs} scanner from Go; \textbf{Pure-Go} uses the portable Go backend (100.0\% decision parity on WCP 20k and Wild-GitHub). \textbf{Bi-LSTM} is a character-level bidirectional LSTM reference (\texttt{max\_len}=700); \textbf{Nomic-137M (1 MSU)} is the single-MSU encoding latency of \texttt{nomic-embed-text-v1.5}; \textbf{WebSpotter (IG-50)} is 50-step Integrated Gradients attribution on TextCNN. \textbf{QPS}: requests/sec; \textbf{Mbps}: input throughput; \textbf{Allocs/Req} \& \textbf{B/Req}: Go heap allocations and bytes per request (Go engines only).",
         r"\end{table*}",
     ])
-    write_tex("tab7_online_perf", "\n".join(lines))
+    write_tex("tab8_online_perf", "\n".join(lines))
 
 
-def gen_tab8_wcp_shadow():
-    """Table VIII (Appendix B): Large-Scale WCP Production Shadow Deployment (173,924 Requests)."""
+def gen_tab9_wcp_shadow():
+    """Table IX (Appendix B): Large-Scale WCP Production Shadow Deployment (173,924 Requests)."""
     d4 = json.load(open(os.path.join(RES_DIR, "exp4_online_monitoring.json")))
     ws = d4["wcp_shadow"]
     s173 = ws["wcp_173k_summary"]
@@ -526,13 +608,13 @@ def gen_tab8_wcp_shadow():
         r"\par\noindent\scriptsize $\star$ \texttt{BLOCK} denotes \texttt{WOULD\_BLOCK} in non-intrusive shadow mode: SecVec emits 0 / 100,000 false \texttt{WOULD\_BLOCK} verdicts while routing 304 ambiguous or incomplete benign captures to \texttt{REVIEW}.",
         r"\end{table}",
     ])
-    write_tex("tab8_wcp_shadow", "\n".join(lines))
+    write_tex("tab9_wcp_shadow", "\n".join(lines))
 
 
-def gen_tab9_datasets():
-    """Table IX (Appendix C): Evaluation Dataset Statistics."""
+def gen_tab10_datasets():
+    """Table X (Appendix C): Evaluation Dataset Statistics."""
     lines = [
-        r"\begin{table}[t]",
+        r"\begin{table}[h!t]",
         r"\centering",
         r"\caption{Summary of all 10 evaluation datasets used across the benchmark suite.}",
         r"\label{tab:datasets}",
@@ -560,22 +642,23 @@ def gen_tab9_datasets():
         r"}",
         r"\end{table}",
     ]
-    write_tex("tab9_datasets", "\n".join(lines))
+    write_tex("tab10_datasets", "\n".join(lines))
 
 
 def main():
     for old in glob.glob(os.path.join(TAB_DIR, "*.tex")):
         os.remove(old)
     print("Generating top-conference mSecVec LaTeX tables...")
-    gen_tab1_longdoc_faithfulness()
-    gen_tab2_wild_detection()
-    gen_tab3_http_detection()
-    gen_tab4_poisoning()
-    gen_tab5_evasion_twins()
-    gen_tab6_ablation()
-    gen_tab7_online_perf()
-    gen_tab8_wcp_shadow()
-    gen_tab9_datasets()
+    gen_tab1_native_audit_showcase()
+    gen_tab2_longdoc_faithfulness()
+    gen_tab3_wild_detection()
+    gen_tab4_http_detection()
+    gen_tab5_poisoning()
+    gen_tab6_evasion_twins()
+    gen_tab7_ablation()
+    gen_tab8_online_perf()
+    gen_tab9_wcp_shadow()
+    gen_tab10_datasets()
     print("[DONE] Tables generated in", TAB_DIR)
 
 

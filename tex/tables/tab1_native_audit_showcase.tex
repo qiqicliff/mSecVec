@@ -1,0 +1,71 @@
+\begin{table*}[t]
+\centering
+\caption{Native single-pass interpretability output of \textbf{SecVec v0.3.8} across eight unseen real-world attacks (spanning eight CWE families and four HTTP carriers/containers) plus two non-attack contrast cases (benign exoneration and incomplete-capture abstention). All highlighted byte spans, field metadata, white-box \texttt{TopDrivers}, and counterfactual checks are emitted directly by SecVec's native Go engine with \textbf{0\% location supervision}.}
+\label{tab:native_showcase}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{1.95cm} >{\raggedright\arraybackslash}p{7.65cm} >{\raggedright\arraybackslash}p{2.55cm} >{\raggedright\arraybackslash}p{5.20cm} @{}}
+\toprule
+\multicolumn{4}{@{}l@{}}{\parbox{\textwidth}{\scriptsize\textbf{Key:}\; \hlspan{Emitted Malicious Span}~(\texttt{raw[start:end]}) \;$\cdot$\; \hlbenign{Exonerated Code}~(suppressors) \;$\cdot$\; \hlrev{Truncated Tail}~(\texttt{REVIEW}) \;$\cdot$\; \textbf{CF}: \texttt{value\_without\_span}}} \\
+\midrule
+\textbf{Source \& Verdict} & \textbf{Raw HTTP Wire Input with SecVec's Directly Emitted Span} & \textbf{Native \emph{Where}} & \textbf{Native \emph{Why} (\texttt{top\_drivers} \& Counterfactual)} \\
+\midrule
+\rowcolor{secrowbg}\multicolumn{4}{@{}l@{}}{\textbf{Part A: Native Malicious Payload Attribution (Direct Wire-Byte Span + White-Box Causal Drivers + Built-In Counterfactual Proof)}} \\
+\midrule
+\textbf{AtkSQLi}\newline{\tiny CWE-89 $\cdot$ T1190}\newline{\tiny\textcolor{ctxgray}{CVE-2022-32028}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{GET /tienda1/admin/manage\_user.php?id=}\newline\hlspan{-1\%20union\%20select\%201,md5(999999999),3,4,5--+}} &
+\texttt{query} (value)\newline\texttt{[38,85)/118\,B}\newline\texttt{layers:1 (dec)}\newline\texttt{sql\_union\_core} &
+\texttt{multi\_prim\_confirm} (0.74, +1.99); \texttt{prim\_sql\_dml} (1.00, +1.25); \texttt{sub\_sqli\_union\_stack} (0.92, +1.18).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\addlinespace[1.5pt]
+\textbf{AtkXSS}\newline{\tiny CWE-79 $\cdot$ T1059.007}\newline{\tiny\textcolor{ctxgray}{CVE-2023-4173}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{GET /tienda1/classified/}\newline\hlspan{\%22\%3E\%3Cimg\%20src\%3Da\%20onerror\%3D}\newline\hlspan{alert('document.domain')\%3E}\textcolor{ctxgray}{/search?id=1\&category=1}} &
+\texttt{path} (segment)\newline\texttt{[24,86)/142\,B}\newline\texttt{layers:1 (dec)}\newline\texttt{xss\_breakout} &
+\texttt{multi\_prim\_confirm} (0.67, +1.79); \texttt{prim\_xss\_tag\_dom} (1.00, +1.66); \texttt{sub\_xss\_breakout} (1.00, +1.37).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\addlinespace[1.5pt]
+\textbf{AtkPathTrav}\newline{\tiny CWE-22 $\cdot$ T1083}\newline{\tiny\textcolor{ctxgray}{CVE-2023-25573}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{POST /tienda1/api/jmeter/download/files \textbar{} JSON:}\newline\textcolor{ctxgray}{\{"reportId":"Nc2e","bodyFiles":[\{"id":"5lU",}\newline\textcolor{ctxgray}{"name":"}\hlspan{/etc/passwd}\textcolor{ctxgray}{"\}]\}} } &
+\texttt{body} (\texttt{json})\newline\texttt{[176,187)/191\,B}\newline\texttt{layers:0 (raw)}\newline\texttt{path\_sens\_file} &
+\texttt{multi\_prim\_confirm} (0.76, +2.05); \texttt{prim\_sensitive\_path} (1.00, +1.28); \texttt{short\_probe\_risk} (0.90, +1.11).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\addlinespace[1.5pt]
+\textbf{AtkCMDi}\newline{\tiny CWE-78 $\cdot$ T1059}\newline{\tiny\textcolor{ctxgray}{CVE-2022-40881}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{POST /tienda1/network\_test.php \textbar{} Form Body:}\newline\textcolor{ctxgray}{host=}\hlspan{\%0acat\$\{IFS\}/etc/passwd\%0a}\textcolor{ctxgray}{\&command=ping}} &
+\texttt{body} (\texttt{form})\newline\texttt{[137,163)/176\,B}\newline\texttt{layers:1}\newline\texttt{cmd\_shell\_exec} &
+\texttt{multi\_prim\_confirm} (0.67, +1.69); \texttt{sub\_cmdi\_unix} (0.92, +1.36); \texttt{prim\_cmd\_bin\_os} (1.00, +1.24).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\addlinespace[1.5pt]
+\textbf{AtkWebShell}\newline{\tiny CWE-94 $\cdot$ T1505.003}\newline{\tiny\textcolor{ctxgray}{CVE-2022-0346}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{GET /?id=3\&p=1\&xsg-provider=}\newline\hlspan{data:\%2F\%2Ftext\%2Fhtml,\%3C\%3Fphp\%20echo\%20}\newline\hlspan{md5(\%22CVE-2022-0346\%22);\%20\%2F\%2F}\textcolor{ctxgray}{\&xsg-format=yyy\ldots}} &
+\texttt{query} (value)\newline\texttt{[28,104)/176\,B}\newline\texttt{layers:1}\newline\texttt{webshell\_php} &
+\texttt{multi\_prim\_confirm} (0.67, +1.64); \texttt{prim\_webshell\_code} (1.00, +1.00); \texttt{token\_switch\_rate} (0.77, +0.75).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\addlinespace[1.5pt]
+\textbf{AtkSSRF}\newline{\tiny CWE-918 $\cdot$ T1090}\newline{\tiny\textcolor{ctxgray}{CVE-2023-1177}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{POST /ajax-api/2.0/mlflow/model-versions/create \textbar{} JSON:}\newline\textcolor{ctxgray}{\{"name":"2h8A6Bj0LtELQM5igWuOrYqVNke",}\newline\textcolor{ctxgray}{"source":"}\hlspan{file:///etc/}\textcolor{ctxgray}{"\}}} &
+\texttt{body} (\texttt{json})\newline\texttt{[180,192)/194\,B}\newline\texttt{layers:0 (raw)}\newline\texttt{path\_sens\_file} &
+\texttt{multi\_prim\_confirm} (0.76, +1.97); \texttt{prim\_ssrf\_net\_scheme} (0.92, +1.30); \texttt{prim\_sensitive\_path} (0.92, +0.91).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.000} \\
+\addlinespace[1.5pt]
+\textbf{AtkJNDI}\newline{\tiny CWE-917 $\cdot$ T1190}\newline{\tiny\textcolor{ctxgray}{WCP:log4shell\#8701}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{GET /?p=}\hlspan{\%24\%7Bjndi\%3Adns\%3A/fake.domain/asds\%7D}\newline\textcolor{ctxgray}{HTTP/1.1 \textbar{} Host: bench.example.test \textbar{} User-Agent: Mozilla\ldots}} &
+\texttt{query} (value)\newline\texttt{[8,47)/212\,B}\newline\texttt{layers:1 (dec)}\newline\texttt{jndi\_lookup} &
+\texttt{multi\_prim\_confirm} (0.64, +1.70); \texttt{prim\_template\_expr} (0.92, +1.40); \texttt{sub\_jndi\_lookup} (0.92, +1.16).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\addlinespace[1.5pt]
+\textbf{AtkSSTI}\newline{\tiny CWE-1336 $\cdot$ T1190}\newline{\tiny\textcolor{ctxgray}{WCP:ssti\#11506}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{POST / HTTP/1.1 \textbar{} Host: bench.example.test \textbar{} Form Body:}\newline\textcolor{ctxgray}{p=}\hlspan{\%7B\%7Bconstructor.constructor}\newline\hlspan{\%28prompt\%601\%60\%29\%28\%29\%7D\%7D}} &
+\texttt{body} (\texttt{form})\newline\texttt{[242,302)/302\,B}\newline\texttt{layers:1}\newline\texttt{ssti\_expr} &
+\texttt{sub\_ssti\_engine} (0.92, +1.68); \texttt{multi\_prim\_confirm} (0.64, +1.62); \texttt{prim\_template\_expr} (0.92, +1.35).\newline\textbf{CF:} \texttt{drv$\to$0.00}; risk \texttt{1.00$\to$0.001} \\
+\midrule
+\rowcolor{secrowbg}\multicolumn{4}{@{}l@{}}{\textbf{Part B: Native Non-Attack Transparency (White-Box Benign Exoneration \& Coverage-Aware Safe Abstention)}} \\
+\midrule
+\textbf{BenignCodeJS}\newline{\tiny\textcolor{benignfg}{\textbf{ALLOW}} $\cdot$ T0}\newline{\tiny\textcolor{ctxgray}{Wild-GH \#1374}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{POST /api/v1/migrations/validate \textbar{} Body:}\newline\hlbenign{CREATE TABLE IF NOT EXISTS tenant\_events\_44}\newline\hlbenign{(event\_id BIGSERIAL, select\_mode VARCHAR(32)\ldots)}} &
+\texttt{body} (text)\newline\texttt{alert: false}\newline\texttt{risk: 0.0009}\newline\texttt{proto: 0.972} &
+\texttt{suppress\_source\_code} (0.96, +1.76); \texttt{suppress\_minified\_js} (0.89, +1.40); \texttt{multi\_prim\_confirm}=0.00.\newline\textbf{Exoneration:} SQL tokens vetoed by suppressors \\
+\addlinespace[1.5pt]
+\textbf{Incomplete}\newline{\tiny\textcolor{revfg}{\textbf{REVIEW}} $\cdot$ Abstain}\newline{\tiny\textcolor{ctxgray}{Truncated HTTP}} &
+{\fontsize{6.2}{7.6}\selectfont\ttfamily\textcolor{ctxgray}{POST /api/v1/upload \textbar{} Transfer-Encoding: chunked \textbar{} Body:}\newline\textcolor{ctxgray}{10\textbackslash r\textbackslash n q=search\_term\&}\hlrev{fi [EOF truncated]}} &
+\texttt{complete:false}\newline\texttt{issues: 32}\newline\texttt{uncert: 15}\newline\texttt{proto\_anom: T} &
+Native coverage contract flags partial wire capture and routes to \texttt{REVIEW} rather than issuing a blind \texttt{ALLOW}/\texttt{BLOCK}. \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize \textbf{Full-Corpus Generalization (Fig.~\ref{fig:native_corpus}):} Auditing all \textbf{45,966} native SecVec alerts across all five full attack corpora (52,746 attacks: Wild-GitHub, Zero-Day CVE, FPAD, FPAD-OOD, and WCP 20k) confirms that the structured output above holds systematically at scale: \textbf{99.3\%} directly emit wire/byte-exact spans (median 55--76\,B, or 20.8\%--27.1\% of full HTTP wire bytes), \textbf{100.0\%} of top-3 drivers are explicit white-box coordinates (\textbf{100.0\%} white-box Top-1 across all 45,966 alerts), \textbf{84.9\%} carry built-in counterfactual operator-chain drops (96.3\% on zero-day CVEs), and \textbf{96.5\%} flip to benign upon masking SecVec's natively emitted span (\textbf{97.4\%} across all 44,299 HTTP alerts).}
+\end{table*}

@@ -2,19 +2,16 @@
 """
 Generate publication-grade vector PDF/PNG figures for the mSecVec evaluation report.
 
-Standards enforced (aligned with INTERPRETABILITY/ WebSpotter vs. SecVec protocol):
-  - Zero MSU-annotation-driven SecVec localization experiments (no Fig. 1 case-table/boxes,
-    no Fig. 4c 5-CVE Shapley panel, no localization-level poisoning, no MSU-supervised HTTP
-    field localization ablation, no MSU labeling-overhead curve).
-  - Clean sequential numbering matching tex/main.tex:
-      Fig. 1: Global Monosemanticity & Open-Set L5FO TreeSHAP (from INTERPRETABILITY Module I2)
-      Fig. 2: 54 KB Long-Document Needle Localization & Causal Faithfulness (0% loc. supervision)
-      Fig. 3: Zero-Location-Supervision Causal Shortcut Audit (2 panels, from INTERPRETABILITY I3)
-      Fig. 4: Hard-Negative Genre FPR & Multi-Class / External-OOD / Open-Set L5FO F1
-      Fig. 5: Detection-Level Label Poisoning Robustness (Wild-GitHub, FPAD & FPAD-OOD)
-      Fig. 6: 7-Transform Adversarial Obfuscation Evasion & Syntax/Protocol Twins
-      Fig. 7: Payload White-Box Annotations & Multi-Field HTTP Context Ablation
-      Fig. 8: Pure-CPU Single-Thread Latency & Multi-Core Scaling (Appendix A)
+Clean sequential numbering matching tex/main.tex (9 figures total):
+  Fig. 1: Full-Corpus Native SecVec Interpretability Audit (45,966 Native Alerts, 0% MSU Labels)
+  Fig. 2: Global White-Box Monosemanticity & Open-Set L5FO TreeSHAP (INTERPRETABILITY Module I2)
+  Fig. 3: 54 KB Long-Document Needle Localization & Causal Faithfulness (0% Loc. Supervision)
+  Fig. 4: Zero-Location-Supervision Causal Shortcut Audit (2 panels, INTERPRETABILITY Module I3)
+  Fig. 5: Hard-Negative Genre FPR & Multi-Class / External-OOD / Open-Set L5FO F1
+  Fig. 6: Detection-Level Label Poisoning Robustness (Wild-GitHub, FPAD & FPAD-OOD)
+  Fig. 7: 7-Transform Adversarial Obfuscation Evasion & Syntax/Protocol Twins
+  Fig. 8: Payload White-Box Feature Groups & Multi-Field HTTP Context Ablation
+  Fig. 9: Pure-CPU Single-Thread Latency & Multi-Core Scaling (Appendix A)
 """
 import glob
 import json
@@ -25,6 +22,7 @@ import sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
 import numpy as np
 
 ROOT = "/root/.zrk/r26secvec"
@@ -56,11 +54,11 @@ plt.rcParams.update({
 
 C_RED = "#D62728"      # SecVec (primary)
 C_ORANGE = "#E67E22"   # Secondary highlight
-C_BLUE = "#1F77B4"     # TextCNN / WebSpotter
+C_BLUE = "#1F77B4"     # TextCNN / WebSpotter / Secondary series
 C_GREEN = "#2CA02C"    # Auxiliary / L5FO
 C_PURPLE = "#7F3C8D"   # TF-IDF + LR
 C_GRAY = "#5C6670"     # Coraza CRS v4
-C_TEAL = "#17A2B8"     # FastText / Bi-LSTM
+C_TEAL = "#17A2B8"     # FastText / Bi-LSTM / Exoneration
 
 
 def style_ax(ax, grid_axis="y"):
@@ -89,8 +87,128 @@ def _load_interp_module():
     return g_interp
 
 
-def make_fig1_monosemantic_l5fo():
-    """Fig. 1 (Sec III-A): Global White-Box Monosemanticity Matrix & Open-Set L5FO TreeSHAP."""
+def make_fig1_native_explainability_corpus():
+    """Fig. 1 (Sec III-A): Full-Corpus Native Interpretability Audit Across All 5 Benchmarks (45,966 Alerts)."""
+    audit = json.load(open(os.path.join(RES_DIR, "native_explainability_audit.json")))
+    cmap = {c["name"]: c for c in audit["corpora"]}
+    agg = audit["aggregate_all"]
+    agg_h = audit["aggregate_http"]
+
+    fig = plt.figure(figsize=(7.75, 3.05))
+    gs = gridspec.GridSpec(1, 2, width_ratios=[1.36, 1.04], wspace=0.30)
+
+    # ---- Panel (a): Full-Corpus Completeness & Counterfactual Consistency (45,966 Native Alerts) ----
+    ax1 = fig.add_subplot(gs[0, 0])
+    order = ["Wild-GitHub", "CVE (Zero-Day)", "FPAD", "FPAD-OOD", "WCP 20k"]
+    disp = [
+        f"Wild-GH\n({cmap['Wild-GitHub']['native_alerts']/1000:.1f}k)",
+        f"CVE 0-Day\n({cmap['CVE (Zero-Day)']['native_alerts']/1000:.1f}k)",
+        f"FPAD\n({cmap['FPAD']['native_alerts']/1000:.1f}k)",
+        f"FPAD-OOD\n({cmap['FPAD-OOD']['native_alerts']/1000:.1f}k)",
+        f"WCP 20k\n({cmap['WCP 20k']['native_alerts']/1000:.1f}k)",
+        f"All 5\n({agg['native_alerts']/1000:.1f}k)",
+    ]
+    rows = [cmap[k] for k in order] + [agg]
+    x = np.arange(len(rows))
+    w = 0.20
+
+    s_span = [r["span_emitted_rate"] * 100.0 for r in rows]
+    s_wb3 = [r["wb_top3_share_mean"] * 100.0 for r in rows]
+    s_cfdrv = [r["cf_driver_verified_rate"] * 100.0 for r in rows]
+    s_flip = [r["cf_verdict_flip_rate"] * 100.0 for r in rows]
+
+    # Subtle shaded highlight on aggregate column
+    ax1.axvspan(4.52, 5.48, color="#F4F6F7", zorder=0)
+    ax1.axvline(4.52, color="#BDC3C7", linestyle="--", linewidth=0.8, zorder=1)
+
+    specs = [
+        ("Direct Byte Span (Where)", s_span, C_RED, ""),
+        ("White-Box Top-3 Drivers (Why)", s_wb3, "#148F77", ".."),
+        ("Counterfactual Driver Drop", s_cfdrv, C_ORANGE, "//"),
+        ("Wire-Span Mask Verdict Flip", s_flip, C_BLUE, "\\\\"),
+    ]
+    agg_label_pos = [(101.8, -0.04), (109.2, 0.0), (86.8, 0.0), (101.8, 0.04)]
+    for i, (lbl, vals, col, hatch) in enumerate(specs):
+        off = (i - 1.5) * w
+        ax1.bar(x + off, vals, width=w, label=lbl, color=col, edgecolor="#222222", linewidth=0.45, hatch=hatch, alpha=0.93)
+        v_agg = vals[-1]
+        yy, dx = agg_label_pos[i]
+        ax1.text(x[-1] + off + dx, yy, f"{v_agg:.1f}", ha="center", va="bottom",
+                 fontsize=5.3, fontweight="bold", color=col,
+                 bbox=dict(facecolor="white", edgecolor="none", pad=0.25, alpha=0.85))
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(disp, fontsize=5.9)
+    ax1.set_ylabel("Share of Native Alerts (%)")
+    ax1.set_ylim(0, 119)
+    ax1.set_yticks([0, 20, 40, 60, 80, 100])
+    ax1.set_xlabel("(a) Full-Corpus Native Output Consistency (45,966 Alerts)", fontsize=7.9, labelpad=5)
+    style_ax(ax1, "y")
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True,
+               edgecolor="#888888", fontsize=6.0, handlelength=1.1, columnspacing=0.6)
+
+    # ---- Panel (b): Emitted Wire-Span Compactness (IQR & Median) + HTTP Carrier Share ----
+    gs_right = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[0, 1], height_ratios=[2.25, 1.05], hspace=0.58)
+    ax2 = fig.add_subplot(gs_right[0])
+    http_order = ["CVE (Zero-Day)", "FPAD", "FPAD-OOD", "WCP 20k"]
+    http_lbls = ["CVE 0-Day", "FPAD", "FPAD-OOD", "WCP 20k"]
+    y2 = np.arange(len(http_order))
+
+    for yi, k in enumerate(http_order):
+        c = cmap[k]
+        p25, p50, p75 = c["span_ratio_p25"] * 100.0, c["span_ratio_p50"] * 100.0, c["span_ratio_p75"] * 100.0
+        ax2.barh(yi, p75 - p25, left=p25, height=0.46, color="#FADBD8", edgecolor=C_RED, linewidth=0.85, zorder=2,
+                 label="IQR (P25–P75)" if yi == 0 else None)
+        ax2.scatter([p50], [yi], color=C_RED, s=26, zorder=4, label="Median Span Share" if yi == 0 else None)
+        ax2.text(p75 + 2.0, yi, f"{p50:.1f}% ({c['span_len_p50']}B/{c['raw_len_p50']}B)",
+                 va="center", ha="left", fontsize=6.0, fontweight="bold", color="#7B241C")
+
+    ax2.set_yticks(y2)
+    ax2.set_yticklabels(http_lbls, fontsize=6.7)
+    ax2.invert_yaxis()
+    ax2.set_xlim(0, 86)
+    ax2.set_xticks([0, 20, 40, 60])
+    ax2.set_xticklabels(["0%", "20%", "40%", "60%"])
+    ax2.set_xlabel("Emitted Span / Full Wire Bytes (P25–P50–P75)", fontsize=7.1, labelpad=2)
+    style_ax(ax2, "x")
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.48, 1.05), ncol=2, frameon=True,
+               edgecolor="#888888", fontsize=5.8, handlelength=1.0, columnspacing=0.6)
+
+    # Bottom mini-bar: Native HTTP Carrier Breakdown across all 44,299 HTTP alerts
+    ax3 = fig.add_subplot(gs_right[1])
+    tot_h = float(agg_h["native_alerts"])
+    q_pct = agg_h["carrier_counts"].get("query", 0) / tot_h * 100.0
+    b_pct = agg_h["carrier_counts"].get("body", 0) / tot_h * 100.0
+    p_pct = agg_h["carrier_counts"].get("path", 0) / tot_h * 100.0
+    o_pct = 100.0 - q_pct - b_pct - p_pct
+
+    left = 0.0
+    for lbl, val, col in [
+        (f"Query {q_pct:.1f}%", q_pct, C_RED),
+        (f"Body {b_pct:.1f}%", b_pct, C_BLUE),
+        (f"Path\n{p_pct:.1f}%", p_pct, C_ORANGE),
+        ("Other", o_pct, "#95A5A6"),
+    ]:
+        ax3.barh([0], [val], left=left, height=0.66, color=col, edgecolor="white", linewidth=0.7)
+        if val >= 12.0:
+            ax3.text(left + val / 2.0, 0, lbl, ha="center", va="center", fontsize=5.6, color="white", fontweight="bold", linespacing=0.95)
+        left += val
+    ax3.set_xlim(0, 100)
+    ax3.set_ylim(-0.50, 0.50)
+    ax3.set_yticks([])
+    ax3.set_xticks([0, 25, 50, 75, 100])
+    ax3.set_xticklabels(["0%", "25%", "50%", "75%", "100%"], fontsize=6.4)
+    ax3.set_xlabel(f"(b) Span Compactness & Carrier Mix ({agg_h['native_alerts']/1000:.1f}k)", fontsize=7.5, labelpad=4)
+    for sp in ("top", "right", "left"):
+        ax3.spines[sp].set_visible(False)
+    ax3.spines["bottom"].set_linewidth(0.75)
+    ax3.tick_params(axis="x", direction="in", length=2.5)
+
+    save_fig(fig, "fig1_native_explainability_corpus")
+
+
+def make_fig2_monosemantic_l5fo():
+    """Fig. 2 (Sec III-B): Global White-Box Monosemanticity Matrix & Open-Set L5FO TreeSHAP."""
     src_pdf = os.path.join(ROOT, "mSecVec", "INTERPRETABILITY", "figures", "fig_I2_monosemantic_heatmap.pdf")
     if not os.path.exists(src_pdf):
         g_interp = _load_interp_module()
@@ -98,13 +216,13 @@ def make_fig1_monosemantic_l5fo():
         g_interp.make_fig_I2(data)
     for ext in ("pdf", "png"):
         src = os.path.join(ROOT, "mSecVec", "INTERPRETABILITY", "figures", f"fig_I2_monosemantic_heatmap.{ext}")
-        dst = os.path.join(FIG_DIR, f"fig1_monosemantic_l5fo.{ext}")
+        dst = os.path.join(FIG_DIR, f"fig2_monosemantic_l5fo.{ext}")
         shutil.copy2(src, dst)
-    print(f"  [Saved] {os.path.join(FIG_DIR, 'fig1_monosemantic_l5fo.pdf')}")
+    print(f"  [Saved] {os.path.join(FIG_DIR, 'fig2_monosemantic_l5fo.pdf')}")
 
 
-def make_fig2_longdoc_and_faithfulness():
-    """Fig. 2 (Sec III-B): 54 KB Long-Document Needle Localization & Causal Faithfulness."""
+def make_fig3_longdoc_and_faithfulness():
+    """Fig. 3 (Sec III-C): 54 KB Long-Document Needle Localization & Causal Faithfulness."""
     d1 = json.load(open(os.path.join(RES_DIR, "exp1_offline_detection.json")))
     d2 = json.load(open(os.path.join(RES_DIR, "exp2_explainability.json")))
     wh = d1["part_a_wild"]["wild_holdout"]
@@ -115,7 +233,6 @@ def make_fig2_longdoc_and_faithfulness():
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.35, 2.95))
     fig.subplots_adjust(wspace=0.28, top=0.76)
 
-    # Panel (a): 54 KB Long-Document Needle Localization
     buckets = ["1-8KB", "8-32KB", ">32KB", "all"]
     b_labels = ["1–8 KB\n(n=15)", "8–32 KB\n(n=122)", ">32 KB\n(n=63)", "All Needles\n(n=200)"]
     x1 = np.arange(len(buckets))
@@ -163,7 +280,6 @@ def make_fig2_longdoc_and_faithfulness():
     style_ax(ax1, "y")
     ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=3, frameon=True, edgecolor="#888888", fontsize=6.1, handlelength=1.2, columnspacing=0.5)
 
-    # Panel (b): Causal Faithfulness (Deletion Flip vs Insertion Keep)
     ds_list = ["Wild-GitHub", "FPAD", "FPAD-OOD", "CVE"]
     x2 = np.arange(len(ds_list))
     w2 = 0.19
@@ -220,11 +336,11 @@ def make_fig2_longdoc_and_faithfulness():
     style_ax(ax2, "y")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=2, frameon=True, edgecolor="#888888", fontsize=6.3, handlelength=1.2, columnspacing=0.6)
 
-    save_fig(fig, "fig2_longdoc_and_faithfulness")
+    save_fig(fig, "fig3_longdoc_and_faithfulness")
 
 
-def make_fig3_spurious_shortcut():
-    """Fig. 3 (Sec III-C): 2-Panel Zero-Location-Supervision Causal Shortcut Audit (WebSpotter vs SecVec)."""
+def make_fig4_spurious_shortcut():
+    """Fig. 4 (Sec III-D): 2-Panel Zero-Location-Supervision Causal Shortcut Audit (WebSpotter vs SecVec)."""
     src_pdf = os.path.join(ROOT, "mSecVec", "INTERPRETABILITY", "figures", "fig_I3_spurious_shortcut.pdf")
     if not os.path.exists(src_pdf):
         g_interp = _load_interp_module()
@@ -232,13 +348,13 @@ def make_fig3_spurious_shortcut():
         g_interp.make_fig_I3(data)
     for ext in ("pdf", "png"):
         src = os.path.join(ROOT, "mSecVec", "INTERPRETABILITY", "figures", f"fig_I3_spurious_shortcut.{ext}")
-        dst = os.path.join(FIG_DIR, f"fig3_spurious_shortcut.{ext}")
+        dst = os.path.join(FIG_DIR, f"fig4_spurious_shortcut.{ext}")
         shutil.copy2(src, dst)
-    print(f"  [Saved] {os.path.join(FIG_DIR, 'fig3_spurious_shortcut.pdf')}")
+    print(f"  [Saved] {os.path.join(FIG_DIR, 'fig4_spurious_shortcut.pdf')}")
 
 
-def make_fig4_hardneg_and_ood():
-    """Fig. 4 (Sec IV-A): Hard-Negative 5-Genre FPR & Multi-Class / OOD / Open-Set L5FO F1."""
+def make_fig5_hardneg_and_ood():
+    """Fig. 5 (Sec IV-A): Hard-Negative 5-Genre FPR & Multi-Class / OOD / Open-Set L5FO F1."""
     d1 = json.load(open(os.path.join(RES_DIR, "exp1_offline_detection.json")))
     wh = d1["part_a_wild"]["wild_holdout"]
     ext = d1["part_a_wild"]["external_ood"]
@@ -305,11 +421,11 @@ def make_fig4_hardneg_and_ood():
     style_ax(ax2, "y")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=3, frameon=True, edgecolor="#888888", fontsize=6.3, handlelength=1.2, columnspacing=0.6)
 
-    save_fig(fig, "fig4_hardneg_and_ood")
+    save_fig(fig, "fig5_hardneg_and_ood")
 
 
-def make_fig5_poisoning_robustness():
-    """Fig. 5 (Sec V-A): Detection-Level Label Poisoning (0%-20%; 1x2 layout, 0% MSU labels)."""
+def make_fig6_poisoning_robustness():
+    """Fig. 6 (Sec V-A): Detection-Level Label Poisoning (0%-20%; 1x2 layout, 0% MSU labels)."""
     d3 = json.load(open(os.path.join(RES_DIR, "exp3_robustness.json")))
     pa = d3["part_a_detection_poisoning"]
     ratios = ["0.0", "0.01", "0.05", "0.1", "0.2"]
@@ -319,7 +435,6 @@ def make_fig5_poisoning_robustness():
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.35, 2.75))
     fig.subplots_adjust(wspace=0.26)
 
-    # (a) Wild-GitHub Detection Poisoning
     w_det = pa["wild_github"]
     for mkey, lbl, col, ls, mk in [
         ("SecVec_Scratch_128d", "SecVec", C_RED, "-", "o"),
@@ -337,7 +452,6 @@ def make_fig5_poisoning_robustness():
     style_ax(ax1, "both")
     ax1.legend(loc="lower left", frameon=True, edgecolor="#888888", fontsize=6.6)
 
-    # (b) FPAD & FPAD-OOD HTTP Detection Poisoning (consistent with Table IV!)
     fh = pa["fpad_http"]
     for mkey, ds, lbl, col, ls, mk in [
         ("SecVec_HTTPMulti_Scratch", "FPAD", "SecVec (FPAD)", C_RED, "-", "o"),
@@ -358,11 +472,11 @@ def make_fig5_poisoning_robustness():
     style_ax(ax2, "both")
     ax2.legend(loc="lower left", ncol=2, frameon=True, edgecolor="#888888", fontsize=5.6, columnspacing=0.6, handlelength=1.4)
 
-    save_fig(fig, "fig5_poisoning_robustness")
+    save_fig(fig, "fig6_poisoning_robustness")
 
 
-def make_fig6_evasion_and_twins():
-    """Fig. 6 (Sec V-B): 7-Transform Adversarial Obfuscation Evasion & Syntax/Protocol Twins."""
+def make_fig7_evasion_and_twins():
+    """Fig. 7 (Sec V-B): 7-Transform Adversarial Obfuscation Evasion & Syntax/Protocol Twins."""
     d3 = json.load(open(os.path.join(RES_DIR, "exp3_robustness.json")))
     ev = d3["part_c_evasion_twins"]["evasion_suite"]
     tw = d3["part_c_evasion_twins"]["protocol_twins"]
@@ -411,11 +525,11 @@ def make_fig6_evasion_and_twins():
     style_ax(ax2, "y")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=3, frameon=True, edgecolor="#888888", fontsize=6.4, handlelength=1.2, columnspacing=0.6)
 
-    save_fig(fig, "fig6_evasion_and_twins")
+    save_fig(fig, "fig7_evasion_and_twins")
 
 
-def make_fig7_whitebox_ablation():
-    """Fig. 7 (Sec VI): MSU-Free Payload White-Box Annotations & Multi-Field HTTP Context Ablation."""
+def make_fig8_whitebox_ablation():
+    """Fig. 8 (Sec VI): MSU-Free Payload White-Box Feature Groups & Multi-Field HTTP Context Ablation."""
     d5 = json.load(open(os.path.join(RES_DIR, "exp5_ablation.json")))
     wp = d5["whitebox_payload_ablation"]
     hm = d5["httpmulti_ablation"]
@@ -423,7 +537,6 @@ def make_fig7_whitebox_ablation():
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.55, 2.95), gridspec_kw={"width_ratios": [1.18, 1.0]})
     fig.subplots_adjust(wspace=0.34, top=0.77)
 
-    # Panel (a): Payload White-Box Annotations (Wild Macro-14, Ext-OOD F1, Open-Set L5FO F1)
     ab_a = [
         ("Full_128d", "Full PVec2x (128d)"),
         ("WhiteBox_Only_100d", "White-Box Only (100d)"),
@@ -449,7 +562,6 @@ def make_fig7_whitebox_ablation():
     style_ax(ax1, "x")
     ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=3, frameon=True, edgecolor="#888888", fontsize=6.0, handlelength=1.1, columnspacing=0.5)
 
-    # Panel (b): Multi-Field HTTP Detection Context Ablation (248d HTTPMulti: Full vs Global vs Local)
     ds_list = ["FPAD", "FPAD-OOD", "CVE"]
     x2 = np.arange(len(ds_list))
     w2 = 0.24
@@ -475,11 +587,11 @@ def make_fig7_whitebox_ablation():
     style_ax(ax2, "y")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=2, frameon=True, edgecolor="#888888", fontsize=5.9, handlelength=1.1, columnspacing=0.5)
 
-    save_fig(fig, "fig7_whitebox_ablation")
+    save_fig(fig, "fig8_whitebox_ablation")
 
 
-def make_fig8_latency_and_scaling():
-    """Fig. 8 (Appendix A): Pure-CPU Single-Thread Latency (log scale) & Multi-Core Scaling."""
+def make_fig9_latency_and_scaling():
+    """Fig. 9 (Appendix A): Pure-CPU Single-Thread Latency (log scale) & Multi-Core Scaling."""
     d4 = json.load(open(os.path.join(RES_DIR, "exp4_online_monitoring.json")))
     sv_s = d4["secvec_http_single"]
     sv_p = d4["secvec_payload_single"]
@@ -543,7 +655,7 @@ def make_fig8_latency_and_scaling():
     style_ax(ax2, "both")
     ax2.legend(loc="center right", bbox_to_anchor=(0.985, 0.28), ncol=1, frameon=True, edgecolor="#888888", fontsize=6.2, handlelength=1.6, framealpha=0.95)
 
-    save_fig(fig, "fig8_latency_and_scaling")
+    save_fig(fig, "fig9_latency_and_scaling")
 
 
 def main():
@@ -551,14 +663,15 @@ def main():
         if old.endswith((".pdf", ".png")):
             os.remove(old)
     print("Generating top-conference mSecVec figures...")
-    make_fig1_monosemantic_l5fo()
-    make_fig2_longdoc_and_faithfulness()
-    make_fig3_spurious_shortcut()
-    make_fig4_hardneg_and_ood()
-    make_fig5_poisoning_robustness()
-    make_fig6_evasion_and_twins()
-    make_fig7_whitebox_ablation()
-    make_fig8_latency_and_scaling()
+    make_fig1_native_explainability_corpus()
+    make_fig2_monosemantic_l5fo()
+    make_fig3_longdoc_and_faithfulness()
+    make_fig4_spurious_shortcut()
+    make_fig5_hardneg_and_ood()
+    make_fig6_poisoning_robustness()
+    make_fig7_evasion_and_twins()
+    make_fig8_whitebox_ablation()
+    make_fig9_latency_and_scaling()
     print("[DONE] Figures generated in", FIG_DIR)
 
 
