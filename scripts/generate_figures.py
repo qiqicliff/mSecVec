@@ -2,7 +2,7 @@
 """
 Generate publication-grade vector PDF/PNG figures for the mSecVec evaluation report.
 
-Clean sequential numbering matching tex/main.tex (9 figures total):
+Clean sequential numbering matching tex/main.tex (10 figures total):
   Fig. 1: Full-Corpus Native SecVec Interpretability Audit (45,966 Native Alerts, 0% MSU Labels)
   Fig. 2: Global White-Box Monosemanticity & Open-Set L5FO TreeSHAP (INTERPRETABILITY Module I2)
   Fig. 3: 54 KB Long-Document Needle Localization & Causal Faithfulness (0% Loc. Supervision)
@@ -11,7 +11,8 @@ Clean sequential numbering matching tex/main.tex (9 figures total):
   Fig. 6: Detection-Level Label Poisoning Robustness (Wild-GitHub, FPAD & FPAD-OOD)
   Fig. 7: 7-Transform Adversarial Obfuscation Evasion & Syntax/Protocol Twins
   Fig. 8: Payload White-Box Feature Groups & Multi-Field HTTP Context Ablation
-  Fig. 9: Pure-CPU Single-Thread Latency & Multi-Core Scaling (Appendix A)
+  Fig. 9: Native Emitted Wire-Span Compactness & HTTP Carrier Breakdown (Appendix A)
+  Fig. 10: Pure-CPU Single-Thread Latency & Multi-Core Scaling (Appendix B)
 """
 import glob
 import json
@@ -92,13 +93,9 @@ def make_fig1_native_explainability_corpus():
     audit = json.load(open(os.path.join(RES_DIR, "native_explainability_audit.json")))
     cmap = {c["name"]: c for c in audit["corpora"]}
     agg = audit["aggregate_all"]
-    agg_h = audit["aggregate_http"]
 
-    fig = plt.figure(figsize=(7.75, 3.05))
-    gs = gridspec.GridSpec(1, 2, width_ratios=[1.36, 1.04], wspace=0.30)
+    fig, ax1 = plt.subplots(figsize=(3.75, 2.65))
 
-    # ---- Panel (a): Full-Corpus Completeness & Counterfactual Consistency (45,966 Native Alerts) ----
-    ax1 = fig.add_subplot(gs[0, 0])
     order = ["Wild-GitHub", "CVE (Zero-Day)", "FPAD", "FPAD-OOD", "WCP 20k"]
     disp = [
         f"Wild-GH\n({cmap['Wild-GitHub']['native_alerts']/1000:.1f}k)",
@@ -127,82 +124,26 @@ def make_fig1_native_explainability_corpus():
         ("Counterfactual Driver Drop", s_cfdrv, C_ORANGE, "//"),
         ("Wire-Span Mask Verdict Flip", s_flip, C_BLUE, "\\\\"),
     ]
-    agg_label_pos = [(101.8, -0.04), (109.2, 0.0), (86.8, 0.0), (101.8, 0.04)]
+    # Place All-5 numeric labels cleanly above bars without colliding with neighboring bars
+    agg_label_pos = [(102.0, -0.05), (111.5, -0.02), (86.5, 0.00), (102.0, 0.06)]
     for i, (lbl, vals, col, hatch) in enumerate(specs):
         off = (i - 1.5) * w
         ax1.bar(x + off, vals, width=w, label=lbl, color=col, edgecolor="#222222", linewidth=0.45, hatch=hatch, alpha=0.93)
         v_agg = vals[-1]
         yy, dx = agg_label_pos[i]
         ax1.text(x[-1] + off + dx, yy, f"{v_agg:.1f}", ha="center", va="bottom",
-                 fontsize=5.3, fontweight="bold", color=col,
-                 bbox=dict(facecolor="white", edgecolor="none", pad=0.25, alpha=0.85))
+                 fontsize=5.6, fontweight="bold", color=col, zorder=8,
+                 bbox=dict(facecolor="white", edgecolor="none", pad=0.30, alpha=0.94))
 
     ax1.set_xticks(x)
-    ax1.set_xticklabels(disp, fontsize=5.9)
-    ax1.set_ylabel("Share of Native Alerts (%)")
-    ax1.set_ylim(0, 119)
+    ax1.set_xticklabels(disp, fontsize=6.1)
+    ax1.set_ylabel("Share of Native Alerts (%)", fontsize=7.8)
+    ax1.set_ylim(0, 121)
     ax1.set_yticks([0, 20, 40, 60, 80, 100])
-    ax1.set_xlabel("(a) Full-Corpus Native Output Consistency (45,966 Alerts)", fontsize=7.9, labelpad=5)
+    ax1.set_xlabel("Evaluation Benchmark (Native Alert Count)", fontsize=7.6, labelpad=4)
     style_ax(ax1, "y")
     ax1.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True,
-               edgecolor="#888888", fontsize=6.0, handlelength=1.1, columnspacing=0.6)
-
-    # ---- Panel (b): Emitted Wire-Span Compactness (IQR & Median) + HTTP Carrier Share ----
-    gs_right = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[0, 1], height_ratios=[2.25, 1.05], hspace=0.58)
-    ax2 = fig.add_subplot(gs_right[0])
-    http_order = ["CVE (Zero-Day)", "FPAD", "FPAD-OOD", "WCP 20k"]
-    http_lbls = ["CVE 0-Day", "FPAD", "FPAD-OOD", "WCP 20k"]
-    y2 = np.arange(len(http_order))
-
-    for yi, k in enumerate(http_order):
-        c = cmap[k]
-        p25, p50, p75 = c["span_ratio_p25"] * 100.0, c["span_ratio_p50"] * 100.0, c["span_ratio_p75"] * 100.0
-        ax2.barh(yi, p75 - p25, left=p25, height=0.46, color="#FADBD8", edgecolor=C_RED, linewidth=0.85, zorder=2,
-                 label="IQR (P25–P75)" if yi == 0 else None)
-        ax2.scatter([p50], [yi], color=C_RED, s=26, zorder=4, label="Median Span Share" if yi == 0 else None)
-        ax2.text(p75 + 2.0, yi, f"{p50:.1f}% ({c['span_len_p50']}B/{c['raw_len_p50']}B)",
-                 va="center", ha="left", fontsize=6.0, fontweight="bold", color="#7B241C")
-
-    ax2.set_yticks(y2)
-    ax2.set_yticklabels(http_lbls, fontsize=6.7)
-    ax2.invert_yaxis()
-    ax2.set_xlim(0, 86)
-    ax2.set_xticks([0, 20, 40, 60])
-    ax2.set_xticklabels(["0%", "20%", "40%", "60%"])
-    ax2.set_xlabel("Emitted Span / Full Wire Bytes (P25–P50–P75)", fontsize=7.1, labelpad=2)
-    style_ax(ax2, "x")
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.48, 1.05), ncol=2, frameon=True,
-               edgecolor="#888888", fontsize=5.8, handlelength=1.0, columnspacing=0.6)
-
-    # Bottom mini-bar: Native HTTP Carrier Breakdown across all 44,299 HTTP alerts
-    ax3 = fig.add_subplot(gs_right[1])
-    tot_h = float(agg_h["native_alerts"])
-    q_pct = agg_h["carrier_counts"].get("query", 0) / tot_h * 100.0
-    b_pct = agg_h["carrier_counts"].get("body", 0) / tot_h * 100.0
-    p_pct = agg_h["carrier_counts"].get("path", 0) / tot_h * 100.0
-    o_pct = 100.0 - q_pct - b_pct - p_pct
-
-    left = 0.0
-    for lbl, val, col in [
-        (f"Query {q_pct:.1f}%", q_pct, C_RED),
-        (f"Body {b_pct:.1f}%", b_pct, C_BLUE),
-        (f"Path\n{p_pct:.1f}%", p_pct, C_ORANGE),
-        ("Other", o_pct, "#95A5A6"),
-    ]:
-        ax3.barh([0], [val], left=left, height=0.66, color=col, edgecolor="white", linewidth=0.7)
-        if val >= 12.0:
-            ax3.text(left + val / 2.0, 0, lbl, ha="center", va="center", fontsize=5.6, color="white", fontweight="bold", linespacing=0.95)
-        left += val
-    ax3.set_xlim(0, 100)
-    ax3.set_ylim(-0.50, 0.50)
-    ax3.set_yticks([])
-    ax3.set_xticks([0, 25, 50, 75, 100])
-    ax3.set_xticklabels(["0%", "25%", "50%", "75%", "100%"], fontsize=6.4)
-    ax3.set_xlabel(f"(b) Span Compactness & Carrier Mix ({agg_h['native_alerts']/1000:.1f}k)", fontsize=7.5, labelpad=4)
-    for sp in ("top", "right", "left"):
-        ax3.spines[sp].set_visible(False)
-    ax3.spines["bottom"].set_linewidth(0.75)
-    ax3.tick_params(axis="x", direction="in", length=2.5)
+               edgecolor="#888888", fontsize=6.1, handlelength=1.1, columnspacing=0.6)
 
     save_fig(fig, "fig1_native_explainability_corpus")
 
@@ -590,8 +531,104 @@ def make_fig8_whitebox_ablation():
     save_fig(fig, "fig8_whitebox_ablation")
 
 
-def make_fig9_latency_and_scaling():
-    """Fig. 9 (Appendix A): Pure-CPU Single-Thread Latency (log scale) & Multi-Core Scaling."""
+def make_fig9_span_compactness_carriers():
+    """Fig. 9 (Appendix A): Emitted Wire-Span Compactness & Native HTTP Carrier Breakdown (44,299 HTTP Alerts)."""
+    audit = json.load(open(os.path.join(RES_DIR, "native_explainability_audit.json")))
+    cmap = {c["name"]: c for c in audit["corpora"]}
+    agg_h = audit["aggregate_http"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.35, 2.55))
+    fig.subplots_adjust(wspace=0.32)
+
+    # ---- Panel (a): Emitted Wire-Span Compactness (IQR & Median) ----
+    http_order = ["CVE (Zero-Day)", "FPAD", "FPAD-OOD", "WCP 20k"]
+    http_lbls = [
+        f"CVE 0-Day\n({cmap['CVE (Zero-Day)']['native_alerts']/1000:.1f}k)",
+        f"FPAD\n({cmap['FPAD']['native_alerts']/1000:.1f}k)",
+        f"FPAD-OOD\n({cmap['FPAD-OOD']['native_alerts']/1000:.1f}k)",
+        f"WCP 20k\n({cmap['WCP 20k']['native_alerts']/1000:.1f}k)",
+    ]
+    y1 = np.arange(len(http_order))
+
+    for yi, k in enumerate(http_order):
+        c = cmap[k]
+        p25, p50, p75 = c["span_ratio_p25"] * 100.0, c["span_ratio_p50"] * 100.0, c["span_ratio_p75"] * 100.0
+        ax1.barh(yi, p75 - p25, left=p25, height=0.46, color="#FADBD8", edgecolor=C_RED, linewidth=0.9, zorder=2,
+                 label="IQR (P25–P75)" if yi == 0 else None)
+        ax1.scatter([p50], [yi], color=C_RED, s=30, zorder=4, label="Median Span Share (P50)" if yi == 0 else None)
+        ax1.text(p75 + 1.8, yi, f"{p50:.1f}% ({c['span_len_p50']}B / {c['raw_len_p50']}B)",
+                 va="center", ha="left", fontsize=6.5, fontweight="bold", color="#7B241C")
+
+    ax1.set_yticks(y1)
+    ax1.set_yticklabels(http_lbls, fontsize=6.8)
+    ax1.invert_yaxis()
+    ax1.set_xlim(0, 82)
+    ax1.set_xticks([0, 20, 40, 60])
+    ax1.set_xticklabels(["0%", "20%", "40%", "60%"])
+    ax1.set_xlabel("Emitted Span / Full HTTP Wire Bytes (P25–P50–P75)", fontsize=7.5, labelpad=4)
+    ax1.set_title("(a) Emitted Wire-Span Compactness", pad=20, fontsize=8.3)
+    style_ax(ax1, "x")
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, 1.02), ncol=2, frameon=True,
+               edgecolor="#888888", fontsize=6.2, handlelength=1.1, columnspacing=0.7)
+
+    # ---- Panel (b): Per-Corpus & Aggregate HTTP Carrier Mix (44,299 HTTP Alerts) ----
+    carrier_rows = [cmap[k] for k in http_order] + [agg_h]
+    carrier_lbls = [
+        "CVE 0-Day",
+        "FPAD",
+        "FPAD-OOD",
+        "WCP 20k",
+        f"All HTTP\n({agg_h['native_alerts']/1000:.1f}k)",
+    ]
+    y2 = np.arange(len(carrier_rows))
+
+    # Subtle separator above aggregate bar
+    ax2.axhspan(3.52, 4.48, color="#F4F6F7", zorder=0)
+    ax2.axhline(3.52, color="#BDC3C7", linestyle="--", linewidth=0.8, zorder=1)
+
+    series_meta = [
+        ("query", "Query", C_RED),
+        ("body", "Body", C_BLUE),
+        ("path", "Path", C_ORANGE),
+        ("other", "Other / Multi-Field", "#95A5A6"),
+    ]
+    for yi, row in enumerate(carrier_rows):
+        tot = float(row["native_alerts"])
+        cc = row["carrier_counts"]
+        q = cc.get("query", 0) / tot * 100.0
+        b = cc.get("body", 0) / tot * 100.0
+        p = cc.get("path", 0) / tot * 100.0
+        o = max(0.0, 100.0 - q - b - p)
+        vals = [q, b, p, o]
+        left = 0.0
+        for si, ((_, lbl, col), v) in enumerate(zip(series_meta, vals)):
+            ax2.barh(yi, v, left=left, height=0.56, color=col, edgecolor="white", linewidth=0.7,
+                     label=lbl if yi == 0 else None, zorder=3)
+            if v >= 13.0:
+                ax2.text(left + v / 2.0, yi, f"{v:.1f}%", ha="center", va="center",
+                         fontsize=6.1, color="white", fontweight="bold", zorder=4)
+            elif v >= 8.0:
+                ax2.text(left + v / 2.0, yi, f"{v:.0f}%", ha="center", va="center",
+                         fontsize=5.6, color="white", fontweight="bold", zorder=4)
+            left += v
+
+    ax2.set_yticks(y2)
+    ax2.set_yticklabels(carrier_lbls, fontsize=6.8)
+    ax2.invert_yaxis()
+    ax2.set_xlim(0, 100)
+    ax2.set_xticks([0, 25, 50, 75, 100])
+    ax2.set_xticklabels(["0%", "25%", "50%", "75%", "100%"])
+    ax2.set_xlabel("Share of Native HTTP Alerts (%)", fontsize=7.5, labelpad=4)
+    ax2.set_title("(b) Native HTTP Carrier Distribution (44,299 Alerts)", pad=20, fontsize=8.3)
+    style_ax(ax2, "x")
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=4, frameon=True,
+               edgecolor="#888888", fontsize=5.9, handlelength=0.95, columnspacing=0.55)
+
+    save_fig(fig, "fig9_span_compactness_carriers")
+
+
+def make_fig10_latency_and_scaling():
+    """Fig. 10 (Appendix B): Pure-CPU Single-Thread Latency (log scale) & Multi-Core Scaling."""
     d4 = json.load(open(os.path.join(RES_DIR, "exp4_online_monitoring.json")))
     sv_s = d4["secvec_http_single"]
     sv_p = d4["secvec_payload_single"]
@@ -655,7 +692,7 @@ def make_fig9_latency_and_scaling():
     style_ax(ax2, "both")
     ax2.legend(loc="center right", bbox_to_anchor=(0.985, 0.28), ncol=1, frameon=True, edgecolor="#888888", fontsize=6.2, handlelength=1.6, framealpha=0.95)
 
-    save_fig(fig, "fig9_latency_and_scaling")
+    save_fig(fig, "fig10_latency_and_scaling")
 
 
 def main():
@@ -671,7 +708,8 @@ def main():
     make_fig6_poisoning_robustness()
     make_fig7_evasion_and_twins()
     make_fig8_whitebox_ablation()
-    make_fig9_latency_and_scaling()
+    make_fig9_span_compactness_carriers()
+    make_fig10_latency_and_scaling()
     print("[DONE] Figures generated in", FIG_DIR)
 
 

@@ -246,7 +246,7 @@ def gen_tab1_native_audit_showcase():
         r"\bottomrule",
         r"\end{tabular}",
         r"\vspace{2pt}",
-        r"\parbox{\textwidth}{\scriptsize \textbf{Full-Corpus Consistency (Fig.~\ref{fig:native_corpus}):} Across all \textbf{"
+        r"\parbox{\textwidth}{\scriptsize \textbf{Full-Corpus Consistency (Fig.~\ref{fig:native_corpus}, Appendix~\ref{app:span_compactness}):} Across all \textbf{"
         + f"{agg['native_alerts']:,}"
         + r"} native alerts (5 full benchmarks, "
         + f"{agg['total_attacks']:,}"
@@ -749,7 +749,7 @@ def gen_tab9_wcp_shadow():
 
 
 def gen_tab10_datasets():
-    """Table X (Appendix C): Evaluation Dataset Statistics."""
+    """Table X (Appendix D): Evaluation Dataset Statistics."""
     lines = [
         r"\begin{table}[h!t]",
         r"\centering",
@@ -773,7 +773,7 @@ def gen_tab10_datasets():
         r"Evasion Suite & 7 & -- & 4,000 & 4,000 & 7 systematic obfuscation transforms \\",
         r"Syntax Twins & 2 & -- & 40 & 22 & Paired active vs.\ benign syntax twins \\",
         r"WCP 20k Panel & 8 & -- & 20,000 & 10,000 & Cross-site prod.\ HTTP \& CPU bench \\",
-        r"WCP Shadow 173k & 8 & -- & 173,924 & 73,924 & Production shadow triage (Appendix B) \\",
+        r"WCP Shadow 173k & 8 & -- & 173,924 & 73,924 & Production shadow triage (Appendix~\ref{app:shadow}) \\",
         r"\bottomrule",
         r"\end{tabular}%",
         r"}",
