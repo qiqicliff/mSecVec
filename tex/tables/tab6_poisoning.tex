@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\caption{Detection-level training-label poisoning robustness (0\%--20\% random corruption) pairing raw Binary F1 with causal attribution verification at 20\% noise (\texttt{BlkFPR}, \texttt{Persist}, and strict \texttt{C-Rec}).}
+\label{tab:poisoning}
+\scriptsize
+\setlength{\tabcolsep}{3.1pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l|ccccc|cc|ccc|ccc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{5}{c|}{\textbf{Wild-GitHub Raw F1 (0\%--20\%)}} & \multicolumn{2}{c|}{\textbf{Wild @20\%}} & \multicolumn{3}{c|}{\textbf{FPAD HTTP @20\%}} & \multicolumn{3}{c}{\textbf{FPAD-OOD @20\%}} \\
+ & \textbf{0\%} & \textbf{1\%} & \textbf{5\%} & \textbf{10\%} & \textbf{20\%} & \textbf{BlkFPR\,$\downarrow$} & \textbf{C-Rec\,$\uparrow$} & \textbf{Raw F1} & \textbf{Persist\,$\downarrow$} & \textbf{C-Rec\,$\uparrow$} & \textbf{Raw F1} & \textbf{Persist\,$\downarrow$} & \textbf{C-Rec\,$\uparrow$} \\
+\midrule
+TF-IDF + LR & 0.973 & 0.973 & 0.971 & 0.968 & 0.945 & 100.0\% & 0.000 & 0.996 & 99.9\% & 0.001 & 0.996 & 99.5\% & 0.005 \\
+TextCNN (WebSpotter) & 0.987 & 0.975 & 0.974 & 0.958 & 0.947 & 41.6\% & 0.000 & 0.998 & 25.2\% & 0.000 & 0.990 & 27.3\% & 0.000 \\
+\midrule
+\textbf{SecVec (Retrained)} & 0.992 & 0.992 & 0.990 & 0.989 & \textbf{0.980} & \textbf{32.7\%} & \textbf{0.193} & 0.995 & 76.4\% & 0.000 & 0.994 & 79.2\% & 0.000 \\
+\textbf{SecVec (Native, 0\% site-train)} & -- & -- & -- & -- & -- & -- & -- & 0.904 & \textbf{0.5\%} & \textbf{0.818} & 0.896 & \textbf{2.6\%} & \textbf{0.814} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\par\noindent\scriptsize Note: Top three rows retrain identically from scratch on corrupted splits (128d \texttt{PVec2x} on Wild-GitHub; 248d \texttt{HTTPMulti} on FPAD). On Wild-GitHub, SecVec starts at 0.0\% blank-input FPR (\textbf{BlkFPR}) vs.\ 100.0\% for both baselines; at 20\% corruption, SecVec loses only 1.2\,pp F1 (FPR 1.34\%) and remains the only model with non-zero strict causal recall (\texttt{C-Rec}=0.193, \texttt{BlkFPR}=32.7\%), whereas TF-IDF + LR (100.0\% \texttt{BlkFPR}) and TextCNN (41.6\% \texttt{BlkFPR}, flags neutral \texttt{x=1}) both drop to \texttt{C-Rec}=0.000. On single-site FPAD/FPAD-OOD, flat Raw F1 ($\ge$0.990) under 20\% poisoning masks route memorization (\texttt{C-Rec}$\le$0.005); avoiding single-site retraining altogether, native SecVec is immune to per-site label poisoning and maintains 0.818 / 0.814 \texttt{C-Rec}.
+\end{table*}

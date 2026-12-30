@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\caption{Causally verified adversarial evasion detection (\texttt{C-Rec}) across seven systematic obfuscation transforms (4,000 attacks paired 1-to-1 with 4,000 identically wrapped real benign WCP requests = 8,000 requests) and context-sensitive syntax/protocol twins (40 paired cases).}
+\label{tab:evasion_twins}
+\scriptsize
+\setlength{\tabcolsep}{2.7pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l|cccccccc|cccc|cc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{8}{c|}{\textbf{Causally Verified Evasion Recall (\texttt{C-Rec}: Flags Attack $\land$ Clears Benign Wrapper)}} & \multicolumn{4}{c|}{\textbf{Mean-7 Obfuscated Summary}} & \multicolumn{2}{c}{\textbf{Syntax Twins}} \\
+ & \textbf{Orig} & \textbf{2xURL} & \textbf{3xURL} & \textbf{B64-JSON} & \textbf{JSON-Uni} & \textbf{SynSplit} & \textbf{Ghost16} & \textbf{SOAP} & \textbf{Raw} & \textbf{WrapFPR\,$\downarrow$} & \textbf{C-Rec\,$\uparrow$} & \textbf{PairF1\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{F1\,$\uparrow$} \\
+\midrule
+Coraza CRS v4 (PL1) & 0.880 & 0.724 & 0.090 & 0.004 & 0.878 & 0.870 & 0.524 & 0.842 & 0.562 & 0.0\% & 0.562 & 0.640 & 55.6\% & 0.609 \\
+TextCNN (Wild) & 0.612 & 0.612 & 0.620 & 0.070 & 0.102 & 0.614 & 0.306 & 0.000 & 0.663 & 37.2\% & 0.332 & 0.574 & 61.1\% & 0.625 \\
+TextCNN (FPAD) & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 1.000 & 100.0\% & 0.000 & 0.667 & 100.0\% & 0.710 \\
+\midrule
+\textbf{SecVec} & \textbf{0.970} & \textbf{0.960} & \textbf{0.882} & \textbf{0.640} & \textbf{0.902} & \textbf{0.934} & 0.276 & \textbf{0.842} & 0.778 & \textbf{0.1\%} & \textbf{0.777} & \textbf{0.851} & \textbf{5.6\%} & \textbf{0.978} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\par\noindent\scriptsize Note: Each transform applies identical encoding/framing (\textbf{2xURL/3xURL}, \textbf{B64-JSON}, \textbf{JSON-Uni}, \textbf{SynSplit}, \textbf{Ghost16} UTF-16 narrowing, \textbf{SOAP} XML CDATA) to 500 attacks and 500 real benign WCP values. \textbf{WrapFPR}: false-positive rate on wrapped benign traffic; \textbf{C-Rec}: paired fraction flagging \texttt{Transform(attack)} while clearing \texttt{Transform(benign)}; \textbf{PairF1}: binary F1 over paired attack+benign requests. TextCNN's high raw recall on \texttt{SOAP} (0.984) and URL transforms (0.996) collapses under pairing because it flags 100.0\% of benign SOAP envelopes and 37.6\%--38.6\% of benign URL traffic (\texttt{TextCNN (FPAD)} flags 100.0\% of all benign wrappers). SecVec achieves 0.1\% \texttt{WrapFPR}, leading \texttt{Mean-7 C-Rec} by +21.5\,pp over Coraza and +44.5\,pp over TextCNN.
+\end{table*}

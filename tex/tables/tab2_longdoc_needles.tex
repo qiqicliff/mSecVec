@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\centering
+\caption{Long-document needle detection and byte-span localization across 200 embedded payloads (1--54\,KB) in Wild-GitHub Holdout (0\% location supervision on SecVec).}
+\label{tab:longdoc_needles}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l|c|cccc|cc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \textbf{Input} & \multicolumn{4}{c|}{\textbf{Detection Hit by Document Length (Recall)}} & \multicolumn{2}{c}{\textbf{Byte-Span Localization}} \\
+ & \textbf{Window} & \textbf{1--8\,KB (n=15)} & \textbf{8--32\,KB (n=122)} & \textbf{$>$32\,KB (n=63)} & \textbf{All Needles (n=200)} & \textbf{Span Overlap} & \textbf{Mean IoU} \\
+\midrule
+Coraza CRS v4 (PL1)$^\dagger$ & Full scan & 14/15 (93.3\%) & 119/122 (97.5\%) & 62/63 (98.4\%) & 195/200 (97.5\%) & -- & -- \\
+FastText & 700 chars & 10/15 (66.7\%) & 82/122 (67.2\%) & 40/63 (63.5\%) & 132/200 (66.0\%) & -- & -- \\
+TF-IDF + LR & 4\,KB cap & 11/15 (73.3\%) & 98/122 (80.3\%) & 50/63 (79.4\%) & 159/200 (79.5\%) & -- & -- \\
+WebSpotter (\texttt{TextCNN+IG}) & 700 chars & 12/15 (80.0\%) & 111/122 (91.0\%) & 61/63 (96.8\%) & 184/200 (92.0\%) & 0/200 (0.0\%) & 0.000 \\
+\midrule
+\textbf{SecVec (Native 128d)} & \textbf{0-trunc.} & \textbf{15/15 (100.0\%)} & \textbf{122/122 (100.0\%)} & \textbf{63/63 (100.0\%)} & \textbf{200/200 (100.0\%)} & \textbf{200/200 (100.0\%)} & \textbf{0.270} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\par\noindent\scriptsize Note: $\dagger$ Coraza CRS v4 (PL1) scans full documents via regex rules but incurs 62.3\% FPR on benign Wild-GitHub developer documents (Table~\ref{tab:wild_detection}). FastText, TF-IDF + LR, and WebSpotter's \texttt{TextCNN} truncate inputs, so binary detections on $>$8\,KB documents cannot inspect the deep embedded needle---confirmed by WebSpotter's 0/200 byte-span overlap (\texttt{IoU}=0.000). SecVec scans full inputs linearly without truncation, achieving 200/200 detection and ground-truth byte-span overlap.
+\end{table*}

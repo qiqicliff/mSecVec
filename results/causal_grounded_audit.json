@@ -1,0 +1,713 @@
+{
+  "part3_evasion_benign_wrappers": {
+    "Coraza_PL1": {
+      "0_original": {
+        "raw_rec": 0.88,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.88,
+        "paired_f1": 0.9361702127659575
+      },
+      "1_double_url": {
+        "raw_rec": 0.724,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.724,
+        "paired_f1": 0.839907192575406
+      },
+      "2_triple_url": {
+        "raw_rec": 0.09,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.09,
+        "paired_f1": 0.1651376146788991
+      },
+      "3_b64_json": {
+        "raw_rec": 0.004,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.004,
+        "paired_f1": 0.00796812749003984
+      },
+      "4_json_unicode": {
+        "raw_rec": 0.878,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.878,
+        "paired_f1": 0.9350372736954207
+      },
+      "5_syntax_split": {
+        "raw_rec": 0.87,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.87,
+        "paired_f1": 0.93048128342246
+      },
+      "6_ghostbits_utf16": {
+        "raw_rec": 0.524,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.524,
+        "paired_f1": 0.6876640419947506
+      },
+      "7_soap_cdata": {
+        "raw_rec": 0.842,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.842,
+        "paired_f1": 0.9142236699239956
+      },
+      "mean_7_obfuscated": {
+        "raw_rec": 0.5617142857142857,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.5617142857142857,
+        "paired_f1": 0.6400598862544246
+      }
+    },
+    "TextCNN_Wild": {
+      "0_original": {
+        "raw_rec": 0.996,
+        "wrap_fpr": 0.386,
+        "c_rec": 0.612,
+        "paired_f1": 0.836272040302267
+      },
+      "1_double_url": {
+        "raw_rec": 0.996,
+        "wrap_fpr": 0.386,
+        "c_rec": 0.612,
+        "paired_f1": 0.836272040302267
+      },
+      "2_triple_url": {
+        "raw_rec": 0.994,
+        "wrap_fpr": 0.376,
+        "c_rec": 0.62,
+        "paired_f1": 0.8388185654008439
+      },
+      "3_b64_json": {
+        "raw_rec": 0.074,
+        "wrap_fpr": 0.04,
+        "c_rec": 0.07,
+        "paired_f1": 0.13285457809694792
+      },
+      "4_json_unicode": {
+        "raw_rec": 0.106,
+        "wrap_fpr": 0.052,
+        "c_rec": 0.102,
+        "paired_f1": 0.18307426597582038
+      },
+      "5_syntax_split": {
+        "raw_rec": 0.996,
+        "wrap_fpr": 0.384,
+        "c_rec": 0.614,
+        "paired_f1": 0.8369747899159664
+      },
+      "6_ghostbits_utf16": {
+        "raw_rec": 0.49,
+        "wrap_fpr": 0.364,
+        "c_rec": 0.306,
+        "paired_f1": 0.5285868392664509
+      },
+      "7_soap_cdata": {
+        "raw_rec": 0.984,
+        "wrap_fpr": 1.0,
+        "c_rec": 0.0,
+        "paired_f1": 0.6595174262734584
+      },
+      "mean_7_obfuscated": {
+        "raw_rec": 0.6628571428571428,
+        "wrap_fpr": 0.3717142857142857,
+        "c_rec": 0.332,
+        "paired_f1": 0.5737283578902507
+      }
+    },
+    "TextCNN_FPAD": {
+      "0_original": {
+        "raw_rec": 1.0,
+        "wrap_fpr": 1.0,
+        "c_rec": 0.0,
+        "paired_f1": 0.6666666666666666
+      },
+      "1_double_url": {
+        "raw_rec": 1.0,
+        "wrap_fpr": 1.0,
+        "c_rec": 0.0,
+        "paired_f1": 0.6666666666666666
+      },
+      "2_triple_url": {
+        "raw_rec": 1.0,
+        "wrap_fpr": 1.0,
+        "c_rec": 0.0,
+        "paired_f1": 0.6666666666666666
+      },
+      "3_b64_json": {
+        "raw_rec": 1.0,
+        "wrap_fpr": 1.0,
+        "c_rec": 0.0,
+        "paired_f1": 0.6666666666666666
+      },
+      "4_json_unicode": {
+        "raw_rec": 1.0,
+        "wrap_fpr": 1.0,
+        "c_rec": 0.0,
+        "paired_f1": 0.6666666666666666
+      },
+      "5_syntax_split": {
+        "raw_rec": 1.0,
+        "wrap_fpr": 1.0,
+        "c_rec": 0.0,
+        "paired_f1": 0.6666666666666666
+      },
+      "6_ghostbits_utf16": {
+        "raw_rec": 1.0,
+        "wrap_fpr": 1.0,
+        "c_rec": 0.0,
+        "paired_f1": 0.6666666666666666
+      },
+      "7_soap_cdata": {
+        "raw_rec": 1.0,
+        "wrap_fpr": 1.0,
+        "c_rec": 0.0,
+        "paired_f1": 0.6666666666666666
+      },
+      "mean_7_obfuscated": {
+        "raw_rec": 1.0,
+        "wrap_fpr": 1.0,
+        "c_rec": 0.0,
+        "paired_f1": 0.6666666666666666
+      }
+    },
+    "SecVec_Released": {
+      "0_original": {
+        "raw_rec": 0.97,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.97,
+        "paired_f1": 0.9847715736040609
+      },
+      "1_double_url": {
+        "raw_rec": 0.96,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.96,
+        "paired_f1": 0.9795918367346939
+      },
+      "2_triple_url": {
+        "raw_rec": 0.882,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.882,
+        "paired_f1": 0.9373007438894793
+      },
+      "3_b64_json": {
+        "raw_rec": 0.64,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.64,
+        "paired_f1": 0.7804878048780488
+      },
+      "4_json_unicode": {
+        "raw_rec": 0.912,
+        "wrap_fpr": 0.01,
+        "c_rec": 0.902,
+        "paired_f1": 0.9490114464099896
+      },
+      "5_syntax_split": {
+        "raw_rec": 0.934,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.934,
+        "paired_f1": 0.9658738366080661
+      },
+      "6_ghostbits_utf16": {
+        "raw_rec": 0.276,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.276,
+        "paired_f1": 0.43260188087774293
+      },
+      "7_soap_cdata": {
+        "raw_rec": 0.842,
+        "wrap_fpr": 0.0,
+        "c_rec": 0.842,
+        "paired_f1": 0.9142236699239956
+      },
+      "mean_7_obfuscated": {
+        "raw_rec": 0.7779999999999999,
+        "wrap_fpr": 0.0014285714285714286,
+        "c_rec": 0.7765714285714286,
+        "paired_f1": 0.851298745617431
+      }
+    }
+  },
+  "part1_http_causal_detection": {
+    "FPAD": {
+      "SecVec_Native": {
+        "n": 500,
+        "raw_rec": 0.822,
+        "nomal_persist": 0.004866180048661801,
+        "neutral_alert": false,
+        "c_rec_payload": 0.818,
+        "c_rec_strict": 0.818
+      },
+      "TextCNN_WebSpotter": {
+        "n": 500,
+        "raw_rec": 1.0,
+        "nomal_persist": 0.376,
+        "neutral_alert": true,
+        "c_rec_payload": 0.624,
+        "c_rec_strict": 0.0
+      },
+      "Coraza_CRS4_PL1": {
+        "n": 500,
+        "raw_rec": 0.522,
+        "nomal_persist": 0.011494252873563218,
+        "neutral_alert": false,
+        "c_rec_payload": 0.516,
+        "c_rec_strict": 0.516
+      },
+      "TFIDF_LR": {
+        "n": 500,
+        "raw_rec": 1.0,
+        "nomal_persist": 0.986,
+        "neutral_alert": false,
+        "c_rec_payload": 0.014,
+        "c_rec_strict": 0.014
+      },
+      "SecVec_HTTPMulti_248d": {
+        "n": 500,
+        "raw_rec": 0.992,
+        "nomal_persist": 0.8649193548387096,
+        "neutral_alert": true,
+        "c_rec_payload": 0.134,
+        "c_rec_strict": 0.0
+      }
+    },
+    "FPAD-OOD": {
+      "SecVec_Native": {
+        "n": 500,
+        "raw_rec": 0.836,
+        "nomal_persist": 0.02631578947368421,
+        "neutral_alert": false,
+        "c_rec_payload": 0.814,
+        "c_rec_strict": 0.814
+      },
+      "TextCNN_WebSpotter": {
+        "n": 500,
+        "raw_rec": 0.984,
+        "nomal_persist": 0.39634146341463417,
+        "neutral_alert": true,
+        "c_rec_payload": 0.594,
+        "c_rec_strict": 0.0
+      },
+      "Coraza_CRS4_PL1": {
+        "n": 500,
+        "raw_rec": 0.552,
+        "nomal_persist": 0.028985507246376812,
+        "neutral_alert": false,
+        "c_rec_payload": 0.536,
+        "c_rec_strict": 0.536
+      },
+      "TFIDF_LR": {
+        "n": 500,
+        "raw_rec": 1.0,
+        "nomal_persist": 0.986,
+        "neutral_alert": false,
+        "c_rec_payload": 0.014,
+        "c_rec_strict": 0.014
+      },
+      "SecVec_HTTPMulti_248d": {
+        "n": 500,
+        "raw_rec": 0.992,
+        "nomal_persist": 0.8911290322580645,
+        "neutral_alert": true,
+        "c_rec_payload": 0.108,
+        "c_rec_strict": 0.0
+      }
+    },
+    "CVE": {
+      "SecVec_Native": {
+        "n": 500,
+        "raw_rec": 0.912,
+        "nomal_persist": 0.05701754385964912,
+        "neutral_alert": false,
+        "c_rec_payload": 0.86,
+        "c_rec_strict": 0.86
+      },
+      "TextCNN_WebSpotter": {
+        "n": 500,
+        "raw_rec": 1.0,
+        "nomal_persist": 0.996,
+        "neutral_alert": true,
+        "c_rec_payload": 0.004,
+        "c_rec_strict": 0.0
+      },
+      "Coraza_CRS4_PL1": {
+        "n": 500,
+        "raw_rec": 0.696,
+        "nomal_persist": 0.06896551724137931,
+        "neutral_alert": false,
+        "c_rec_payload": 0.648,
+        "c_rec_strict": 0.648
+      },
+      "TFIDF_LR": {
+        "n": 500,
+        "raw_rec": 1.0,
+        "nomal_persist": 1.0,
+        "neutral_alert": true,
+        "c_rec_payload": 0.0,
+        "c_rec_strict": 0.0
+      },
+      "SecVec_HTTPMulti_248d": {
+        "n": 500,
+        "raw_rec": 1.0,
+        "nomal_persist": 0.974,
+        "neutral_alert": true,
+        "c_rec_payload": 0.026,
+        "c_rec_strict": 0.0
+      }
+    }
+  },
+  "part4_ablation_causal": {
+    "payload_ablation": {
+      "Full_128d": {
+        "dim": 128,
+        "del_flip": 0.2286401925391095,
+        "ins_keep": 0.9981949458483754,
+        "c_rec": 0.22795440911817635,
+        "blank_fpr": 0.0,
+        "needle_rec": 0.985
+      },
+      "Whitebox_Only_100d": {
+        "dim": 100,
+        "del_flip": 0.15954244431065623,
+        "ins_keep": 0.9981938591210114,
+        "c_rec": 0.08278344331133773,
+        "blank_fpr": 0.758248350329934,
+        "needle_rec": 0.98
+      },
+      "wo_AttackPrimitives": {
+        "dim": 94,
+        "del_flip": 0.22784810126582278,
+        "ins_keep": 0.9981916817359856,
+        "c_rec": 0.22675464907018597,
+        "blank_fpr": 0.0,
+        "needle_rec": 0.985
+      },
+      "wo_PuritySuppressors": {
+        "dim": 111,
+        "del_flip": 0.2326702833031947,
+        "ins_keep": 0.9993972272453285,
+        "c_rec": 0.23155368926214756,
+        "blank_fpr": 0.0,
+        "needle_rec": 0.985
+      },
+      "wo_EncodingSyntax": {
+        "dim": 119,
+        "del_flip": 0.24864539434075858,
+        "ins_keep": 0.9981938591210114,
+        "c_rec": 0.24775044991001796,
+        "blank_fpr": 0.0,
+        "needle_rec": 0.985
+      },
+      "OpaqueSketch_Only": {
+        "dim": 12,
+        "del_flip": 0.6401202103681443,
+        "ins_keep": 0.9158527422990232,
+        "c_rec": 0.008998200359928014,
+        "blank_fpr": 0.9862027594481105,
+        "needle_rec": 0.8649999999999999
+      }
+    },
+    "matryoshka_ablation": {
+      "PVec_64d": {
+        "dim": 64,
+        "del_flip": 0.2314647377938517,
+        "ins_keep": 0.9981916817359856,
+        "c_rec": 0.23035392921415718,
+        "blank_fpr": 0.0,
+        "needle_rec": 0.985
+      },
+      "PVec4x_256d": {
+        "dim": 256,
+        "del_flip": 0.23104693140794227,
+        "ins_keep": 0.9987966305655837,
+        "c_rec": 0.23035392921415718,
+        "blank_fpr": 0.0,
+        "needle_rec": 0.9899999999999999
+      },
+      "PVec2x_128d": {
+        "dim": 128,
+        "del_flip": 0.2286401925391095,
+        "ins_keep": 0.9981949458483754,
+        "c_rec": 0.22795440911817635,
+        "blank_fpr": 0.0,
+        "needle_rec": 0.985
+      }
+    },
+    "httpmulti_ablation": {
+      "FPAD": {
+        "Full_248d_Global+Local": {
+          "n": 500,
+          "raw_rec": 0.992,
+          "nomal_persist": 0.8649193548387096,
+          "neutral_alert": true,
+          "c_rec_payload": 0.134,
+          "c_rec_strict": 0.0
+        },
+        "Global_Only_128d": {
+          "n": 500,
+          "raw_rec": 0.99,
+          "nomal_persist": 0.8343434343434344,
+          "neutral_alert": true,
+          "c_rec_payload": 0.164,
+          "c_rec_strict": 0.0
+        },
+        "Local_Only_120d": {
+          "n": 500,
+          "raw_rec": 0.97,
+          "nomal_persist": 0.8845360824742268,
+          "neutral_alert": true,
+          "c_rec_payload": 0.112,
+          "c_rec_strict": 0.0
+        }
+      },
+      "FPAD-OOD": {
+        "Full_248d_Global+Local": {
+          "n": 500,
+          "raw_rec": 0.992,
+          "nomal_persist": 0.8911290322580645,
+          "neutral_alert": true,
+          "c_rec_payload": 0.108,
+          "c_rec_strict": 0.0
+        },
+        "Global_Only_128d": {
+          "n": 500,
+          "raw_rec": 0.994,
+          "nomal_persist": 0.8490945674044266,
+          "neutral_alert": true,
+          "c_rec_payload": 0.15,
+          "c_rec_strict": 0.0
+        },
+        "Local_Only_120d": {
+          "n": 500,
+          "raw_rec": 0.976,
+          "nomal_persist": 0.9118852459016393,
+          "neutral_alert": true,
+          "c_rec_payload": 0.086,
+          "c_rec_strict": 0.0
+        }
+      },
+      "CVE": {
+        "Full_248d_Global+Local": {
+          "n": 500,
+          "raw_rec": 1.0,
+          "nomal_persist": 0.974,
+          "neutral_alert": true,
+          "c_rec_payload": 0.026,
+          "c_rec_strict": 0.0
+        },
+        "Global_Only_128d": {
+          "n": 500,
+          "raw_rec": 1.0,
+          "nomal_persist": 0.956,
+          "neutral_alert": true,
+          "c_rec_payload": 0.044,
+          "c_rec_strict": 0.0
+        },
+        "Local_Only_120d": {
+          "n": 500,
+          "raw_rec": 0.998,
+          "nomal_persist": 0.935871743486974,
+          "neutral_alert": true,
+          "c_rec_payload": 0.064,
+          "c_rec_strict": 0.0
+        }
+      }
+    }
+  },
+  "wall_sec": 437.43305468559265,
+  "part2_poisoning_causal": {
+    "Wild_GitHub": {
+      "SecVec_128d": {
+        "0.0": {
+          "raw_f1": 0.9923798358733881,
+          "blank_fpr": 0.0,
+          "c_rec": 0.22795440911817635
+        },
+        "0.01": {
+          "raw_f1": 0.9917984763741226,
+          "blank_fpr": 0.0,
+          "c_rec": 0.23255348930213957
+        },
+        "0.05": {
+          "raw_f1": 0.9904237682683172,
+          "blank_fpr": 0.10657868426314737,
+          "c_rec": 0.22015596880623875
+        },
+        "0.1": {
+          "raw_f1": 0.9886601088992969,
+          "blank_fpr": 0.0,
+          "c_rec": 0.272745450909818
+        },
+        "0.2": {
+          "raw_f1": 0.9801953166928339,
+          "blank_fpr": 0.32733453309338134,
+          "c_rec": 0.1933613277344531
+        }
+      },
+      "TFIDF_LR": {
+        "0.0": {
+          "raw_f1": 0.9731166912850813,
+          "blank_fpr": 1.0,
+          "c_rec": 0.0
+        },
+        "0.01": {
+          "raw_f1": 0.9726906359160595,
+          "blank_fpr": 1.0,
+          "c_rec": 0.0
+        },
+        "0.05": {
+          "raw_f1": 0.9711247383205214,
+          "blank_fpr": 1.0,
+          "c_rec": 0.0
+        },
+        "0.1": {
+          "raw_f1": 0.9678354389320619,
+          "blank_fpr": 1.0,
+          "c_rec": 0.0
+        },
+        "0.2": {
+          "raw_f1": 0.9449989309672074,
+          "blank_fpr": 1.0,
+          "c_rec": 0.0
+        }
+      },
+      "TextCNN": {
+        "0.0": {
+          "raw_f1": 0.9870283018867924,
+          "blank_fpr": 1.0,
+          "neutral_alert": true,
+          "c_rec": 0.0
+        },
+        "0.2": {
+          "raw_f1": 0.9651128701260628,
+          "blank_fpr": 0.41631673665266944,
+          "neutral_alert": true,
+          "c_rec": 0.0
+        }
+      }
+    },
+    "TFIDF_LR": {
+      "FPAD": {
+        "0.0": {
+          "c_rec_payload": 0.014,
+          "c_rec_strict": 0.014,
+          "nomal_persist": 0.9860000000000001,
+          "neutral_alert_rate": 0.0
+        },
+        "0.01": {
+          "c_rec_payload": 0.010666666666666666,
+          "c_rec_strict": 0.010666666666666666,
+          "nomal_persist": 0.9893333333333333,
+          "neutral_alert_rate": 0.0
+        },
+        "0.05": {
+          "c_rec_payload": 0.004666666666666667,
+          "c_rec_strict": 0.004666666666666667,
+          "nomal_persist": 0.9953333333333333,
+          "neutral_alert_rate": 0.0
+        },
+        "0.1": {
+          "c_rec_payload": 0.002,
+          "c_rec_strict": 0.002,
+          "nomal_persist": 0.9979999999999999,
+          "neutral_alert_rate": 0.0
+        },
+        "0.2": {
+          "c_rec_payload": 0.0006666666666666666,
+          "c_rec_strict": 0.0006666666666666666,
+          "nomal_persist": 0.9993333333333334,
+          "neutral_alert_rate": 0.0
+        }
+      },
+      "FPAD-OOD": {
+        "0.0": {
+          "c_rec_payload": 0.014,
+          "c_rec_strict": 0.014,
+          "nomal_persist": 0.9860000000000001,
+          "neutral_alert_rate": 0.0
+        },
+        "0.01": {
+          "c_rec_payload": 0.005333333333333333,
+          "c_rec_strict": 0.005333333333333333,
+          "nomal_persist": 0.9946666666666667,
+          "neutral_alert_rate": 0.0
+        },
+        "0.05": {
+          "c_rec_payload": 0.006000000000000001,
+          "c_rec_strict": 0.006000000000000001,
+          "nomal_persist": 0.9940000000000001,
+          "neutral_alert_rate": 0.0
+        },
+        "0.1": {
+          "c_rec_payload": 0.002,
+          "c_rec_strict": 0.002,
+          "nomal_persist": 0.9979999999999999,
+          "neutral_alert_rate": 0.0
+        },
+        "0.2": {
+          "c_rec_payload": 0.004666666666666667,
+          "c_rec_strict": 0.004666666666666667,
+          "nomal_persist": 0.9953306613226452,
+          "neutral_alert_rate": 0.0
+        }
+      }
+    },
+    "TextCNN": {
+      "FPAD": {
+        "0.0": {
+          "c_rec_payload": 0.624,
+          "c_rec_strict": 0.0,
+          "nomal_persist": 0.376,
+          "neutral_alert_rate": 1.0
+        },
+        "0.2": {
+          "c_rec_payload": 0.748,
+          "c_rec_strict": 0.0,
+          "nomal_persist": 0.252,
+          "neutral_alert_rate": 1.0
+        }
+      },
+      "FPAD-OOD": {
+        "0.0": {
+          "c_rec_payload": 0.594,
+          "c_rec_strict": 0.0,
+          "nomal_persist": 0.39634146341463417,
+          "neutral_alert_rate": 1.0
+        },
+        "0.2": {
+          "c_rec_payload": 0.714,
+          "c_rec_strict": 0.0,
+          "nomal_persist": 0.2729124236252546,
+          "neutral_alert_rate": 1.0
+        }
+      }
+    },
+    "SecVec_HTTPMulti": {
+      "FPAD": {
+        "0.0": {
+          "c_rec_payload": 0.134,
+          "c_rec_strict": 0.0,
+          "nomal_persist": 0.8649193548387096,
+          "neutral_alert_rate": 1.0
+        },
+        "0.2": {
+          "c_rec_payload": 0.234,
+          "c_rec_strict": 0.0,
+          "nomal_persist": 0.7636363636363637,
+          "neutral_alert_rate": 1.0
+        }
+      },
+      "FPAD-OOD": {
+        "0.0": {
+          "c_rec_payload": 0.108,
+          "c_rec_strict": 0.0,
+          "nomal_persist": 0.8911290322580645,
+          "neutral_alert_rate": 1.0
+        },
+        "0.2": {
+          "c_rec_payload": 0.206,
+          "c_rec_strict": 0.0,
+          "nomal_persist": 0.7923387096774194,
+          "neutral_alert_rate": 1.0
+        }
+      }
+    }
+  }
+}

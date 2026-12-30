@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\centering
+\caption{Multi-field HTTP request detection comparing standard raw metrics against \textbf{Causally Verified Detection (\texttt{C-Rec})} across cross-site production WCP 20k, FPAD, FPAD-OOD, and zero-day CVE. Requiring alerts to clear when ground-truth malicious MSUs are occluded (\texttt{Persist}\,$\downarrow$) and not fire on neutral \texttt{GET /x?k=1} exposes route memorization in single-site-trained models and highlights native SecVec's decisive lead.}
+\label{tab:http_detection}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l|cc|ccc|ccc|ccc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{2}{c|}{\textbf{WCP 20k (556 Sites)}} & \multicolumn{3}{c|}{\textbf{FPAD (16,197)}} & \multicolumn{3}{c|}{\textbf{FPAD-OOD (21,180)}} & \multicolumn{3}{c}{\textbf{CVE Zero-Day (9,248)}} \\
+ & \textbf{F1} & \textbf{FPR\,$\downarrow$} & \textbf{Raw F1} & \textbf{Persist\,$\downarrow$} & \textbf{C-Rec\,$\uparrow$} & \textbf{Raw F1} & \textbf{Persist\,$\downarrow$} & \textbf{C-Rec\,$\uparrow$} & \textbf{Raw F1} & \textbf{Persist\,$\downarrow$} & \textbf{C-Rec\,$\uparrow$} \\
+\midrule
+Coraza CRS v4 (PL1) & 0.817 & 29.66\% & 0.814 & 1.1\% & 0.516 & 0.841 & 2.9\% & 0.536 & 0.936 & 6.9\% & 0.648 \\
+TF-IDF + LR (single-site) & 0.667 & 100.00\% & 1.000 & 98.6\% & 0.014 & 1.000 & 98.6\% & 0.014 & 1.000 & 100.0\% & 0.000 \\
+TextCNN / WebSpotter (single-site) & 0.667 & 100.00\% & 1.000 & 37.6\% & 0.000 & 0.992 & 39.6\% & 0.000 & 1.000 & 99.6\% & 0.000 \\
+SecVec \texttt{HTTPMulti} (single-site) & -- & -- & 0.997 & 86.5\% & 0.000 & 0.997 & 89.1\% & 0.000 & 1.000 & 97.4\% & 0.000 \\
+\midrule
+\textbf{SecVec (Native, 0\% target train)} & \textbf{0.998} & \textbf{0.14\%} & 0.904 & \textbf{0.5\%} & \textbf{0.818} & 0.896 & \textbf{2.6\%} & \textbf{0.814} & 0.952 & \textbf{5.7\%} & \textbf{0.860} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\par\noindent\scriptsize Note: \textbf{Raw F1} is measured on each full benchmark split (16,197 FPAD, 21,180 FPAD-OOD, 9,248 CVE); \textbf{Persist} (residual alert rate after removing all ground-truth malicious MSUs) and \textbf{C-Rec} (strict Causally Verified Recall: flags attack $\land$ clears when GT malicious MSUs are removed $\land$ clears neutral \texttt{GET /x?k=1}) are audited on identical \texttt{strat500} splits. Single-site training on FPAD/CVE induces envelope memorization across every model family---including single-site \texttt{HTTPMulti}---yielding inflated Raw F1 ($\ge$0.992) yet near-zero \texttt{C-Rec} (0.000--0.014). Native SecVec inspects parsed fields via its white-box payload space with zero single-site memorization, achieving the highest \texttt{C-Rec} across all benchmarks (0.814--0.860) and 0.998 F1 (0.14\% FPR) on unseen WCP 20k sites.
+\end{table*}
