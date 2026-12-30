@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Multi-field HTTP request detection comparing standard raw metrics against \textbf{Causally Verified Detection (\texttt{C-Rec})} and \textbf{Joint Request+Span Attribution Recall (\texttt{JF-Rec})} across cross-site production WCP 20k, FPAD, FPAD-OOD, and zero-day CVE. Requiring alerts to clear when ground-truth malicious MSUs are occluded (\texttt{Persist}\,$\downarrow$), clear neutral \texttt{GET /x?k=1}, and natively pinpoint the offending payload bytes (\texttt{JF-Rec}) exposes route memorization in single-site models and highlights native SecVec's decisive lead.}
+\caption{Cross-dataset and multi-field HTTP generalization across cross-site production traffic (\textbf{WCP 20k}, 556 unseen websites) and three public HTTP benchmarks (\textbf{FPAD}, \textbf{FPAD-OOD}, and zero-day \textbf{CVE}), comparing raw Binary F1 (\texttt{Raw}) against payload-removed alert persistence (\texttt{Pers.}\,$\downarrow$), \textbf{Causally Verified Recall (\texttt{C-Rec})}, and \textbf{Joint Request+Span Attribution Recall (\texttt{JF-Rec})}.}
 \label{tab:http_detection}
 \scriptsize
 \setlength{\tabcolsep}{2.4pt}

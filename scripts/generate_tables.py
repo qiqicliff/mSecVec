@@ -6,9 +6,9 @@ mSecVec/results/*.json files.
 Table numbering (9 tables total; 0% MSU supervision on SecVec throughout):
   Main-Body Tables (Tables I-VI):
     Table I   (Sec. III-A): Native SecVec White-Box Interpretability (8 Unseen CVEs + 1 Benign DDL)
-    Table II  (Sec. IV-A) : Offline Payload Detection, Causal Verification, Hard-Negative Genre FPR, External-OOD & L5FO
+    Table II  (Sec. IV-A) : Base Dataset Detection Performance (Rec, FPR, F1 across Wild-GitHub, WCP Multi-Site, and FPAD)
     Table III (Sec. IV-B) : 54 KB Long-Document Needle Detection & Byte-Span Localization
-    Table IV  (Sec. IV-C) : Multi-Field HTTP Detection — Raw Metrics vs. C-Rec & Joint Request+Span Attribution (JF-Rec)
+    Table IV  (Sec. IV-C) : Cross-Dataset & Multi-Field HTTP Generalization (WCP 20k, FPAD, FPAD-OOD, Zero-Day CVE)
     Table V   (Sec. V-B)  : 7-Transform Adversarial Obfuscation (Paired Benign-Wrapper & Causal Evasion) + Syntax Twins
     Table VI  (Sec. VI)   : White-Box Feature-Space, Matryoshka Prefix & HTTP Context Ablation (with Causal & TreeSHAP Audit)
   Appendix Tables (Tables VII-IX):
@@ -251,7 +251,7 @@ def gen_tab1_native_audit_showcase():
         + f"{agg['cf_driver_verified_rate']*100:.1f}\\%"
         + r"} pass counterfactual driver drops (96.3\% CVE), and \textbf{"
         + f"{agg['cf_verdict_flip_rate']*100:.1f}\\%"
-        + r"} flip upon span masking. The benign SQL DDL triggers a false block in Coraza CRS v4 PL1 (Rule~942350), whereas SecVec's code suppressors explicitly exonerate it (0.00\% hard-negative FPR in Table~\ref{tab:wild_detection}).}",
+        + r"} flip upon span masking. The benign SQL DDL triggers a false block in Coraza CRS v4 PL1 (Rule~942350), whereas SecVec's code suppressors explicitly exonerate it (0.00\% FPR on Wild-GitHub in Table~\ref{tab:base_detection}).}",
         r"\end{table*}",
     ])
     write_tex("tab1_native_audit_showcase", "\n".join(lines))
@@ -293,67 +293,143 @@ def gen_tab3_longdoc_needles():
         r"\end{tabular}%",
         r"}",
         r"\vspace{2pt}",
-        r"\par\noindent\scriptsize Note: $\dagger$ Coraza CRS v4 (PL1) scans full documents via regex rules but incurs 62.3\% FPR on benign Wild-GitHub developer documents (Table~\ref{tab:wild_detection}). FastText, TF-IDF + LR, and WebSpotter's \texttt{TextCNN} truncate inputs, so binary detections on $>$8\,KB documents cannot inspect the deep embedded needle---confirmed by WebSpotter's 0/200 byte-span overlap (\texttt{IoU}=0.000). SecVec scans full inputs linearly without truncation, achieving 200/200 detection and ground-truth byte-span overlap.",
+        r"\par\noindent\scriptsize Note: $\dagger$ Coraza CRS v4 (PL1) scans full documents via regex rules but incurs 62.28\% FPR on benign Wild-GitHub documents (Table~\ref{tab:base_detection}). FastText, TF-IDF + LR, and WebSpotter's \texttt{TextCNN} truncate inputs, so binary detections on $>$8\,KB documents cannot inspect the deep embedded needle---confirmed by WebSpotter's 0/200 byte-span overlap (\texttt{IoU}=0.000). SecVec scans full inputs linearly without truncation, achieving 200/200 detection and ground-truth byte-span overlap.",
         r"\end{table*}",
     ]
     write_tex("tab3_longdoc_needles", "\n".join(lines))
 
 
-def gen_tab2_wild_detection():
-    """Table II (Sec IV-A): Offline Payload Detection, Causal Verification (BlkFPR/C-Rec), Hard-Negative FPR, External-OOD & L5FO."""
+def gen_tab2_base_detection():
+    """Table II (Sec IV-A): Base Dataset Detection Performance (Rec, FPR, F1) across Wild-GitHub, WCP Multi-Site, and FPAD."""
     d1 = json.load(open(os.path.join(RES_DIR, "exp1_offline_detection.json")))
-    ca0 = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))["part0_wild_table4_causal"]
-    wh = d1["part_a_wild"]["wild_holdout"]
-    ext = d1["part_a_wild"]["external_ood"]
-    l5 = d1["part_a_wild"]["open_set_l5fo"]
+    ca_wcp = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))["part2_wcp_poisoning"]
+    bf = json.load(open(os.path.join(RES_DIR, "base_detection_baselines.json")))
 
-    rows_spec = [
-        ("Coraza_CRS4_PL1", "Coraza CRS v4 (PL1)", "Coraza_CRS4_PL1", "Coraza_CRS4_PL1"),
-        ("TFIDF_LR", "TF-IDF + LR", "TFIDF_LR", "TFIDF_LR"),
-        ("FastText_700", "FastText", "FastText_700", "FastText_700"),
-        ("TextCNN_700", "TextCNN", "TextCNN_700", "TextCNN_700"),
-        ("MIDRULE", None, None, None),
-        ("SecVec_Released_128d", "\\textbf{SecVec}", "SecVec_Released_128d", "SecVec_Scratch_128d"),
+    wh = d1["part_a_wild"]["wild_holdout"]
+    ind = d1["part_b_http"]["in_domain"]
+
+    def get_row_metrics(method_id):
+        if method_id == "Coraza":
+            w = wh["Coraza_CRS4_PL1"]
+            c = bf["wcp_site_disjoint"]["Coraza_CRS4_PL1"]
+            f = ind["Coraza_CRS4_PL1"]["FPAD"]
+            return (
+                (w["recall"], w["fpr"], w["f1"]),
+                (c["recall"], c["fpr"], c["f1"]),
+                (f["recall"], f["fpr"], f["f1"]),
+            )
+        if method_id == "TFIDF_LR":
+            w = wh["TFIDF_LR"]
+            c = ca_wcp["TFIDF_LR"]["0.0"]
+            f = ind["TFIDF_LR"]["FPAD"]
+            return (
+                (w["recall"], w["fpr"], w["f1"]),
+                (c["recall"], c["fpr"], c["f1"]),
+                (f["recall"], f["fpr"], f["f1"]),
+            )
+        if method_id == "FastText":
+            w = wh["FastText_700"]
+            c = bf["wcp_site_disjoint"]["FastText_700"]
+            f = bf["fpad"]["FastText_700"]
+            return (
+                (w["recall"], w["fpr"], w["f1"]),
+                (c["recall"], c["fpr"], c["f1"]),
+                (f["recall"], f["fpr"], f["f1"]),
+            )
+        if method_id == "TextCNN":
+            w = wh["TextCNN_700"]
+            c = ca_wcp["TextCNN_700"]["0.0"]
+            f = ind["TextCNN_WebSpotter"]["FPAD"]
+            return (
+                (w["recall"], w["fpr"], w["f1"]),
+                (c["recall"], c["fpr"], c["f1"]),
+                (f["bin_recall"], f["fpr"], f["bin_f1"]),
+            )
+        if method_id == "SecVec_InDomain":
+            w = wh["SecVec_Scratch_128d"]
+            c = ca_wcp["SecVec_HTTPMulti_248d"]["0.0"]
+            f = ind["SecVec_HTTPMulti_Scratch"]["FPAD"]
+            return (
+                (w["recall"], w["fpr"], w["f1"]),
+                (c["recall"], c["fpr"], c["f1"]),
+                (f["bin_recall"], f["fpr"], f["bin_f1"]),
+            )
+        if method_id == "SecVec_Native":
+            w = wh["SecVec_Released_128d"]
+            c = ca_wcp["SecVec_Native"]
+            f = ind["SecVec_Released"]["FPAD"]["alert_only"]
+            return (
+                (w["recall"], w["fpr"], w["f1"]),
+                (c["recall"], c["fpr"], c["f1"]),
+                (f["recall"], f["fpr"], f["f1"]),
+            )
+        raise ValueError(method_id)
+
+    row_defs = [
+        ("Coraza", "Coraza CRS v4 (PL1)"),
+        ("TFIDF_LR", "TF-IDF + LR"),
+        ("FastText", "FastText"),
+        ("TextCNN", "TextCNN"),
+        ("MIDRULE", None),
+        ("SecVec_InDomain", r"\textbf{SecVec (In-Domain)}"),
+        ("SecVec_Native", r"\textbf{SecVec (Native, 0\% train)}"),
     ]
+
+    # Collect formatted strings to compute objective column-wise bests (after rounding)
+    raw_table = {}
+    for mid, _ in row_defs:
+        if mid != "MIDRULE":
+            raw_table[mid] = get_row_metrics(mid)
+
+    # Best rounded values per dataset and metric: max for Rec/F1 (3 decimals), min for FPR (2 decimals in %)
+    best_vals = []
+    for ds_idx in range(3):
+        recs = [round(raw_table[m][ds_idx][0], 3) for m in raw_table]
+        fprs = [round(raw_table[m][ds_idx][1] * 100.0, 2) for m in raw_table]
+        f1s = [round(raw_table[m][ds_idx][2], 3) for m in raw_table]
+        best_vals.append((max(recs), min(fprs), max(f1s)))
+
+    def fmt_cell(val, ds_idx, metric_idx):
+        if metric_idx == 1:
+            s = pct(val, 2)
+            is_best = round(val * 100.0, 2) == best_vals[ds_idx][1]
+        else:
+            s = f3(val)
+            is_best = round(val, 3) == best_vals[ds_idx][metric_idx]
+        return (r"\textbf{" + s + "}") if is_best else s
 
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{Offline payload detection and causal verification on Wild-GitHub Holdout (3,554 samples), five hard-negative benign genres, cross-source External-OOD (19,964 samples), and Open-Set Leave-5-Families-Out (L5FO) generalization.}",
-        r"\label{tab:wild_detection}",
+        r"\caption{Base dataset detection performance (\textbf{Rec}, \textbf{FPR}, \textbf{F1}) across three complete benchmarks spanning payload inspection (\textbf{Wild-GitHub}, 3,554 holdout), multi-site HTTP traffic (\textbf{WCP Multi-Site}, 4,000 test requests across 268 unseen websites), and public single-site HTTP traffic (\textbf{FPAD}, 16,197 test requests). Best values per column are highlighted in bold.}",
+        r"\label{tab:base_detection}",
         r"\scriptsize",
-        r"\setlength{\tabcolsep}{2.9pt}",
-        r"\resizebox{\linewidth}{!}{%",
-        r"\begin{tabular}{l|cccc|cc|ccccc|cc|cc}",
+        r"\setlength{\tabcolsep}{7.8pt}",
+        r"\begin{tabular}{l|ccc|ccc|ccc}",
         r"\toprule",
-        r"\multirow{2}{*}{\textbf{Method}} & \multicolumn{4}{c|}{\textbf{Wild-GitHub Holdout}} & \multicolumn{2}{c|}{\textbf{Causal}} & \multicolumn{5}{c|}{\textbf{Hard-Negative Genre FPR (\%)}} & \multicolumn{2}{c|}{\textbf{Ext-OOD}} & \multicolumn{2}{c}{\textbf{L5FO}} \\",
-        r" & \textbf{Rec} & \textbf{F1} & \textbf{FPR} & \textbf{Mac14} & \textbf{Blk\,$\downarrow$} & \textbf{C-Rec\,$\uparrow$} & \textbf{MinJS} & \textbf{Code} & \textbf{Struct} & \textbf{Tech} & \textbf{Prose} & \textbf{F1} & \textbf{FPR} & \textbf{Rec} & \textbf{F1} \\",
+        r"\multirow{2}{*}{\textbf{Method}} & \multicolumn{3}{c|}{\textbf{Wild-GitHub (3,554)}} & \multicolumn{3}{c|}{\textbf{WCP Multi-Site (4,000)}} & \multicolumn{3}{c}{\textbf{FPAD HTTP (16,197)}} \\",
+        r" & \textbf{Rec\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{F1\,$\uparrow$} & \textbf{Rec\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{F1\,$\uparrow$} & \textbf{Rec\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{F1\,$\uparrow$} \\",
         r"\midrule",
     ]
-    for wh_k, label, ext_k, l5_k in rows_spec:
-        if wh_k == "MIDRULE":
+    for mid, lbl in row_defs:
+        if mid == "MIDRULE":
             lines.append(r"\midrule")
             continue
-        v, g, e, o, c = wh[wh_k], wh[wh_k]["genre_fpr"], ext[ext_k], l5[l5_k], ca0[wh_k]
-        is_sv = label.startswith("\\textbf{SecVec}")
-        fmt_b = lambda s: (r"\textbf{" + s + "}") if is_sv else s
-        lines.append(
-            f"{label} & {f3(v['recall'])} & {fmt_b(f3(v['f1']))} & {fmt_b(pct(v['fpr']))} & {fmt_b(f3(v['attack_macro_f1']))} & "
-            f"{fmt_b(pct(c['blank_fpr'], 1))} & {fmt_b(f3(c['c_rec_1span']))} & "
-            f"{pct(g['minified_js']['fpr'], 1)} & {pct(g['source_code']['fpr'], 1)} & "
-            f"{pct(g['structured']['fpr'], 1)} & {pct(g['tech_article']['fpr'], 1)} & {pct(g['prose']['fpr'], 1)} & "
-            f"{fmt_b(f3(e['f1']))} & {fmt_b(pct(e['fpr']))} & {fmt_b(f3(o['recall']))} & {fmt_b(f3(o['f1']))} \\\\"
-        )
+        ms = raw_table[mid]
+        cells = []
+        for ds_idx in range(3):
+            for m_idx in range(3):
+                cells.append(fmt_cell(ms[ds_idx][m_idx], ds_idx, m_idx))
+        lines.append(f"{lbl} & " + " & ".join(cells) + r" \\")
 
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}%",
-        r"}",
+        r"\end{tabular}",
         r"\vspace{2pt}",
-        r"\par\noindent\scriptsize Note: \textbf{Rec/FPR}: recall and false-positive rate; \textbf{Mac14}: 14-class CWE attack Macro-F1 (omitted for binary Coraza CRS v4). \textbf{Causal} audits all 1,709 Wild-GitHub attacks: \textbf{Blk} (\texttt{BlkFPR}) measures false alerts on empty space-masked strings; \textbf{C-Rec} requires detecting the attack, flipping when the attributed malicious byte span is masked, and clearing empty/neutral (\texttt{x=1}) inputs. Every learned baseline (TF-IDF + LR, FastText, TextCNN) flags 100.0\% of empty strings and \texttt{x=1} (\texttt{C-Rec}=0.000), whereas SecVec achieves 0.700 single-span \texttt{C-Rec} (0.970 when multi-clause residual spans are also masked) at 0.00\% hard-negative FPR and 1.000 precision. Hard-negative genres: \textbf{MinJS} (minified JS), \textbf{Code} (source code), \textbf{Struct} (JSON/XML/YAML), \textbf{Tech} (technical articles), \textbf{Prose} (natural prose). \textbf{Open-Set L5FO} excludes five CWE families (\texttt{SSTI}, \texttt{SSRF}, \texttt{XXE}, \texttt{WebShell}, \texttt{Deserialization}) from training; all learned models, including SecVec (\texttt{PVec2x}), are retrained strictly on the remaining nine families. On the 34-sample HackSkills/PATT probe set, SecVec achieves 1.000 F1 vs.\ 0.909 (TF-IDF + LR) and 0.868 (TextCNN and FastText).",
+        r"\par\noindent\scriptsize Note: All supervised models (\texttt{TF-IDF + LR}, \texttt{FastText}, \texttt{TextCNN}, and \texttt{SecVec (In-Domain)}) are trained from scratch on identical splits (\texttt{wild\_train}: 7,479 payloads; \texttt{WCP}: 8,000 requests across 275 sites $\to$ 4,000 paired in-place requests across 268 unseen sites; \texttt{FPAD}: 37,779 train $\to$ 16,197 test). \texttt{SecVec (In-Domain)} uses 128d \texttt{PVec2x} on Wild-GitHub and 248d \texttt{HTTPMulti} on WCP and FPAD. \texttt{Coraza CRS v4 (PL1)} and \texttt{SecVec (Native)} require zero target-dataset training.",
         r"\end{table*}",
     ])
-    write_tex("tab2_wild_detection", "\n".join(lines))
+    write_tex("tab2_base_detection", "\n".join(lines))
 
 
 def gen_tab4_http_detection():
@@ -396,7 +472,7 @@ def gen_tab4_http_detection():
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{Multi-field HTTP request detection comparing standard raw metrics against \textbf{Causally Verified Detection (\texttt{C-Rec})} and \textbf{Joint Request+Span Attribution Recall (\texttt{JF-Rec})} across cross-site production WCP 20k, FPAD, FPAD-OOD, and zero-day CVE. Requiring alerts to clear when ground-truth malicious MSUs are occluded (\texttt{Persist}\,$\downarrow$), clear neutral \texttt{GET /x?k=1}, and natively pinpoint the offending payload bytes (\texttt{JF-Rec}) exposes route memorization in single-site models and highlights native SecVec's decisive lead.}",
+        r"\caption{Cross-dataset and multi-field HTTP generalization across cross-site production traffic (\textbf{WCP 20k}, 556 unseen websites) and three public HTTP benchmarks (\textbf{FPAD}, \textbf{FPAD-OOD}, and zero-day \textbf{CVE}), comparing raw Binary F1 (\texttt{Raw}) against payload-removed alert persistence (\texttt{Pers.}\,$\downarrow$), \textbf{Causally Verified Recall (\texttt{C-Rec})}, and \textbf{Joint Request+Span Attribution Recall (\texttt{JF-Rec})}.}",
         r"\label{tab:http_detection}",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{2.4pt}",
@@ -679,7 +755,7 @@ def gen_tab8_wcp_shadow():
     ws = d4["wcp_shadow"]
     s173, bfam = ws["wcp_173k_summary"], ws["wcp_173k_by_family"]
     lines = [
-        r"\begin{table}[t]",
+        r"\begin{table}[h!t]",
         r"\centering",
         r"\caption{Production shadow deployment of native SecVec across 173,924 WCP HTTP requests.}",
         r"\label{tab:wcp_shadow}",
@@ -738,7 +814,7 @@ def gen_tab9_datasets():
         r"\midrule",
         r"Evasion Suite & 7 & -- & 8,000 & 4,000 & 7 transforms $\times$ (500 atk + 500 benign) \\",
         r"Syntax Twins & 2 & -- & 40 & 22 & Paired active vs.\ benign syntax twins \\",
-        r"WCP 20k Panel & 8 & -- & 20,000 & 10,000 & Cross-site prod.\ HTTP \& CPU bench \\",
+        r"WCP 20k Panel & 8 & -- & 20,000 & 10,000 & Cross-site HTTP (plus 8k/4k site-disjoint split) \\",
         r"WCP Shadow 173k & 8 & -- & 173,924 & 73,924 & Production shadow triage (Appendix~\ref{app:shadow}) \\",
         r"\bottomrule",
         r"\end{tabular}%",
@@ -753,7 +829,7 @@ def main():
         os.remove(old)
     print("Generating top-conference mSecVec LaTeX tables (9 tables)...")
     gen_tab1_native_audit_showcase()
-    gen_tab2_wild_detection()
+    gen_tab2_base_detection()
     gen_tab3_longdoc_needles()
     gen_tab4_http_detection()
     gen_tab5_evasion_twins()

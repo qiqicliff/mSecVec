@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\caption{Base dataset detection performance (\textbf{Rec}, \textbf{FPR}, \textbf{F1}) across three complete benchmarks spanning payload inspection (\textbf{Wild-GitHub}, 3,554 holdout), multi-site HTTP traffic (\textbf{WCP Multi-Site}, 4,000 test requests across 268 unseen websites), and public single-site HTTP traffic (\textbf{FPAD}, 16,197 test requests). Best values per column are highlighted in bold.}
+\label{tab:base_detection}
+\scriptsize
+\setlength{\tabcolsep}{7.8pt}
+\begin{tabular}{l|ccc|ccc|ccc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{3}{c|}{\textbf{Wild-GitHub (3,554)}} & \multicolumn{3}{c|}{\textbf{WCP Multi-Site (4,000)}} & \multicolumn{3}{c}{\textbf{FPAD HTTP (16,197)}} \\
+ & \textbf{Rec\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{F1\,$\uparrow$} & \textbf{Rec\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{F1\,$\uparrow$} & \textbf{Rec\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{F1\,$\uparrow$} \\
+\midrule
+Coraza CRS v4 (PL1) & 0.817 & 62.28\% & 0.657 & 0.886 & 28.20\% & 0.818 & 0.687 & 0.02\% & 0.814 \\
+TF-IDF + LR & 0.964 & 1.57\% & 0.973 & 0.955 & 0.25\% & 0.975 & \textbf{1.000} & \textbf{0.00\%} & \textbf{1.000} \\
+FastText & 0.939 & 2.33\% & 0.956 & 0.840 & 11.75\% & 0.858 & 0.988 & 0.47\% & 0.993 \\
+TextCNN & 0.980 & 0.49\% & 0.987 & \textbf{0.996} & 2.05\% & 0.988 & \textbf{1.000} & 0.09\% & \textbf{1.000} \\
+\midrule
+\textbf{SecVec (In-Domain)} & \textbf{0.991} & 0.54\% & \textbf{0.992} & 0.982 & 0.30\% & \textbf{0.989} & 0.995 & 0.18\% & 0.997 \\
+\textbf{SecVec (Native, 0\% train)} & 0.975 & \textbf{0.00\%} & 0.988 & 0.961 & \textbf{0.20\%} & 0.979 & 0.824 & \textbf{0.00\%} & 0.904 \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\par\noindent\scriptsize Note: All supervised models (\texttt{TF-IDF + LR}, \texttt{FastText}, \texttt{TextCNN}, and \texttt{SecVec (In-Domain)}) are trained from scratch on identical splits (\texttt{wild\_train}: 7,479 payloads; \texttt{WCP}: 8,000 requests across 275 sites $\to$ 4,000 paired in-place requests across 268 unseen sites; \texttt{FPAD}: 37,779 train $\to$ 16,197 test). \texttt{SecVec (In-Domain)} uses 128d \texttt{PVec2x} on Wild-GitHub and 248d \texttt{HTTPMulti} on WCP and FPAD. \texttt{Coraza CRS v4 (PL1)} and \texttt{SecVec (Native)} require zero target-dataset training.
+\end{table*}

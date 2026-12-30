@@ -2,15 +2,14 @@
 """
 Generate publication-grade vector PDF/PNG figures for the mSecVec evaluation report.
 
-Clean sequential numbering matching tex/main.tex (8 figures total, zero redundancy):
+Clean sequential numbering matching tex/main.tex (7 figures total, zero redundancy):
   Fig. 1 (Sec. III-A): Full-Corpus Native SecVec Interpretability Audit (45,966 Alerts, 0% MSU Labels)
   Fig. 2 (Sec. III-B): Global White-Box Monosemanticity & Open-Set L5FO TreeSHAP (INTERPRETABILITY I2)
-  Fig. 3 (Sec. IV-A) : Hard-Negative Genre FPR & Multi-Class / External-OOD / Open-Set L5FO F1
-  Fig. 4 (Sec. V-A)  : Detection-Level Label Poisoning Robustness (Raw F1 & Causal Attribution Verification)
-  Fig. 5 (Sec. V-B)  : Causally Verified 7-Transform Obfuscation Evasion & Paired Benign-Wrapper / Syntax Twins
-  Fig. 6 (Sec. VI)   : Payload White-Box Feature Groups (+ SecSHAP & Null-Boundary Integrity) & Multi-Field HTTP Context Ablation
-  Fig. 7 (Appendix A): Native Emitted Wire-Span Compactness & HTTP Carrier Breakdown (44,299 HTTP Alerts)
-  Fig. 8 (Appendix B): Pure-CPU Single-Thread Latency & Multi-Core Scaling
+  Fig. 3 (Sec. V-A)  : Detection-Level Label Poisoning Robustness (Raw F1 & Causal Attribution Verification)
+  Fig. 4 (Sec. V-B)  : Causally Verified 7-Transform Obfuscation Evasion & Paired Benign-Wrapper / Syntax Twins
+  Fig. 5 (Sec. VI)   : Payload White-Box Feature Groups (+ SecSHAP & Null-Boundary Integrity) & Multi-Field HTTP Context Ablation
+  Fig. 6 (Appendix A): Native Emitted Wire-Span Compactness & HTTP Carrier Breakdown (44,299 HTTP Alerts)
+  Fig. 7 (Appendix B): Pure-CPU Single-Thread Latency & Multi-Core Scaling
 """
 import glob
 import json
@@ -159,72 +158,8 @@ def make_fig2_monosemantic_l5fo():
     print(f"  [Saved] {os.path.join(FIG_DIR, 'fig2_monosemantic_l5fo.pdf')}")
 
 
-def make_fig3_hardneg_and_ood():
-    """Fig. 3 (Sec IV-A): Hard-Negative 5-Genre FPR & Multi-Class / OOD / Open-Set L5FO F1."""
-    d1 = json.load(open(os.path.join(RES_DIR, "exp1_offline_detection.json")))
-    wh = d1["part_a_wild"]["wild_holdout"]
-    ext = d1["part_a_wild"]["external_ood"]
-    l5 = d1["part_a_wild"]["open_set_l5fo"]
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.35, 2.95))
-    fig.subplots_adjust(wspace=0.28, top=0.76)
-
-    genres = ["minified_js", "source_code", "tech_article", "structured", "prose"]
-    g_labels = ["MinJS", "Source\nCode", "Tech\nArticle", "Struct.\nConfig", "Natural\nProse"]
-    methods = [
-        ("Coraza_CRS4_PL1", "Coraza CRS v4", C_GRAY, "//"),
-        ("TFIDF_LR", "TF-IDF + LR", C_PURPLE, ".."),
-        ("FastText_700", "FastText", C_CYAN, "xx"),
-        ("TextCNN_700", "TextCNN", C_BLUE, "--"),
-        ("SecVec_Released_128d", "SecVec", C_RED, ""),
-    ]
-    x = np.arange(len(genres))
-    w = 0.16
-    for i, (mkey, mlabel, col, hatch) in enumerate(methods):
-        vals = [wh[mkey]["genre_fpr"][g]["fpr"] * 100.0 for g in genres]
-        offset = (i - (len(methods) - 1) / 2.0) * w
-        ax1.bar(x + offset, vals, width=w, label=mlabel, color=col, edgecolor="#222222", linewidth=0.55, hatch=hatch, alpha=0.92)
-        if mkey == "SecVec_Released_128d":
-            for bx in x + offset:
-                ax1.text(bx + 0.05, 2.2, "0%", ha="center", va="bottom", fontsize=6.3, color=C_RED, fontweight="bold",
-                         bbox=dict(facecolor="white", edgecolor="none", pad=0.35, alpha=0.85))
-    ax1.set_xticks(x); ax1.set_xticklabels(g_labels)
-    ax1.set_ylabel("False Positive Rate (%)")
-    ax1.set_ylim(0, 108)
-    ax1.set_xlabel("(a) Hard-Negative FPR Across 5 Benign Genres", fontsize=8.3, labelpad=5)
-    style_ax(ax1, "y")
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=3, frameon=True, edgecolor="#888888", fontsize=6.3, handlelength=1.2, columnspacing=0.6)
-
-    metrics_lbls = ["Wild 14-Cls\nMacro-F1", "External-OOD\n(19,964) F1", "Open-Set\nL5FO F1"]
-    x2 = np.arange(len(metrics_lbls))
-    w2 = 0.16
-    m_specs = [
-        ("Coraza CRS v4", [0.0, ext["Coraza_CRS4_PL1"]["f1"] * 100.0, l5["Coraza_CRS4_PL1"]["f1"] * 100.0], C_GRAY, "//"),
-        ("TF-IDF + LR", [wh["TFIDF_LR"]["attack_macro_f1"] * 100.0, ext["TFIDF_LR"]["f1"] * 100.0, l5["TFIDF_LR"]["f1"] * 100.0], C_PURPLE, ".."),
-        ("FastText", [wh["FastText_700"]["attack_macro_f1"] * 100.0, ext["FastText_700"]["f1"] * 100.0, l5["FastText_700"]["f1"] * 100.0], C_CYAN, "xx"),
-        ("TextCNN", [wh["TextCNN_700"]["attack_macro_f1"] * 100.0, ext["TextCNN_700"]["f1"] * 100.0, l5["TextCNN_700"]["f1"] * 100.0], C_BLUE, "--"),
-        ("SecVec", [wh["SecVec_Released_128d"]["attack_macro_f1"] * 100.0, ext["SecVec_Released_128d"]["f1"] * 100.0, l5["SecVec_Scratch_128d"]["f1"] * 100.0], C_RED, ""),
-    ]
-    for i, (lbl, vals, col, hatch) in enumerate(m_specs):
-        offset = (i - (len(m_specs) - 1) / 2.0) * w2
-        ax2.bar(x2 + offset, vals, width=w2, label=lbl, color=col, edgecolor="#222222", linewidth=0.55, hatch=hatch, alpha=0.92)
-        if lbl == "Coraza CRS v4":
-            ax2.text(x2[0] + offset, 2.0, "N/A", ha="center", va="bottom", fontsize=5.3, color=C_GRAY, fontweight="bold")
-        if lbl == "SecVec":
-            for bx, v in zip(x2 + offset, vals):
-                ax2.text(bx, v + 1.8, f"{v:.1f}", ha="center", va="bottom", fontsize=6.4, color=C_RED, fontweight="bold")
-    ax2.set_xticks(x2); ax2.set_xticklabels(metrics_lbls)
-    ax2.set_ylabel("F1-Score (%)")
-    ax2.set_ylim(0, 112)
-    ax2.set_xlabel("(b) Multi-Class, OOD & Open-Set F1", fontsize=8.3, labelpad=5)
-    style_ax(ax2, "y")
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=3, frameon=True, edgecolor="#888888", fontsize=6.3, handlelength=1.2, columnspacing=0.6)
-
-    save_fig(fig, "fig3_hardneg_and_ood")
-
-
-def make_fig4_poisoning_robustness():
-    """Fig. 4 (Sec V-A): Label Poisoning Robustness (0%-20%) on Wild-GitHub & Multi-Site WCP (Unseen Sites)."""
+def make_fig3_poisoning_robustness():
+    """Fig. 3 (Sec V-A): Label Poisoning Robustness (0%-20%) on Wild-GitHub & Multi-Site WCP (Unseen Sites)."""
     d3 = json.load(open(os.path.join(RES_DIR, "exp3_robustness.json")))
     ca = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))
     w_det = d3["part_a_detection_poisoning"]["wild_github"]
@@ -287,11 +222,11 @@ def make_fig4_poisoning_robustness():
     ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=1, frameon=True,
                edgecolor="#888888", fontsize=5.35, handlelength=1.6)
 
-    save_fig(fig, "fig4_poisoning_robustness")
+    save_fig(fig, "fig3_poisoning_robustness")
 
 
-def make_fig5_evasion_and_twins():
-    """Fig. 5 (Sec V-B): Causally Verified 7-Transform Obfuscation Evasion & Paired Wrapper/Twin FPR."""
+def make_fig4_evasion_and_twins():
+    """Fig. 4 (Sec V-B): Causally Verified 7-Transform Obfuscation Evasion & Paired Wrapper/Twin FPR."""
     d3 = json.load(open(os.path.join(RES_DIR, "exp3_robustness.json")))
     ev_ca = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))["part3_evasion_benign_wrappers"]
     tw = d3["part_c_evasion_twins"]["protocol_twins"]
@@ -372,11 +307,11 @@ def make_fig5_evasion_and_twins():
     style_ax(ax2, "y")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=3, frameon=True, edgecolor="#888888", fontsize=5.9, handlelength=1.1, columnspacing=0.5)
 
-    save_fig(fig, "fig5_evasion_and_twins")
+    save_fig(fig, "fig4_evasion_and_twins")
 
 
-def make_fig6_whitebox_ablation():
-    """Fig. 6 (Sec VI): Payload White-Box Feature Groups (Detection + SecSHAP + Null Integrity) & HTTP Context Ablation."""
+def make_fig5_whitebox_ablation():
+    """Fig. 5 (Sec VI): Payload White-Box Feature Groups (Detection + SecSHAP + Null Integrity) & HTTP Context Ablation."""
     d5 = json.load(open(os.path.join(RES_DIR, "exp5_ablation.json")))
     ca4 = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))["part4_ablation_causal"]
     wp = d5["whitebox_payload_ablation"]
@@ -447,11 +382,11 @@ def make_fig6_whitebox_ablation():
     style_ax(ax2, "y")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True, edgecolor="#888888", fontsize=5.9, handlelength=1.1, columnspacing=0.5)
 
-    save_fig(fig, "fig6_whitebox_ablation")
+    save_fig(fig, "fig5_whitebox_ablation")
 
 
-def make_fig7_span_compactness_carriers():
-    """Fig. 7 (Appendix A): Emitted Wire-Span Compactness & Native HTTP Carrier Breakdown (44,299 HTTP Alerts)."""
+def make_fig6_span_compactness_carriers():
+    """Fig. 6 (Appendix A): Emitted Wire-Span Compactness & Native HTTP Carrier Breakdown (44,299 HTTP Alerts)."""
     audit = json.load(open(os.path.join(RES_DIR, "native_explainability_audit.json")))
     cmap = {c["name"]: c for c in audit["corpora"]}
     agg_h = audit["aggregate_http"]
@@ -508,11 +443,11 @@ def make_fig7_span_compactness_carriers():
     style_ax(ax2, "x")
     ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.02), ncol=4, frameon=True, edgecolor="#888888", fontsize=5.9, handlelength=0.95, columnspacing=0.55)
 
-    save_fig(fig, "fig7_span_compactness_carriers")
+    save_fig(fig, "fig6_span_compactness_carriers")
 
 
-def make_fig8_latency_and_scaling():
-    """Fig. 8 (Appendix B): Pure-CPU Single-Thread Latency (log scale) & Multi-Core Scaling."""
+def make_fig7_latency_and_scaling():
+    """Fig. 7 (Appendix B): Pure-CPU Single-Thread Latency (log scale) & Multi-Core Scaling."""
     d4 = json.load(open(os.path.join(RES_DIR, "exp4_online_monitoring.json")))
     sv_s, sv_p, cor, py, sc = d4["secvec_http_single"], d4["secvec_payload_single"], d4["coraza_b12_single"], d4["python_ml_dl_single_thread"], d4["secvec_http_scaling"]
 
@@ -563,22 +498,21 @@ def make_fig8_latency_and_scaling():
     style_ax(ax2, "both")
     ax2.legend(loc="center right", bbox_to_anchor=(0.985, 0.28), ncol=1, frameon=True, edgecolor="#888888", fontsize=6.2, handlelength=1.6, framealpha=0.95)
 
-    save_fig(fig, "fig8_latency_and_scaling")
+    save_fig(fig, "fig7_latency_and_scaling")
 
 
 def main():
     for old in glob.glob(os.path.join(FIG_DIR, "*")):
         if old.endswith((".pdf", ".png")):
             os.remove(old)
-    print("Generating top-conference mSecVec figures (8 figures, zero redundancy)...")
+    print("Generating top-conference mSecVec figures (7 figures, zero redundancy)...")
     make_fig1_native_explainability_corpus()
     make_fig2_monosemantic_l5fo()
-    make_fig3_hardneg_and_ood()
-    make_fig4_poisoning_robustness()
-    make_fig5_evasion_and_twins()
-    make_fig6_whitebox_ablation()
-    make_fig7_span_compactness_carriers()
-    make_fig8_latency_and_scaling()
+    make_fig3_poisoning_robustness()
+    make_fig4_evasion_and_twins()
+    make_fig5_whitebox_ablation()
+    make_fig6_span_compactness_carriers()
+    make_fig7_latency_and_scaling()
     print("[DONE] Figures generated in", FIG_DIR)
 
 

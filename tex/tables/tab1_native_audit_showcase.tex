@@ -53,5 +53,5 @@
 \bottomrule
 \end{tabular}
 \vspace{2pt}
-\parbox{\textwidth}{\scriptsize \textbf{Full-Corpus Consistency (Fig.~\ref{fig:native_corpus}, Appendix~\ref{app:span_compactness}):} Across all \textbf{45,966} native alerts (5 full benchmarks, 52,746 attacks), \textbf{99.3\%} emit compact wire spans (20.8\%--27.1\% median HTTP bytes), \textbf{100.0\%} use white-box Top-1/Top-3 drivers, \textbf{84.9\%} pass counterfactual driver drops (96.3\% CVE), and \textbf{96.5\%} flip upon span masking. The benign SQL DDL triggers a false block in Coraza CRS v4 PL1 (Rule~942350), whereas SecVec's code suppressors explicitly exonerate it (0.00\% hard-negative FPR in Table~\ref{tab:wild_detection}).}
+\parbox{\textwidth}{\scriptsize \textbf{Full-Corpus Consistency (Fig.~\ref{fig:native_corpus}, Appendix~\ref{app:span_compactness}):} Across all \textbf{45,966} native alerts (5 full benchmarks, 52,746 attacks), \textbf{99.3\%} emit compact wire spans (20.8\%--27.1\% median HTTP bytes), \textbf{100.0\%} use white-box Top-1/Top-3 drivers, \textbf{84.9\%} pass counterfactual driver drops (96.3\% CVE), and \textbf{96.5\%} flip upon span masking. The benign SQL DDL triggers a false block in Coraza CRS v4 PL1 (Rule~942350), whereas SecVec's code suppressors explicitly exonerate it (0.00\% FPR on Wild-GitHub in Table~\ref{tab:base_detection}).}
 \end{table*}
