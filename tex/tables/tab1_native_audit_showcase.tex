@@ -4,7 +4,7 @@
 \label{tab:native_showcase}
 \scriptsize
 \setlength{\tabcolsep}{2.8pt}
-\renewcommand{\arraystretch}{1.04}
+\renewcommand{\arraystretch}{1.01}
 \begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.65cm} >{\raggedright\arraybackslash}p{7.45cm} >{\raggedright\arraybackslash}p{5.30cm} @{}}
 \toprule
 \multicolumn{3}{@{}l@{}}{\parbox{\textwidth}{\scriptsize\textbf{Shading:}\; \wbA{Core Driver} \; \wbB{Strong Cue} \; \wbC{Moderate Dim} \; \wbD{General Structural} \;$\cdot$\; \wbsA{Benign Suppressor} \; \wbsB{Benign Driver} \;$\cdot$\; \hlspan{Emitted Span}~(\texttt{raw[s:e]})}} \\
@@ -16,36 +16,36 @@
 \textbf{CVE-2022-32028}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{ctxgray}{GET /tienda1/admin/manage\_user.php?\allowbreak id=-1\%20union\%20select\%201,\allowbreak md5(999999999),3,4,5--+}} &
 \wbA{multi\_prim~0.74} \wbA{prim\_sql\_dml~1.00} \wbA{sub\_sqli\_union~0.92} \wbA{prim\_sql\_func~0.92} \wbB{tok\_switch~0.67} \wbB{comment\_null~0.55} \wbC{shannon\_ent~0.53} \wbC{len\_log~0.47} \wbC{nested\_enc~0.45} &
 \textbf{AtkSQLi} (CWE-89)\newline \hlspan{-1\%20union\%20select\%201,md5(99999999}\newline \hlspan{9),3,4,5--+}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily query [38,85)/118B $\cdot$ sql\_union\_core $\cdot$ risk:1.00$\to$0.001} \\
-\addlinespace[1.1pt]
+\addlinespace[0.8pt]
 \textbf{CVE-2023-33584}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{ctxgray}{POST /enrollment/ajax.php?action=\allowbreak login\newline \textbf{Body:} username='+or+1\%3D1+\%23\&password=\allowbreak 2h8HiBo0Crkb1J2njHfvbhk5JYa}} &
 \wbA{multi\_prim~0.87} \wbA{prim\_tautology~1.00} \wbA{short\_probe~0.90} \wbA{tok\_switch~1.00} \wbB{quote\_imbal~0.75} \wbB{url\_enc~0.64} \wbB{comment\_null~0.55} \wbC{nested\_enc~0.45} \wbC{sym\_dens~0.43} &
 \textbf{AtkSQLi} (CWE-89)\newline \hlspan{'+or+1\%3D1+\%23}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily body/form [149,163)/200B $\cdot$ sql\_quote\_taut $\cdot$ risk:1.00$\to$0.001} \\
-\addlinespace[1.1pt]
+\addlinespace[0.8pt]
 \textbf{CVE-2023-4173}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{ctxgray}{GET /tienda1/classified/\%22\%3E\%3Cim\allowbreak g\%20src\%3Da\%20onerror\%3Dalert('docu\allowbreak ment.domain')\%3E/search?id=1\&\allowbreak category=1}} &
 \wbA{multi\_prim~0.67} \wbA{prim\_xss\_tag~1.00} \wbA{sub\_xss\_break~1.00} \wbB{prim\_xss\_evt~1.00} \wbB{tok\_switch~0.67} \wbB{url\_enc~0.58} \wbC{shannon\_ent~0.55} \wbC{len\_log~0.50} \wbC{nested\_enc~0.45} &
 \textbf{AtkXSS} (CWE-79)\newline \hlspan{\%22\%3E\%3Cimg\%20src\%3Da\%20onerror\%3Da}\newline \hlspan{lert('document.domain')\%3E}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily path [24,86)/142B $\cdot$ xss\_breakout\_tag $\cdot$ risk:1.00$\to$0.001} \\
-\addlinespace[1.1pt]
+\addlinespace[0.8pt]
 \textbf{CVE-2023-25573}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{ctxgray}{POST /tienda1/api/jmeter/download/\allowbreak files\newline \textbf{Body:} \{"reportId":"Nc2e","bodyFiles":[\{\allowbreak "id":"5lU","name":"/etc/\allowbreak passwd"\}]\}}} &
 \wbA{multi\_prim~0.76} \wbA{prim\_sens\_path~1.00} \wbA{short\_probe~0.90} \wbC{tok\_switch~0.42} \wbC{shannon\_ent~0.39} \wbC{head\_tail~0.40} \wbD{len\_log~0.30} \wbD{uri\_path~0.22} \wbD{sym\_dens~0.18} &
 \textbf{AtkPathTrav} (CWE-22)\newline \hlspan{/etc/passwd}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily body/json [176,187)/191B $\cdot$ path\_sensitive\_file $\cdot$ risk:1.00$\to$0.001} \\
-\addlinespace[1.1pt]
+\addlinespace[0.8pt]
 \textbf{CVE-2022-40881}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{ctxgray}{POST /tienda1/network\_test.php\newline \textbf{Body:} host=\%0acat\$\{IFS\}/etc/passwd\%0a\&\allowbreak command=ping}} &
 \wbA{multi\_prim~0.67} \wbA{sub\_cmdi\_unix~0.92} \wbA{prim\_cmd\_bin~1.00} \wbA{prim\_cmd\_meta~1.00} \wbB{tok\_switch~0.73} \wbC{shannon\_ent~0.49} \wbC{nested\_enc~0.45} \wbC{len\_log~0.40} \wbD{url\_enc~0.35} &
 \textbf{AtkCMDi} (CWE-78)\newline \hlspan{\%0acat\$\{IFS\}/etc/passwd\%0a}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily body/form [137,163)/176B $\cdot$ cmd\_shell\_exec $\cdot$ risk:1.00$\to$0.001} \\
-\addlinespace[1.1pt]
+\addlinespace[0.8pt]
 \textbf{CVE-2022-0346}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{ctxgray}{GET /?id=3\&p=1\&xsg-provider=\allowbreak data:\%2F\%2Ftext\%2Fhtml,\%3C\%3Fphp\%20\allowbreak echo\%20md5(\%22CVE-2022-0346\%22);\allowbreak \%20\%2F\%2F\&xsg-format=yyy\&xsg-type=\allowbreak zz\&xsg-page=pp}} &
 \wbA{multi\_prim~0.67} \wbA{prim\_webshell~1.00} \wbB{tok\_switch~0.77} \wbB{url\_enc~0.71} \wbC{len\_log~0.52} \wbC{shannon\_ent~0.52} \wbC{nested\_enc~0.45} \wbC{head\_tail~0.39} \wbC{sym\_rich~0.35} &
 \textbf{AtkWebShell} (CWE-94)\newline \hlspan{data:\%2F\%2Ftext\%2Fhtml,\%3C\%3Fphp\%20e}\newline \hlspan{cho\%20md5(\%22CVE-2022-0346\%22);\%20\%2}\newline \hlspan{F\%2F}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily query [28,104)/176B $\cdot$ webshell\_php\_tag $\cdot$ risk:1.00$\to$0.001} \\
-\addlinespace[1.1pt]
+\addlinespace[0.8pt]
 \textbf{CVE-2023-1177}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{ctxgray}{POST /ajax-api/2.0/mlflow/\allowbreak model-versions/create\newline \textbf{Body:} \{"name":"2h8A6Bj0LtELQM5igWuOrYqV\allowbreak Nke","source":"file:///etc/"\}}} &
 \wbA{multi\_prim~0.76} \wbA{prim\_ssrf\_net~0.92} \wbB{prim\_sens\_path~0.92} \wbB{short\_probe~0.90} \wbC{tok\_switch~0.38} \wbC{sym\_dens~0.42} \wbD{shannon\_ent~0.34} \wbD{len\_log~0.31} \wbD{uri\_path~0.24} &
 \textbf{AtkSSRF} (CWE-918)\newline \hlspan{file:///etc/}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily body/json [180,192)/194B $\cdot$ path\_sensitive\_file $\cdot$ risk:1.00$\to$0.000} \\
-\addlinespace[1.1pt]
+\addlinespace[0.8pt]
 \textbf{CVE-2022-37299}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{ctxgray}{GET /tienda1/static/ueditor/php/\allowbreak controller.php?action=proxy\&remote=\allowbreak php:\%2F\%2Ffilter\%2Fconvert.base64-e\allowbreak ncode\%2Fresource=\%2Fetc\%2Fpasswd\&\allowbreak maxwidth=-1\&referer=test}} &
 \wbA{multi\_prim~0.64} \wbA{prim\_xxe\_ent~0.92} \wbB{shannon\_ent~0.54} \wbB{len\_log~0.51} \wbB{tok\_switch~0.49} \wbC{nested\_enc~0.45} \wbC{url\_enc~0.40} \wbD{sym\_rich~0.25} \wbD{prim\_sens\_path~0.22} &
 \textbf{AtkXXE} (CWE-611)\newline \hlspan{php:\%2F\%2Ffilter\%2Fconvert.base64-en}\newline \hlspan{code\%2Fresource=\%2Fetc\%2Fpasswd}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily query [67,134)/192B $\cdot$ xxe\_php\_filter $\cdot$ risk:1.00$\to$0.450} \\
 \midrule
-\rowcolor{secrowbg}\multicolumn{3}{@{}l@{}}{\textbf{Hard-Negative Benign Contrast (SQL DDL Containing SQL Keywords --- Zero Attack Primitives Activated)}} \\
+\rowcolor{secrowbg}\multicolumn{3}{@{}l@{}}{\textbf{Hard-Negative Benign Contrast (SQL DDL Falsely Flagged by Coraza CRS v4 Rule 942350 --- Exonerated by SecVec)}} \\
 \midrule
 \textbf{Benign SQL DDL}\newline {\fontsize{5.8}{6.8}\selectfont\ttfamily\textcolor{ctxgray}{POST /api/v1/migrations/validate \textbar{} Body:\newline CREATE TABLE IF NOT EXISTS tenant\_events\_44 (event\_id BIGSERIAL, select\_mode VARCHAR(32)\ldots)}} &
 \wbsA{suppress\_code~0.96} \wbsA{suppress\_minjs~0.89} \wbsB{len\_log~0.71} \wbsB{shannon\_ent~0.63} \wbsB{sym\_rich~0.30} \wbD{tok\_switch~0.39} \wbD{bracket\_nest~0.28} \wbD{alpha\_purity~0.25} \wbD{ent\_jump~0.16} &
@@ -53,5 +53,5 @@
 \bottomrule
 \end{tabular}
 \vspace{2pt}
-\parbox{\textwidth}{\scriptsize \textbf{Full-Corpus Consistency (Fig.~\ref{fig:native_corpus}):} Auditing all \textbf{45,966} native SecVec alerts across five complete attack benchmarks (52,746 attacks) verifies that this exact white-box structure holds globally: \textbf{99.3\%} directly emit compact wire/byte spans (median 20.8\%--27.1\% of HTTP bytes), \textbf{100.0\%} of Top-1 and Top-3 drivers are explicit white-box dimensions, \textbf{84.9\%} pass built-in counterfactual driver-drop checks (96.3\% on zero-day CVEs), and \textbf{96.5\%} flip to benign upon masking the emitted span (\textbf{97.4\%} across HTTP alerts).}
+\parbox{\textwidth}{\scriptsize \textbf{Full-Corpus Consistency (Fig.~\ref{fig:native_corpus}):} Across all \textbf{45,966} native alerts (5 full benchmarks, 52,746 attacks), \textbf{99.3\%} emit compact wire spans (20.8\%--27.1\% median HTTP bytes), \textbf{100.0\%} use white-box Top-1/Top-3 drivers, \textbf{84.9\%} pass counterfactual driver drops (96.3\% CVE), and \textbf{96.5\%} flip upon span masking. The benign SQL DDL triggers a false block in Coraza CRS v4 PL1 (Rule~942350), whereas SecVec's code suppressors explicitly exonerate it (0.00\% hard-negative FPR in Table~\ref{tab:wild_detection}).}
 \end{table*}

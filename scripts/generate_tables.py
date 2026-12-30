@@ -219,7 +219,7 @@ def gen_tab1_native_audit_showcase():
         r"\label{tab:native_showcase}",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{2.8pt}",
-        r"\renewcommand{\arraystretch}{1.04}",
+        r"\renewcommand{\arraystretch}{1.01}",
         r"\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.65cm} >{\raggedright\arraybackslash}p{7.45cm} >{\raggedright\arraybackslash}p{5.30cm} @{}}",
         r"\toprule",
         r"\multicolumn{3}{@{}l@{}}{\parbox{\textwidth}{\scriptsize\textbf{Shading:}\; \wbA{Core Driver} \; \wbB{Strong Cue} \; \wbC{Moderate Dim} \; \wbD{General Structural} \;$\cdot$\; \wbsA{Benign Suppressor} \; \wbsB{Benign Driver} \;$\cdot$\; \hlspan{Emitted Span}~(\texttt{raw[s:e]})}} \\",
@@ -232,11 +232,11 @@ def gen_tab1_native_audit_showcase():
     for idx, c in enumerate(atk_rows):
         lines.append(build_row(c))
         if idx < len(atk_rows) - 1:
-            lines.append(r"\addlinespace[1.1pt]")
+            lines.append(r"\addlinespace[0.8pt]")
 
     lines.extend([
         r"\midrule",
-        r"\rowcolor{secrowbg}\multicolumn{3}{@{}l@{}}{\textbf{Hard-Negative Benign Contrast (SQL DDL Containing SQL Keywords --- Zero Attack Primitives Activated)}} \\",
+        r"\rowcolor{secrowbg}\multicolumn{3}{@{}l@{}}{\textbf{Hard-Negative Benign Contrast (SQL DDL Falsely Flagged by Coraza CRS v4 Rule 942350 --- Exonerated by SecVec)}} \\",
         r"\midrule",
     ])
     for c in ben_rows:
@@ -246,19 +246,17 @@ def gen_tab1_native_audit_showcase():
         r"\bottomrule",
         r"\end{tabular}",
         r"\vspace{2pt}",
-        r"\parbox{\textwidth}{\scriptsize \textbf{Full-Corpus Consistency (Fig.~\ref{fig:native_corpus}):} Auditing all \textbf{"
+        r"\parbox{\textwidth}{\scriptsize \textbf{Full-Corpus Consistency (Fig.~\ref{fig:native_corpus}):} Across all \textbf{"
         + f"{agg['native_alerts']:,}"
-        + r"} native SecVec alerts across five complete attack benchmarks ("
+        + r"} native alerts (5 full benchmarks, "
         + f"{agg['total_attacks']:,}"
-        + r" attacks) verifies that this exact white-box structure holds globally: \textbf{"
+        + r" attacks), \textbf{"
         + f"{agg['span_emitted_rate']*100:.1f}\\%"
-        + r"} directly emit compact wire/byte spans (median 20.8\%--27.1\% of HTTP bytes), \textbf{100.0\%} of Top-1 and Top-3 drivers are explicit white-box dimensions, \textbf{"
+        + r"} emit compact wire spans (20.8\%--27.1\% median HTTP bytes), \textbf{100.0\%} use white-box Top-1/Top-3 drivers, \textbf{"
         + f"{agg['cf_driver_verified_rate']*100:.1f}\\%"
-        + r"} pass built-in counterfactual driver-drop checks (96.3\% on zero-day CVEs), and \textbf{"
+        + r"} pass counterfactual driver drops (96.3\% CVE), and \textbf{"
         + f"{agg['cf_verdict_flip_rate']*100:.1f}\\%"
-        + r"} flip to benign upon masking the emitted span (\textbf{"
-        + f"{agg_h['cf_verdict_flip_rate']*100:.1f}\\%"
-        + r"} across HTTP alerts).}",
+        + r"} flip upon span masking. The benign SQL DDL triggers a false block in Coraza CRS v4 PL1 (Rule~942350), whereas SecVec's code suppressors explicitly exonerate it (0.00\% hard-negative FPR in Table~\ref{tab:wild_detection}).}",
         r"\end{table*}",
     ])
     write_tex("tab1_native_audit_showcase", "\n".join(lines))
