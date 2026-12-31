@@ -580,8 +580,9 @@ def gen_tab5_evasion_twins():
 
 
 def gen_tab6_ablation():
-    """Table VI (Sec VI): White-Box Feature-Space, Matryoshka Prefix & HTTP Context Ablation with Causal & TreeSHAP Audit."""
+    """Table VI (Sec VI): Controlled Ablation Across 3 Core Benchmarks (Wild-GitHub, WCP Multi-Site, CVE Zero-Day)."""
     d5 = json.load(open(os.path.join(RES_DIR, "exp5_ablation.json")))
+    wcp_ab = json.load(open(os.path.join(RES_DIR, "wcp_ablation.json")))
     ca_all = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))
     ca4 = ca_all["part4_ablation_causal"]
     fa_http = ca_all["part1_http_field_attribution"]
@@ -589,50 +590,50 @@ def gen_tab6_ablation():
     hm = d5["httpmulti_ablation"]
     pa_c = ca4["payload_ablation"]
     ma_c = ca4["matryoshka_ablation"]
+    wcp_hm = wcp_ab["httpmulti_wcp"]
+    wcp_nat = wcp_ab["native_secvec"]
     wcp_n = ca4["wcp_278site_neutral_fpr"]
 
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{Controlled feature-space and context ablations (0\% location supervision; all variants retrained from scratch on identical splits, 3-seed means) combining standard detection metrics with \textbf{causal boundary integrity} (\texttt{BlkFPR}) and \textbf{exact \texttt{TreeSHAP} white-box attribution fidelity} (\texttt{WB-SHAP}, \texttt{SecSHAP}).}",
+        r"\caption{Controlled feature-space, prefix-width, and HTTP-context ablations across three core benchmarks (\textbf{Wild-GitHub}, \textbf{WCP Multi-Site}, and \textbf{CVE Zero-Day}; 0\% location supervision, 3-seed scratch means).}",
         r"\label{tab:ablation}",
         r"\scriptsize",
-        r"\setlength{\tabcolsep}{2.9pt}",
+        r"\setlength{\tabcolsep}{4.6pt}",
         r"\resizebox{\linewidth}{!}{%",
-        r"\begin{tabular}{l|c|cccccc|ccc}",
+        r"\begin{tabular}{l|c|cccc|cc}",
         r"\toprule",
-        r"\textbf{(A) Payload White-Box Feature Groups (128d \texttt{PVec2x})} & \textbf{Dim} & \textbf{Wild F1} & \textbf{Wild FPR} & \textbf{Prose\,$\downarrow$} & \textbf{Mac14} & \textbf{Ext-OOD} & \textbf{L5FO} & \textbf{BlkFPR\,$\downarrow$} & \textbf{WB-SHAP} & \textbf{SecSHAP} \\",
+        r"\textbf{(A) Payload White-Box Feature Groups (Wild-GitHub, 128d \texttt{PVec2x})} & \textbf{Dim} & \textbf{F1\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{Prose FPR\,$\downarrow$} & \textbf{CWE-14 F1\,$\uparrow$} & \textbf{Blank FPR\,$\downarrow$} & \textbf{Concept SHAP\,$\uparrow$} \\",
         r"\midrule",
     ]
     part_a = [
         ("Full_128d", "Full_128d", r"\textbf{Full \texttt{PVec2x} (White-Box + Greybox + Sketch)}"),
-        ("WhiteBox_Only_100d", "Whitebox_Only_100d", "White-Box Annotations Only (w/o Greybox \\& Opaque Sketch)"),
-        ("wo_AttackPrimitives", "wo_AttackPrimitives", "\\quad w/o Attack Primitives \\& Sub-Primitives (\\texttt{[24..39, 64..75, 82..87]})"),
-        ("wo_PurityAndSuppressors", "wo_PuritySuppressors", "\\quad w/o Benign Purity \\& Hard-Negative Suppressors (\\texttt{[0..7, 60..62, 76..82]})"),
-        ("wo_EncodingSyntaxBalance", "wo_EncodingSyntax", "\\quad w/o Encoding, Decoding \\& Lexical Syntax-Balance (\\texttt{[16..23, 63]})"),
-        ("OpaqueSketch_Only_12d", "OpaqueSketch_Only", "Opaque N-gram Sketch Only (No White-Box Annotations, \\texttt{[48..59]})"),
+        ("WhiteBox_Only_100d", "Whitebox_Only_100d", r"White-Box Only (w/o Greybox \& Opaque Sketch)"),
+        ("wo_AttackPrimitives", "wo_AttackPrimitives", r"\quad w/o Attack Primitives \& Sub-Primitives (\texttt{[24..39, 64..75, 82..87]})"),
+        ("wo_PurityAndSuppressors", "wo_PuritySuppressors", r"\quad w/o Benign Purity \& Suppressors (\texttt{[0..7, 60..62, 76..82]})"),
+        ("wo_EncodingSyntaxBalance", "wo_EncodingSyntax", r"\quad w/o Encoding \& Lexical Syntax-Balance (\texttt{[16..23, 63]})"),
+        ("OpaqueSketch_Only_12d", "OpaqueSketch_Only", r"Opaque N-gram Sketch Only (No White-Box, \texttt{[48..59]})"),
     ]
     for k5, kc, lbl in part_a:
         v, c = wp[k5], pa_c[kc]
         is_f = (k5 == "Full_128d")
         is_wb_only = (k5 == "WhiteBox_Only_100d")
         B = lambda s: (r"\textbf{" + s + "}") if is_f else s
-        wb_sh_s = (pct(c["wb_shap_share"], 1) + "$^\\dagger$") if is_wb_only else B(pct(c["wb_shap_share"], 1))
         sec_sh_s = (pct(c["sec_concept_shap_share"], 1) + "$^\\dagger$") if is_wb_only else B(pct(c["sec_concept_shap_share"], 1))
         lines.append(
             f"{lbl} & {v['dim']} & {B(f3(v['wild_f1']))} & {B(pct(v['wild_fpr']))} & {B(pct(c['prose_fpr'], 1))} & "
-            f"{f3(v['wild_macro14'])} & {f3(v['ext_ood_f1'])} & {B(f3(v['l5fo_f1']))} & "
-            f"{B(pct(c['blank_fpr'], 1))} & {wb_sh_s} & {sec_sh_s} \\\\"
+            f"{f3(v['wild_macro14'])} & {B(pct(c['blank_fpr'], 1))} & {sec_sh_s} \\\\"
         )
 
     lines.extend([
         r"\midrule\midrule",
-        r"\textbf{(B) Matryoshka White-Box Prefix Width} & \textbf{Dim (WB\%)} & \textbf{Wild F1} & \textbf{Wild FPR} & \textbf{Prose\,$\downarrow$} & \textbf{Mac14} & \textbf{Ext-OOD} & \textbf{L5FO} & \textbf{BlkFPR\,$\downarrow$} & \textbf{WB-SHAP} & \textbf{SecSHAP} \\",
+        r"\textbf{(B) Matryoshka Prefix Width (Wild-GitHub)} & \textbf{Dim (WB\%)} & \textbf{F1\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{Prose FPR\,$\downarrow$} & \textbf{CWE-14 F1\,$\uparrow$} & \textbf{Blank FPR\,$\downarrow$} & \textbf{Concept SHAP\,$\uparrow$} \\",
         r"\midrule",
     ])
     for k5, kc, lbl, dim_s in [
         ("Matryoshka_64d", "PVec_64d", r"Compact Prefix (\texttt{PVec}, Core L7 Primitives)", "64 (68.8\\%)"),
-        ("Full_128d", "PVec2x_128d", r"\textbf{Canonical Prefix (\texttt{PVec2x}, +Sub-Primitives \& Suppressors)}", "\\textbf{128 (78.1\\%)}"),
+        ("Full_128d", "PVec2x_128d", r"\textbf{Canonical Prefix (\texttt{PVec2x}, +Sub-Primitives \& Suppressors)}", r"\textbf{128 (78.1\%)}"),
         ("Matryoshka_256d", "PVec4x_256d", r"Extended Prefix (\texttt{PVec4x}, +Transport \& Wide Sketch)", "256 (60.9\\%)"),
     ]:
         v, c = wp[k5], ma_c[kc]
@@ -640,13 +641,12 @@ def gen_tab6_ablation():
         B = lambda s: (r"\textbf{" + s + "}") if is_128 else s
         lines.append(
             f"{lbl} & {dim_s} & {B(f3(v['wild_f1']))} & {B(pct(v['wild_fpr']))} & {B(pct(c['prose_fpr'], 1))} & "
-            f"{B(f3(v['wild_macro14']))} & {B(f3(v['ext_ood_f1']))} & {f3(v['l5fo_f1'])} & "
-            f"{B(pct(c['blank_fpr'], 1))} & {B(pct(c['wb_shap_share'], 1))} & {B(pct(c['sec_concept_shap_share'], 1))} \\\\"
+            f"{B(f3(v['wild_macro14']))} & {B(pct(c['blank_fpr'], 1))} & {B(pct(c['sec_concept_shap_share'], 1))} \\\\"
         )
 
     lines.extend([
         r"\midrule\midrule",
-        r"\textbf{(C) Multi-Field HTTP Detection Context (\texttt{HTTPMulti} vs.\ Native)} & \textbf{Dim} & \textbf{FPAD F1} & \textbf{FPAD Mac} & \textbf{OOD F1} & \textbf{OOD Mac} & \textbf{CVE F1} & \textbf{CVE Mac} & \textbf{WCP Neut} & \textbf{CVE C-Rec} & \textbf{CVE JF-Rec} \\",
+        r"\textbf{(C) Multi-Field HTTP Context (WCP Multi-Site \& CVE Zero-Day)} & \textbf{Dim} & \textbf{WCP F1\,$\uparrow$} & \textbf{WCP FPR\,$\downarrow$} & \textbf{WCP C-Rec\,$\uparrow$} & \textbf{WCP Neut\,$\downarrow$} & \textbf{CVE Macro\,$\uparrow$} & \textbf{CVE C-Rec / JF\,$\uparrow$} \\",
         r"\midrule",
     ])
     part_c = [
@@ -655,23 +655,26 @@ def gen_tab6_ablation():
         ("Local_Only_120d", r"\quad Local Field-Aggregation Context Only (\texttt{[128..247]})", "120"),
     ]
     for key, lbl, dim in part_c:
-        fp, fo, cv = hm["FPAD"][key], hm["FPAD-OOD"][key], hm["CVE"][key]
+        wc = wcp_hm[key]
+        cv = hm["CVE"][key]
         is_full = key.startswith("Full_")
-        B = lambda s: (r"\textbf{" + s + "}") if is_full else s
+        is_loc = key.startswith("Local_")
         cve_cr = f3(ca4["httpmulti_ablation"]["CVE"][key]["c_rec_strict"])
+        wcp_f1_s = (r"\textbf{" + f3(wc["f1"]) + "}") if is_loc else f3(wc["f1"])
+        wcp_fpr_s = f"\\textbf{{{pct(wc['fpr'])}}}" if is_full else pct(wc["fpr"])
+        wcp_cr_s = (r"\textbf{" + f3(wc["c_rec"]) + "}") if is_loc else f3(wc["c_rec"])
+        wcp_nt_s = (r"\textbf{" + pct(wcp_n[key], 1) + "}") if is_full else pct(wcp_n[key], 1)
+        cve_mac_s = (r"\textbf{" + f3(cv["macro_f1"]) + "}") if is_full else f3(cv["macro_f1"])
         lines.append(
-            f"{lbl} & {dim} & {B(f3(fp['f1']))} & {f3(fp['macro_f1'])} & {B(f3(fo['f1']))} & {B(f3(fo['macro_f1']))} & "
-            f"{f3(cv['f1'])} & {B(f3(cv['macro_f1']))} & {B(pct(wcp_n[key], 1))} & {cve_cr} & 0.000 \\\\"
+            f"{lbl} & {dim} & {wcp_f1_s} & {wcp_fpr_s} & {wcp_cr_s} & {wcp_nt_s} & {cve_mac_s} & {cve_cr} / 0.000 \\\\"
         )
-    d1_ind = json.load(open(os.path.join(RES_DIR, "exp1_offline_detection.json")))["part_b_http"]["in_domain"]
-    sv_fp_raw = f3(d1_ind["SecVec_Released"]["FPAD"]["alert_only"]["f1"])
-    sv_oo_raw = f3(d1_ind["SecVec_Released"]["FPAD-OOD"]["alert_only"]["f1"])
-    sv_cv_raw = f3(d1_ind["SecVec_Released"]["CVE"]["alert_only"]["f1"])
     sv_cv_cr = f3(ca_all["part1_http_causal_detection"]["CVE"]["SecVec_Native"]["c_rec_strict"])
     sv_cv_jf = f3(fa_http["CVE"]["SecVec_Native"]["jf_rec_span"])
     lines.append(r"\midrule")
     lines.append(
-        f"\\textbf{{SecVec Native Multi-Field Scanner (0\\% single-site train)}} & 128d/fld & {sv_fp_raw} & -- & {sv_oo_raw} & -- & {sv_cv_raw} & -- & \\textbf{{0.0\\%}} & \\textbf{{{sv_cv_cr}}} & \\textbf{{{sv_cv_jf}}} \\\\"
+        f"\\textbf{{SecVec Native Multi-Field Scanner (0\\% target train)}} & 128d/fld & "
+        f"{f3(wcp_nat['f1'])} & \\textbf{{{pct(wcp_nat['fpr'])}}} & {f3(wcp_nat['c_rec'])} & \\textbf{{0.0\\%}} & -- & "
+        f"\\textbf{{{sv_cv_cr} / {sv_cv_jf}}} \\\\"
     )
 
     lines.extend([
@@ -679,7 +682,7 @@ def gen_tab6_ablation():
         r"\end{tabular}%",
         r"}",
         r"\vspace{2pt}",
-        r"\par\noindent\scriptsize Note: Panels (A)--(B) retrain identical classifiers from scratch on \texttt{wild\_train} (3-seed means over all 1,709 Wild-GitHub attacks). \textbf{Prose}: hard-negative natural-prose FPR; \textbf{BlkFPR}: false alerts on empty space-masked strings; \textbf{WB-SHAP} / \textbf{SecSHAP}: share of exact \texttt{TreeSHAP} attribution mass on all white-box dims vs.\ explicit security concepts (attack primitives, suppressors, encoding/syntax \texttt{[16..39, 60..87]}). $\dagger$ Removing greybox+sketch (\texttt{White-Box Only 100d}) trivially forces 100\% white-box share while breaking null-boundary calibration (\texttt{BlkFPR}: 0.0\%$\to$75.8\%, \texttt{Prose}: 3.3\%$\to$4.7\%, \texttt{C-Rec}: 0.228$\to$0.083); dropping encoding/syntax (\texttt{119d}) raises \texttt{Prose} FPR +60\% relative (3.3\%$\to$5.3\%) and lowers \texttt{WB-SHAP}/\texttt{SecSHAP} ($-$3.4/$-$5.4\,pp) despite a slight unencoded \texttt{Mac14} tick. In Panel (C), \textbf{WCP Neut} reports verified neutral \texttt{GET /x?k=1} alerts when trained on 278 WCP sites (0\% Global+Local vs.\ 100\% Local-Only), and \textbf{CVE C-Rec / JF-Rec} contrast single-site CVE retraining (0.000) against SecVec's native multi-field scanner (0.860 / 0.852).",
+        r"\par\noindent\scriptsize Note: Panels (A)--(B) retrain identical classifiers from scratch on \texttt{wild\_train} (3-seed means over Wild-GitHub Holdout). \textbf{Prose FPR}: false-positive rate on hard-negative natural prose; \textbf{CWE-14 F1}: 14-class CWE attack Macro-F1; \textbf{Blank FPR}: false alerts on empty space-masked strings; \textbf{Concept SHAP}: exact \texttt{TreeSHAP} attribution share on explicit security concepts (\texttt{[16..39, 60..87]}: attack primitives, benign suppressors, and encoding/syntax cues) across all 1,709 Holdout attacks. $\dagger$ Removing the 28d greybox/sketch buffer (\texttt{White-Box Only 100d}) slightly raises \texttt{Concept SHAP} mechanically while breaking null-boundary calibration (\textbf{Blank FPR}: 0.0\%$\to$75.8\%, \textbf{Prose FPR}: 3.3\%$\to$4.7\%). Panel (C) evaluates \textbf{WCP Multi-Site} (275 train $\to$ 268 unseen websites, 4,000 paired in-place requests) alongside \textbf{CVE Zero-Day} (499 disjoint CVEs, 5-class Macro-F1 and \texttt{C-Rec}/\texttt{JF-Rec}); \textbf{WCP Neut} audits false alerts on neutral \texttt{GET /x?k=1} when trained across the full 278-site WCP corpus (0.0\% for Global+Local vs.\ 100.0\% for Local-Only).",
         r"\end{table*}",
     ])
     write_tex("tab6_ablation", "\n".join(lines))
@@ -795,7 +798,7 @@ def gen_tab9_datasets():
     lines = [
         r"\begin{table}[h!t]",
         r"\centering",
-        r"\caption{Summary of all 10 evaluation datasets used across the benchmark suite.}",
+        r"\caption{Summary of all 8 evaluation datasets used across the benchmark suite.}",
         r"\label{tab:datasets}",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{3.4pt}",
@@ -805,8 +808,6 @@ def gen_tab9_datasets():
         r"\textbf{Dataset} & \textbf{Cls} & \textbf{\# Train} & \textbf{\# Test} & \textbf{\# Test Atk} & \textbf{Evaluation Scope} \\",
         r"\midrule",
         r"Wild-GitHub & 23 & 7,479 & 3,554 & 1,709 & 14 CWE + 5 hard-neg + 54\,KB needles \\",
-        r"External-OOD & 24 & -- & 19,964 & 12,100 & Cross-source OOD payloads \\",
-        r"HackSkills/PATT & 22 & -- & 34 & 26 & Curated cross-family probes \\",
         r"\midrule",
         r"FPAD & 5 & 37,779 & 16,197 & 10,609 & Multi-field HTTP det.\ \& causal audit \\",
         r"FPAD-OOD & 4 & -- & 21,180 & 21,180 & Unseen HTTP attack payloads \\",

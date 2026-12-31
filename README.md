@@ -1,6 +1,6 @@
 # mSecVec: Experimental Evaluation of SecVec v0.3.8
 
-This repository contains the reproducible experimental scripts, verified raw JSON results, publication-grade vector figures, and **IEEEtran-formatted LaTeX report & compiled PDF** ([`tex/main.pdf`](tex/main.pdf)) evaluating **SecVec v0.3.8** across 10 security benchmarks (280,000+ records) under pure-CPU execution.
+This repository contains the reproducible experimental scripts, verified raw JSON results, publication-grade vector figures, and **IEEEtran-formatted LaTeX report & compiled PDF** ([`tex/main.pdf`](tex/main.pdf)) evaluating **SecVec v0.3.8** across 8 security benchmarks (250,000+ evaluation records) under pure-CPU execution.
 
 ## Paper Structure & Causal Evaluation Protocol
 
@@ -14,7 +14,7 @@ This repository contains the reproducible experimental scripts, verified raw JSO
      - *Sec. IV-B (Long-Document Detection):* Zero-truncation 54 KB long-document needle detection & byte-span localization across 200 embedded payloads (Table III).
      - *Sec. IV-C (Cross-Dataset & Cross-Site Generalization):* Cross-site production `WCP 20k` (556 unseen websites) and public HTTP benchmarks (`FPAD`, `FPAD-OOD`, zero-day `CVE`) with `C-Rec` and `JF-Rec` (Table IV).
   3. **Robustness Evaluation (Sec. V):** Detection-level training-label poisoning (0%–20%) on Wild-GitHub payloads and site-disjoint WCP multi-field HTTP traffic (275 train $\to$ 268 unseen websites) with paired causal verification (Fig. 3); 8,000-request paired benign-wrapper adversarial obfuscation audit across 7 transforms (`C-Rec`, `WrapFPR`, `PairF1`) plus 40 syntax/protocol twins (Table V, Fig. 4).
-  4. **White-Box Feature-Space & Context Ablation Study (Sec. VI):** Controlled 3-seed ablations of 128d `PVec2x` feature groups, Matryoshka prefix width (64d / 128d / 256d), and `HTTPMulti` context augmented with hard-negative prose FPR, null-boundary integrity (`BlkFPR`), exact `TreeSHAP` white-box attribution (`WB-SHAP`, `SecSHAP`), and `CVE C-Rec / JF-Rec` (Table VI, Fig. 5).
+  4. **White-Box Feature-Space & Context Ablation Study (Sec. VI):** Controlled 3-seed ablations across three core benchmarks (`Wild-GitHub`, `WCP Multi-Site`, and `CVE Zero-Day`) covering 128d `PVec2x` feature groups, Matryoshka prefix width (64d / 128d / 256d), and 248d `HTTPMulti` context with simplified, intuitive diagnostics (`Prose FPR`, `CWE-14 F1`, `Blank FPR`, unified `Concept SHAP`, `WCP FPR/C-Rec/Neut`, and `CVE Macro/C-Rec/JF-Rec`) (Table VI, Fig. 5).
 - **Appendices (Appendices A–D):** Native wire-span compactness and HTTP carrier breakdown across 44,299 HTTP alerts (Appendix A; Fig. 6), pure-CPU latency, multi-core scaling, and Go heap allocation overhead (Appendix B; Table VII, Fig. 7), 173,924-request WCP production shadow triage (Appendix C; Table VIII), and dataset statistics (Appendix D; Table IX).
 
 ## Key Experimental Highlights
@@ -25,7 +25,7 @@ This repository contains the reproducible experimental scripts, verified raw JSO
 | **Sec. III-B (Global XAI)** | Monosemanticity & Open-Set L5FO `TreeSHAP` | **35.7×** CWE attack-primitive specificity & **477×** hard-negative benign-suppressor selectivity; **90.1%–93.8%** of Open-Set L5FO positive decision mass originates from universal white-box structural invariants |
 | **Sec. IV (Base, 54 KB & Cross-Dataset)** | Wild-GitHub, WCP Multi-Site, FPAD, 54 KB Needles, WCP 20k & HTTP `C-Rec`/`JF-Rec` | **Base datasets (`Rec/FPR/F1`):** Wild-GitHub **0.992 in-domain / 0.988 native F1 (0.00% FPR)** vs. **62.28% FPR** Coraza; WCP Multi-Site (268 unseen sites) **0.989 in-domain / 0.979 native F1 (0.20% FPR)** vs. **2.05%** TextCNN & **28.20%** Coraza; FPAD **0.997 in-domain / 0.904 native F1 (0.00% FPR)**; **Long documents:** **200/200** 54 KB needle detection & byte-span overlap (vs. **0/200** truncated WebSpotter); **Cross-dataset:** **0.998 F1 / 0.14% FPR** on cross-site WCP 20k; **HTTP `C-Rec`: 0.818 / 0.814 / 0.860** and **Joint Request+Span `JF-Rec`: 0.810 / 0.814 / 0.852** (FPAD / OOD / CVE) vs. **0.000** for single-site TextCNN/WebSpotter |
 | **Sec. V (Robustness)** | 20% Poisoning (Wild-GH & WCP), 8k Paired Evasion & Twins | 20% poisoning: Wild-GitHub **SecVec `0.980 F1` (`0.193 C-Rec`)** vs. TF-IDF+LR (`0.945`, `0.000 C-Rec`) and TextCNN (`0.947`, `0.000 C-Rec`); WCP 268 unseen sites **SecVec `0.981 F1` (`0.962` paired `C-Rec`)** vs. TF-IDF+LR (`0.952`, `0.905 C-Rec`) and TextCNN (`0.949`, `0.902 C-Rec`); 8,000-request paired obfuscation: **SecVec `0.777 Mean-7 C-Rec` (`0.1% WrapFPR`, `0.851 PairF1`)** vs. Coraza (`0.562`) and TextCNN (`0.332`, `37.2% WrapFPR`, `100% SOAP WrapFPR → 0.000 C-Rec`); **0.978 F1 (5.6% FPR)** on syntax twins |
-| **Sec. VI (Ablation)** | White-Box Groups, Null Integrity & `TreeSHAP` | Removing all white-box dims drops L5FO `0.984 → 0.333`, spikes `BlkFPR → 98.6%`, and collapses `SecSHAP → 0.0%`; dropping greybox+sketch (`100d`) breaks null calibration (`BlkFPR: 0.0% → 75.8%`); dropping encoding/syntax (`119d`) raises Prose FPR +60% relative (`3.3% → 5.3%`) & lowers `SecSHAP` (`56.3% → 50.9%`); dropping attack primitives or suppressors slashes `SecSHAP` to `17.5%` / `29.0%`, confirming Full `128d PVec2x` is strictly optimal |
+| **Sec. VI (Ablation)** | 3 Core Benchmarks: Wild-GitHub, WCP Multi-Site & CVE Zero-Day | Stripping all white-box dims drops `CWE-14 F1` (`0.894 → 0.323`), spikes `Blank FPR` (`0.0% → 98.6%`), and collapses `Concept SHAP` (`56.3% → 0.0%`); dropping greybox+sketch (`100d`) breaks null calibration (`Blank FPR → 75.8%`); dropping any white-box subgroup degrades `Prose FPR` (`3.3% → 5.3%`) or `Concept SHAP` (`17.5%–50.9%`); on HTTP, combining global+local context (`248d`) cuts unseen-site WCP FPR by over half (`0.65% → 0.30%`), preserves `0.0%` neutral alerts (vs. `100.0%` Local-Only), and leads Zero-Day CVE Macro-F1 (`0.724` vs. `0.713 / 0.696`) |
 | **App. B–C (Systems)** | Pure-CPU Latency, Scaling & 173k Shadow | **162 µs P50** (5,394 QPS on 6 cores, 0.009 allocs/req, 320 MB RSS, 100% CGO/Pure-Go parity); **0 / 100,000** false `WOULD_BLOCK` verdicts |
 
 ## Rebuilding Audit Data, Tables, Figures, and PDF
@@ -38,6 +38,7 @@ cd scripts/native_explain_audit && go run -tags minirehs_regions main.go && cd .
 /root/.zrk/r26secvec/.venv/bin/python3 scripts/run_causal_upgrade_audit.py
 /root/.zrk/r26secvec/.venv/bin/python3 scripts/run_wcp_poisoning_audit.py
 /root/.zrk/r26secvec/.venv/bin/python3 scripts/run_base_detection_fill.py
+/root/.zrk/r26secvec/.venv/bin/python3 scripts/run_wcp_ablation.py
 /root/.zrk/r26secvec/.venv/bin/python3 scripts/generate_tables.py
 /root/.zrk/r26secvec/.venv/bin/python3 scripts/generate_figures.py
 cd tex && pdflatex main.tex && pdflatex main.tex

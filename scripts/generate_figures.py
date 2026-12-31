@@ -7,7 +7,7 @@ Clean sequential numbering matching tex/main.tex (7 figures total, zero redundan
   Fig. 2 (Sec. III-B): Global White-Box Monosemanticity & Open-Set L5FO TreeSHAP (INTERPRETABILITY I2)
   Fig. 3 (Sec. V-A)  : Detection-Level Label Poisoning Robustness (Raw F1 & Causal Attribution Verification)
   Fig. 4 (Sec. V-B)  : Causally Verified 7-Transform Obfuscation Evasion & Paired Benign-Wrapper / Syntax Twins
-  Fig. 5 (Sec. VI)   : Payload White-Box Feature Groups (+ SecSHAP & Null-Boundary Integrity) & Multi-Field HTTP Context Ablation
+  Fig. 5 (Sec. VI)   : 3-Dataset Core Ablation (Wild-GitHub Payload Groups + WCP Multi-Site & CVE Zero-Day HTTP Context)
   Fig. 6 (Appendix A): Native Emitted Wire-Span Compactness & HTTP Carrier Breakdown (44,299 HTTP Alerts)
   Fig. 7 (Appendix B): Pure-CPU Single-Thread Latency & Multi-Core Scaling
 """
@@ -311,15 +311,18 @@ def make_fig4_evasion_and_twins():
 
 
 def make_fig5_whitebox_ablation():
-    """Fig. 5 (Sec VI): Payload White-Box Feature Groups (Detection + SecSHAP + Null Integrity) & HTTP Context Ablation."""
+    """Fig. 5 (Sec VI): 3-Dataset Core Ablation (Wild-GitHub Payload Groups & WCP Multi-Site + CVE Zero-Day HTTP Context)."""
     d5 = json.load(open(os.path.join(RES_DIR, "exp5_ablation.json")))
+    wcp_ab = json.load(open(os.path.join(RES_DIR, "wcp_ablation.json")))
     ca4 = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))["part4_ablation_causal"]
     wp = d5["whitebox_payload_ablation"]
     hm = d5["httpmulti_ablation"]
     pa_c = ca4["payload_ablation"]
+    wcp_hm = wcp_ab["httpmulti_wcp"]
+    wcp_n = ca4["wcp_278site_neutral_fpr"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.65, 3.10), gridspec_kw={"width_ratios": [1.26, 1.0]})
-    fig.subplots_adjust(wspace=0.33, top=0.77)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.65, 3.05), gridspec_kw={"width_ratios": [1.24, 1.0]})
+    fig.subplots_adjust(wspace=0.33, top=0.78)
 
     ab_a = [
         ("Full_128d", "Full_128d", "Full PVec2x (128d)"),
@@ -327,60 +330,77 @@ def make_fig5_whitebox_ablation():
         ("wo_EncodingSyntaxBalance", "wo_EncodingSyntax", "w/o Encoding/Balance"),
         ("wo_PurityAndSuppressors", "wo_PuritySuppressors", "w/o Purity/Suppressors"),
         ("wo_AttackPrimitives", "wo_AttackPrimitives", "w/o Attack Primitives"),
-        ("OpaqueSketch_Only_12d", "OpaqueSketch_Only", "Sketch Only (No WB)"),
+        ("OpaqueSketch_Only_12d", "OpaqueSketch_Only", "Sketch Only (12d)"),
     ]
     y1 = np.arange(len(ab_a))
-    h1 = 0.19
-    mac_v = [wp[k5]["wild_macro14"] for k5, _, _ in ab_a]
-    ood_v = [wp[k5]["ext_ood_f1"] for k5, _, _ in ab_a]
-    sec_v = [pa_c[kc]["sec_concept_shap_share"] for _, kc, _ in ab_a]
-    nb_v = [1.0 - pa_c[kc]["blank_fpr"] for _, kc, _ in ab_a]  # Null-Boundary Integrity = 1 - BlankFPR!
+    h1 = 0.24
+    mac_v = [wp[k5]["wild_macro14"] * 100.0 for k5, _, _ in ab_a]
+    sec_v = [pa_c[kc]["sec_concept_shap_share"] * 100.0 for _, kc, _ in ab_a]
+    nb_v = [(1.0 - pa_c[kc]["blank_fpr"]) * 100.0 for _, kc, _ in ab_a]
 
-    ax1.barh(y1 - 1.5 * h1, mac_v, height=h1, color=C_RED, edgecolor="#222222", linewidth=0.45, label="Wild Mac14")
-    ax1.barh(y1 - 0.5 * h1, ood_v, height=h1, color=C_BLUE, edgecolor="#222222", linewidth=0.45, hatch="//", label="Ext-OOD F1")
-    ax1.barh(y1 + 0.5 * h1, sec_v, height=h1, color=C_TEAL, edgecolor="#222222", linewidth=0.45, hatch="..", label="SecSHAP (WB Attr.)")
-    ax1.barh(y1 + 1.5 * h1, nb_v, height=h1, color=C_AMBER, edgecolor="#222222", linewidth=0.45, hatch="xx", label="Null Integrity (1−BlkFPR)")
+    ax1.barh(y1 - h1, mac_v, height=h1, color=C_RED, edgecolor="#222222", linewidth=0.45, label="CWE-14 F1")
+    ax1.barh(y1, sec_v, height=h1, color=C_TEAL, edgecolor="#222222", linewidth=0.45, hatch="..", label="Concept SHAP")
+    ax1.barh(y1 + h1, nb_v, height=h1, color=C_AMBER, edgecolor="#222222", linewidth=0.45, hatch="xx", label="Null Safe (1−Blank FPR)")
 
-    # Clean non-overlapping callouts exposing EVERY ablation failure!
     _wb_box = dict(facecolor="white", edgecolor="none", pad=0.18, alpha=0.92)
-    ax1.text(sec_v[0] + 0.025, y1[0] + 0.48 * h1, f"{sec_v[0]*100:.1f}%", va="center", ha="left", fontsize=5.1, fontweight="bold", color=C_TEAL, bbox=_wb_box, zorder=6)
-    ax1.text(nb_v[1] + 0.025, y1[1] + 1.50 * h1, f"{nb_v[1]*100:.1f}%", va="center", ha="left", fontsize=5.2, fontweight="bold", color="#7D3C00", bbox=_wb_box, zorder=6)
-    ax1.text(sec_v[2] + 0.025, y1[2] + 0.48 * h1, f"{sec_v[2]*100:.1f}%", va="center", ha="left", fontsize=5.1, fontweight="bold", color=C_TEAL, bbox=_wb_box, zorder=6)
-    ax1.text(sec_v[3] + 0.025, y1[3] + 0.48 * h1, f"{sec_v[3]*100:.1f}%", va="center", ha="left", fontsize=5.1, fontweight="bold", color=C_TEAL, bbox=_wb_box, zorder=6)
-    ax1.text(sec_v[4] + 0.025, y1[4] + 0.48 * h1, f"{sec_v[4]*100:.1f}%", va="center", ha="left", fontsize=5.1, fontweight="bold", color=C_TEAL, bbox=_wb_box, zorder=6)
-    ax1.text(nb_v[5] + 0.025, y1[5] + 1.48 * h1, f"{nb_v[5]*100:.1f}%", va="center", ha="left", fontsize=5.2, fontweight="bold", color="#7D3C00", bbox=_wb_box, zorder=6)
+    for idx in range(len(ab_a)):
+        sfx = "†" if idx == 1 else ""
+        ax1.text(sec_v[idx] + 1.8, y1[idx], f"{sec_v[idx]:.1f}%{sfx}", va="center", ha="left", fontsize=5.3,
+                 fontweight="bold", color=C_TEAL, bbox=_wb_box, zorder=6)
+    ax1.text(mac_v[0] + 1.8, y1[0] - h1, f"{mac_v[0]:.1f}%", va="center", ha="left", fontsize=5.2,
+             fontweight="bold", color=C_RED, bbox=_wb_box, zorder=6)
+    ax1.text(nb_v[1] + 1.8, y1[1] + h1, f"{nb_v[1]:.1f}%", va="center", ha="left", fontsize=5.3,
+             fontweight="bold", color="#7D3C00", bbox=_wb_box, zorder=6)
+    ax1.text(nb_v[5] + 1.8, y1[5] + h1, f"{nb_v[5]:.1f}%", va="center", ha="left", fontsize=5.3,
+             fontweight="bold", color="#7D3C00", bbox=_wb_box, zorder=6)
+    ax1.text(mac_v[4] + 1.8, y1[4] - h1, f"{mac_v[4]:.1f}%", va="center", ha="left", fontsize=5.3,
+             fontweight="bold", color=C_RED, bbox=_wb_box, zorder=6)
+    ax1.text(mac_v[5] + 1.8, y1[5] - h1, f"{mac_v[5]:.1f}%", va="center", ha="left", fontsize=5.3,
+             fontweight="bold", color=C_RED, bbox=_wb_box, zorder=6)
 
     ax1.set_yticks(y1)
-    ax1.set_yticklabels([lbl for _, _, lbl in ab_a], fontsize=6.8)
-    ax1.set_ylim(len(ab_a) - 0.35, -0.60)
-    ax1.set_xlim(0.0, 1.09)
-    ax1.set_xlabel("(a) Payload Groups: Accuracy, SecSHAP & Null Integrity", fontsize=7.8, labelpad=6)
+    ax1.set_yticklabels([lbl for _, _, lbl in ab_a], fontsize=6.9)
+    ax1.set_ylim(len(ab_a) - 0.35, -0.58)
+    ax1.set_xlim(0.0, 114.0)
+    ax1.set_xlabel("(a) Wild-GitHub Payload White-Box Groups (%)", fontsize=7.8, labelpad=6)
     style_ax(ax1, "x")
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, 1.03), ncol=2, frameon=True, edgecolor="#888888", fontsize=5.7, handlelength=1.1, columnspacing=0.5)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, 1.03), ncol=3, frameon=True, edgecolor="#888888",
+               fontsize=5.6, handlelength=1.0, columnspacing=0.5)
 
-    ds_list = ["FPAD", "FPAD-OOD", "CVE"]
-    x2 = np.arange(len(ds_list)) * 1.08
-    w2 = 0.27
+    # Panel (b): Multi-Field HTTP Context on WCP Multi-Site & CVE Zero-Day
+    grp_lbls = ["WCP Multi-Site\nPaired C-Rec", "WCP 278-Site\nNeutral Safe", "CVE Zero-Day\nMacro-F1"]
+    x2 = np.arange(len(grp_lbls)) * 1.18
+    w2 = 0.28
     ctx_specs = [
         ("Full_248d_Global+Local", "Full 248d (Global+Local)", C_RED, ""),
         ("Global_Only_128d", "Global-Only (128d)", C_BLUE, "//"),
         ("Local_Only_120d", "Local-Only (120d)", C_ORANGE, ".."),
     ]
     for i, (ckey, lbl, col, hatch) in enumerate(ctx_specs):
-        vals = [hm[ds][ckey]["macro_f1"] * 100.0 for ds in ds_list]
+        vals = [
+            wcp_hm[ckey]["c_rec"] * 100.0,
+            (1.0 - wcp_n[ckey]) * 100.0,
+            hm["CVE"][ckey]["macro_f1"] * 100.0,
+        ]
         off = (i - 1.0) * w2
         ax2.bar(x2 + off, vals, width=w2, color=col, edgecolor="#222222", linewidth=0.5, hatch=hatch, alpha=0.92, label=lbl)
-        x_nudge = -0.045 if i == 0 else (0.045 if i == 2 else 0.005)
-        for bx, v in zip(x2 + off, vals):
-            ax2.text(bx + x_nudge, v + 0.9, f"{v:.1f}", ha="center", va="bottom", fontsize=5.4,
+        for j, (bx, v) in enumerate(zip(x2 + off, vals)):
+            if j == 1 and v >= 99.9:
+                x_nudge = -0.055 if i == 0 else 0.045
+                lbl_s = "100"
+            else:
+                x_nudge = -0.035 if i == 0 else (0.035 if i == 2 else 0.0)
+                lbl_s = f"{v:.1f}"
+            ax2.text(bx + x_nudge, v + 1.8, lbl_s, ha="center", va="bottom", fontsize=5.3,
                      fontweight="bold" if i == 0 else "normal", color=col if i == 0 else "#222222")
     ax2.set_xticks(x2)
-    ax2.set_xticklabels(["FPAD\n(In-Domain)", "FPAD-OOD\n(Unseen)", "CVE\n(Zero-Day)"], fontsize=7.0)
-    ax2.set_ylabel("Multi-Class Macro-F1 (%)")
-    ax2.set_ylim(64, 103.5)
-    ax2.set_xlabel("(b) HTTP Request Context (HTTPMulti)", fontsize=7.9, labelpad=6)
+    ax2.set_xticklabels(grp_lbls, fontsize=6.6)
+    ax2.set_ylabel("Percentage (%)")
+    ax2.set_ylim(0, 114.0)
+    ax2.set_xlabel("(b) HTTP Context (WCP & CVE Zero-Day)", fontsize=7.8, labelpad=6)
     style_ax(ax2, "y")
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True, edgecolor="#888888", fontsize=5.9, handlelength=1.1, columnspacing=0.5)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True, edgecolor="#888888",
+               fontsize=5.8, handlelength=1.1, columnspacing=0.5)
 
     save_fig(fig, "fig5_whitebox_ablation")
 
