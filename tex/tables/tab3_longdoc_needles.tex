@@ -20,5 +20,5 @@ WebSpotter (\texttt{TextCNN+IG}) & 700 chars & 12/15 (80.0\%) & 111/122 (91.0\%)
 \end{tabular}%
 }
 \vspace{2pt}
-\par\noindent\scriptsize Note: $\dagger$ Coraza CRS v4 (PL1) scans full documents via regex rules but incurs 62.28\% FPR on benign Wild-GitHub documents (Table~\ref{tab:base_detection}). FastText, TF-IDF + LR, and WebSpotter's \texttt{TextCNN} truncate inputs, so binary detections on $>$8\,KB documents cannot inspect the deep embedded needle---confirmed by WebSpotter's 0/200 byte-span overlap (\texttt{IoU}=0.000). SecVec scans full inputs linearly without truncation, achieving 200/200 detection and ground-truth byte-span overlap.
+\par\noindent\scriptsize Note: $\dagger$ Coraza CRS v4 (PL1) scans full documents via regex rules but incurs 62.28\% FPR on benign Wild-GitHub documents (Table~\ref{tab:indist_detection}). FastText, TF-IDF + LR, and WebSpotter's \texttt{TextCNN} truncate inputs, so binary detections on $>$8\,KB documents cannot inspect the deep embedded needle---confirmed by WebSpotter's 0/200 byte-span overlap (\texttt{IoU}=0.000). SecVec scans full inputs linearly without truncation, achieving 200/200 detection and ground-truth byte-span overlap.
 \end{table*}

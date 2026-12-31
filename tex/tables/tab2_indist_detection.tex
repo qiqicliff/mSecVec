@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\centering
+\caption{Unified fair detection and core-malicious-payload removal on \textbf{ordinary (in-distribution) benchmarks}: \textbf{Wild-GitHub} Holdout (3,554 samples) and \textbf{WCP Multi-Site} Test (4,000 paired requests across 268 unseen websites). All trainable baselines (\texttt{TF-IDF + LR}, \texttt{FastText}, \texttt{WebSpotter}) are trained once on the exact same 39,247-sample \texttt{SecVec-MixTrain} corpus matching \texttt{SecVec (Native)}. Removing core malicious payloads flips true attack labels ($1 \to 0$); unflipped alerts are counted strictly as false positives (\texttt{RmFPR}, \texttt{AugFPR}, \texttt{AugF1}). Best values per dataset are highlighted in bold.}
+\label{tab:indist_detection}
+\scriptsize
+\setlength{\tabcolsep}{4.6pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l|l|ccc|ccccc}
+\toprule
+\multirow{2}{*}{\textbf{Dataset}} & \multirow{2}{*}{\textbf{Method}} & \multicolumn{3}{c|}{\textbf{Original Benchmark}} & \multicolumn{5}{c}{\textbf{After Core-Payload Removal ($1 \to 0$, Unflipped = FP)}} \\
+ &  & \textbf{Rec\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{F1\,$\uparrow$} & \textbf{Flip\,$\uparrow$} & \textbf{RmFPR\,$\downarrow$} & \textbf{V-Rec\,$\uparrow$} & \textbf{AugFPR\,$\downarrow$} & \textbf{AugF1\,$\uparrow$} \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{\textbf{Wild-GitHub}\\(3,554; 200 GT)}} & Coraza CRS v4 (PL1) & 0.817 & 62.28\% & 0.657 & 48.7\% & 50.00\% & 0.475 & 61.08\% & 0.642 \\
+ & TF-IDF + LR & 0.953 & 1.90\% & 0.966 & 3.4\% & 70.50\% & 0.025 & 8.61\% & 0.927 \\
+ & FastText & 0.945 & 5.53\% & 0.943 & 0.0\% & 71.00\% & 0.000 & 11.93\% & 0.905 \\
+ & WebSpotter & 0.963 & 1.14\% & 0.975 & 0.0\% & 88.00\% & 0.000 & 9.63\% & 0.927 \\
+\cmidrule(l){2-10}
+ & \textbf{SecVec (Native)} & \textbf{0.975} & \textbf{0.00\%} & \textbf{0.988} & \textbf{99.0\%} & \textbf{1.00\%} & \textbf{0.990} & \textbf{0.10\%} & \textbf{0.987} \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{\textbf{WCP Multi-Site}\\(4,000; 268 sites)}} & Coraza CRS v4 (PL1) & 0.895 & 33.55\% & 0.803 & 62.6\% & 33.45\% & 0.561 & 33.50\% & 0.698 \\
+ & TF-IDF + LR & 0.921 & 0.60\% & 0.956 & 99.1\% & 0.80\% & 0.913 & 0.70\% & 0.952 \\
+ & FastText & 0.964 & 39.05\% & 0.819 & 62.4\% & 36.70\% & 0.602 & 37.88\% & 0.708 \\
+ & WebSpotter & \textbf{0.981} & \textbf{0.05\%} & \textbf{0.990} & \textbf{99.9\%} & \textbf{0.10\%} & \textbf{0.980} & \textbf{0.07\%} & \textbf{0.990} \\
+\cmidrule(l){2-10}
+ & \textbf{SecVec (Native)} & 0.961 & 0.20\% & 0.979 & 99.8\% & 0.20\% & 0.959 & 0.20\% & 0.978 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\par\noindent\scriptsize Note: \textbf{Flip}: share of originally detected GT-annotated attacks that flip to benign upon removing the core malicious payload; \textbf{RmFPR}: false-positive rate on payload-removed inputs (true label $=0$); \textbf{V-Rec}: payload-verified recall (detected originally $\land$ flipped upon payload removal); \textbf{AugFPR / AugF1}: FPR and F1 when all payload-removed inputs are merged into the benign negative pool alongside original benign samples (so every unflipped alert penalizes FPR and F1). On Wild-GitHub, core-payload removal is audited on the 200 ground-truth embedded needle documents (removing exact \texttt{[needle\_start, needle\_end)} restores the untouched benign developer document); on WCP Multi-Site, the exact in-place injected query value is replaced with neutral \texttt{1} across all 2,000 test attacks (restoring the original benign query values yields virtually identical flip rates: 99.8\% SecVec, 99.9\% WebSpotter, 99.3\% TF-IDF+LR, 60.1\% FastText, 62.5\% Coraza).
+\end{table*}

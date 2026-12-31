@@ -1,0 +1,38 @@
+\begin{table*}[t]
+\centering
+\caption{Unified fair cross-dataset generalization and core-malicious-payload removal on \textbf{unseen (out-of-distribution) benchmarks} with \textbf{0\% target-dataset, target-site, or CVE overlap} in \texttt{SecVec-MixTrain}: \textbf{FPAD} (16,197 requests), \textbf{FPAD-OOD} (21,180 unseen attacks), and \textbf{CVE Zero-Day} (9,248 attacks across 499 disjoint 2021--2024 CVEs + 5,588 held-out benign). All trainable baselines are the exact same unified models from Table~\ref{tab:indist_detection} (zero per-dataset retraining). Best values per dataset are highlighted in bold.}
+\label{tab:unseen_detection}
+\scriptsize
+\setlength{\tabcolsep}{4.6pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l|l|ccc|ccccc}
+\toprule
+\multirow{2}{*}{\textbf{Dataset}} & \multirow{2}{*}{\textbf{Method}} & \multicolumn{3}{c|}{\textbf{Original Benchmark}} & \multicolumn{5}{c}{\textbf{After Core-Payload Removal ($1 \to 0$, Unflipped = FP)}} \\
+ &  & \textbf{Rec\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{F1\,$\uparrow$} & \textbf{Flip\,$\uparrow$} & \textbf{RmFPR\,$\downarrow$} & \textbf{V-Rec\,$\uparrow$} & \textbf{AugFPR\,$\downarrow$} & \textbf{AugF1\,$\uparrow$} \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{\textbf{FPAD}\\(16,197; 10.6k GT)}} & Coraza CRS v4 (PL1) & 0.687 & 0.02\% & 0.814 & 99.6\% & 0.29\% & 0.684 & 0.20\% & 0.813 \\
+ & TF-IDF + LR & \textbf{0.995} & 98.53\% & 0.791 & 3.1\% & 96.87\% & 0.030 & 97.44\% & 0.571 \\
+ & FastText & 0.847 & 61.72\% & 0.780 & 73.7\% & 23.17\% & 0.624 & 36.48\% & 0.705 \\
+ & WebSpotter & 0.785 & 9.50\% & 0.855 & 80.9\% & 15.63\% & 0.635 & 13.52\% & 0.788 \\
+\cmidrule(l){2-10}
+ & \textbf{SecVec (Native)} & 0.824 & \textbf{0.00\%} & \textbf{0.904} & \textbf{99.9\%} & \textbf{0.12\%} & \textbf{0.823} & \textbf{0.08\%} & \textbf{0.903} \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{\textbf{FPAD-OOD}\\(21,180; 21.0k GT)}} & Coraza CRS v4 (PL1) & 0.726 & -- & -- & 98.8\% & 0.90\% & 0.715 & 0.90\% & 0.837 \\
+ & TF-IDF + LR & \textbf{0.996} & -- & -- & 3.1\% & 96.78\% & 0.031 & 96.78\% & 0.674 \\
+ & FastText & 0.843 & -- & -- & 75.7\% & 21.31\% & 0.638 & 21.31\% & 0.821 \\
+ & WebSpotter & 0.779 & -- & -- & 80.2\% & 15.93\% & 0.625 & 15.93\% & 0.805 \\
+\cmidrule(l){2-10}
+ & \textbf{SecVec (Native)} & 0.811 & -- & -- & \textbf{99.0\%} & \textbf{0.80\%} & \textbf{0.804} & \textbf{0.80\%} & \textbf{0.892} \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{\textbf{CVE Zero-Day}\\(14,836; 9.1k GT)}} & Coraza CRS v4 (PL1) & 0.881 & 0.02\% & 0.936 & 96.7\% & 2.93\% & 0.854 & 1.82\% & 0.922 \\
+ & TF-IDF + LR & \textbf{0.995} & 98.53\% & 0.768 & 2.1\% & 97.68\% & 0.021 & 98.01\% & 0.561 \\
+ & FastText & 0.805 & 61.72\% & 0.739 & 76.8\% & 19.98\% & 0.618 & 35.90\% & 0.678 \\
+ & WebSpotter & 0.829 & 9.50\% & 0.879 & 74.9\% & 22.05\% & 0.622 & 17.27\% & 0.789 \\
+\cmidrule(l){2-10}
+ & \textbf{SecVec (Native)} & 0.909 & \textbf{0.00\%} & \textbf{0.952} & \textbf{96.9\%} & \textbf{2.79\%} & \textbf{0.884} & \textbf{1.73\%} & \textbf{0.939} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\par\noindent\scriptsize Note: All HTTP requests are formatted uniformly in HTTP/1.1 wire format across every engine. Core-payload removal replaces every dataset ground-truth malicious MSU (\texttt{gt == 1}) with neutral \texttt{1} across all annotated attacks (10,593 FPAD, 20,995 FPAD-OOD, 9,064 CVE Zero-Day), flipping true labels from $1 \to 0$; unflipped predictions count strictly as false positives. Because \texttt{FPAD-OOD} contains only attack requests (0 original benign), original \texttt{FPR} and \texttt{F1} are marked \texttt{--}, while \texttt{AugFPR} ($=$\,\texttt{RmFPR}) and \texttt{AugF1} evaluate original attacks against their 20,995 payload-removed counterparts. \texttt{CVE Zero-Day} pairs the 9,248 disjoint zero-day attacks with the 5,588 held-out benign test requests from the shared WebSpotter site pool.
+\end{table*}

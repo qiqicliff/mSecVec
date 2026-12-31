@@ -4,6 +4,7 @@ results/*.log
 results/nomic_strat500_cache.npz
 results/nomic_strat500_keys.json
 results/models/*.pth
+results/models/*.pkl
 results/_tmp_*.json
 tex/*.aux
 tex/*.log
