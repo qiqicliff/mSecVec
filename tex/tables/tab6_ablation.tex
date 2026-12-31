@@ -1,37 +1,29 @@
 \begin{table*}[t]
 \centering
-\caption{Controlled feature-space, prefix-width, and HTTP-context ablations across three core benchmarks (\textbf{Wild-GitHub}, \textbf{WCP Multi-Site}, and \textbf{CVE Zero-Day}; 0\% location supervision, 3-seed scratch means).}
+\caption{Core-module ablation study reporting standard detection \textbf{F1} and \textbf{FPR} across three balanced benchmarks: \textbf{Wild-GitHub} (3,554 payloads incl.\ 54\,KB documents and hard negatives), \textbf{WCP Multi-Site} (4,000 requests across 268 unseen websites), and \textbf{Evasion Suite} (8,000 paired obfuscated attacks and wrapped benign requests).}
 \label{tab:ablation}
 \scriptsize
-\setlength{\tabcolsep}{4.6pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{l|c|cccc|cc}
+\setlength{\tabcolsep}{6.2pt}
+\begin{tabular}{l|cc|cc|cc}
 \toprule
-\textbf{(A) Payload White-Box Feature Groups (Wild-GitHub, 128d \texttt{PVec2x})} & \textbf{Dim} & \textbf{F1\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{Prose FPR\,$\downarrow$} & \textbf{CWE-14 F1\,$\uparrow$} & \textbf{Blank FPR\,$\downarrow$} & \textbf{Concept SHAP\,$\uparrow$} \\
+\multirow{2}{*}{\textbf{Ablation Variant}} & \multicolumn{2}{c|}{\textbf{Wild-GitHub (3,554)}} & \multicolumn{2}{c|}{\textbf{WCP Multi-Site (4,000)}} & \multicolumn{2}{c}{\textbf{Evasion Suite (8,000)}} \\
+ & \textbf{F1\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{F1\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{F1\,$\uparrow$} & \textbf{FPR\,$\downarrow$} \\
 \midrule
-\textbf{Full \texttt{PVec2x} (White-Box + Greybox + Sketch)} & 128 & \textbf{0.992} & \textbf{0.54\%} & \textbf{3.3\%} & 0.894 & \textbf{0.0\%} & \textbf{56.3\%} \\
-White-Box Only (w/o Greybox \& Opaque Sketch) & 100 & 0.992 & 0.65\% & 4.7\% & 0.903 & 75.8\% & 58.2\%$^\dagger$ \\
-\quad w/o Attack Primitives \& Sub-Primitives (\texttt{[24..39, 64..75, 82..87]}) & 94 & 0.991 & 0.54\% & 3.3\% & 0.830 & 0.0\% & 17.5\% \\
-\quad w/o Benign Purity \& Suppressors (\texttt{[0..7, 60..62, 76..82]}) & 110 & 0.991 & 0.70\% & 5.3\% & 0.881 & 0.0\% & 29.0\% \\
-\quad w/o Encoding \& Lexical Syntax-Balance (\texttt{[16..23, 63]}) & 119 & 0.992 & 0.70\% & 5.3\% & 0.907 & 0.0\% & 50.9\% \\
-Opaque N-gram Sketch Only (No White-Box, \texttt{[48..59]}) & 12 & 0.815 & 13.88\% & 10.7\% & 0.323 & 98.6\% & 0.0\% \\
-\midrule\midrule
-\textbf{(B) Matryoshka Prefix Width (Wild-GitHub)} & \textbf{Dim (WB\%)} & \textbf{F1\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{Prose FPR\,$\downarrow$} & \textbf{CWE-14 F1\,$\uparrow$} & \textbf{Blank FPR\,$\downarrow$} & \textbf{Concept SHAP\,$\uparrow$} \\
+\rowcolor{secrowbg}\multicolumn{7}{l}{\textbf{(A) Runtime Pipeline Modules (Native SecVec v0.3.8, 0\% Target Training)}} \\
 \midrule
-Compact Prefix (\texttt{PVec}, Core L7 Primitives) & 64 (68.8\%) & 0.991 & 0.65\% & 4.7\% & 0.893 & 0.0\% & 16.9\% \\
-\textbf{Canonical Prefix (\texttt{PVec2x}, +Sub-Primitives \& Suppressors)} & \textbf{128 (78.1\%)} & \textbf{0.992} & \textbf{0.54\%} & \textbf{3.3\%} & \textbf{0.894} & \textbf{0.0\%} & \textbf{56.3\%} \\
-Extended Prefix (\texttt{PVec4x}, +Transport \& Wide Sketch) & 256 (60.9\%) & 0.992 & 0.54\% & 3.3\% & 0.881 & 0.0\% & 53.5\% \\
-\midrule\midrule
-\textbf{(C) Multi-Field HTTP Context (WCP Multi-Site \& CVE Zero-Day)} & \textbf{Dim} & \textbf{WCP F1\,$\uparrow$} & \textbf{WCP FPR\,$\downarrow$} & \textbf{WCP C-Rec\,$\uparrow$} & \textbf{WCP Neut\,$\downarrow$} & \textbf{CVE Macro\,$\uparrow$} & \textbf{CVE C-Rec / JF\,$\uparrow$} \\
+\textbf{Full SecVec (Native)} & \textbf{0.988} & \textbf{0.00\%} & \textbf{0.979} & \textbf{0.20\%} & \textbf{0.890} & \textbf{0.12\%} \\
+\quad w/o Zero-Truncation Segmentation (700\,B prefix cap) & 0.924 & 0.11\% & 0.981 & 0.10\% & 0.890 & 0.12\% \\
+\quad w/o Per-Field Screening \& Context Exoneration & 0.983 & 0.27\% & 0.909 & 0.85\% & 0.854 & 0.90\% \\
+\quad w/o Multi-Field HTTP Parsing (flat raw-text scan) & -- & -- & 0.587 & 19.65\% & 0.750 & 50.00\% \\
+\quad w/o Bounded Recursive Decoding (raw-byte scan only) & -- & -- & 0.271 & 0.00\% & 0.231 & 0.00\% \\
 \midrule
-\textbf{Full \texttt{HTTPMulti} (Global Request + Local Field Context)} & 248 & 0.989 & \textbf{0.30\%} & 0.979 & \textbf{0.0\%} & \textbf{0.724} & 0.000 / 0.000 \\
-\quad Global Request Vector Only (\texttt{[0..127]}) & 128 & 0.985 & 0.65\% & 0.971 & 0.0\% & 0.713 & 0.000 / 0.000 \\
-\quad Local Field-Aggregation Context Only (\texttt{[128..247]}) & 120 & \textbf{0.990} & 0.40\% & \textbf{0.980} & 100.0\% & 0.696 & 0.000 / 0.000 \\
+\rowcolor{secrowbg}\multicolumn{7}{l}{\textbf{(B) White-Box Feature Representation (Retrained From Scratch, 3-Seed Means)}} \\
 \midrule
-\textbf{SecVec Native Multi-Field Scanner (0\% target train)} & 128d/fld & 0.979 & \textbf{0.20\%} & 0.959 & \textbf{0.0\%} & -- & \textbf{0.860 / 0.852} \\
+\textbf{Full White-Box SecVec (128d / 248d)} & \textbf{0.992} & \textbf{0.54\%} & \textbf{0.989} & \textbf{0.30\%} & \textbf{0.645} & \textbf{0.20\%} \\
+\quad w/o Local Field Context (128d Global Only) & -- & -- & 0.985 & 0.65\% & 0.636 & 1.98\% \\
+\quad w/o White-Box Features (12d Opaque Sketch Only) & 0.815 & 13.88\% & 0.764 & 34.65\% & 0.639 & 6.42\% \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabular}
 \vspace{2pt}
-\par\noindent\scriptsize Note: Panels (A)--(B) retrain identical classifiers from scratch on \texttt{wild\_train} (3-seed means over Wild-GitHub Holdout). \textbf{Prose FPR}: false-positive rate on hard-negative natural prose; \textbf{CWE-14 F1}: 14-class CWE attack Macro-F1; \textbf{Blank FPR}: false alerts on empty space-masked strings; \textbf{Concept SHAP}: exact \texttt{TreeSHAP} attribution share on explicit security concepts (\texttt{[16..39, 60..87]}: attack primitives, benign suppressors, and encoding/syntax cues) across all 1,709 Holdout attacks. $\dagger$ Removing the 28d greybox/sketch buffer (\texttt{White-Box Only 100d}) slightly raises \texttt{Concept SHAP} mechanically while breaking null-boundary calibration (\textbf{Blank FPR}: 0.0\%$\to$75.8\%, \textbf{Prose FPR}: 3.3\%$\to$4.7\%). Panel (C) evaluates \textbf{WCP Multi-Site} (275 train $\to$ 268 unseen websites, 4,000 paired in-place requests) alongside \textbf{CVE Zero-Day} (499 disjoint CVEs, 5-class Macro-F1 and \texttt{C-Rec}/\texttt{JF-Rec}); \textbf{WCP Neut} audits false alerts on neutral \texttt{GET /x?k=1} when trained across the full 278-site WCP corpus (0.0\% for Global+Local vs.\ 100.0\% for Local-Only).
+\par\noindent\scriptsize Note: Full reference rows are shown in bold; \texttt{--} indicates HTTP-specific modules not applicable to bare payloads in Wild-GitHub. In Panel~(A), each row disables one native pipeline module at a time without retraining (\texttt{w/o Per-Field Screening \& Context Exoneration} uses single-pass \texttt{Predict2x} on payloads and request-level \texttt{HTTPMultiModel} on HTTP; \texttt{w/o Bounded Recursive Decoding} caps decoding via \texttt{MaxDecodeBytes=1} while retaining full raw-byte scanning). In Panel~(B), identical tree classifiers are trained from scratch on \texttt{wild\_train} (Wild-GitHub) and 275-site \texttt{WCP Multi-Site} train (evaluated on 268 unseen WCP sites and zero-shot on Evasion Suite).
 \end{table*}

@@ -7,7 +7,7 @@ Clean sequential numbering matching tex/main.tex (7 figures total, zero redundan
   Fig. 2 (Sec. III-B): Global White-Box Monosemanticity & Open-Set L5FO TreeSHAP (INTERPRETABILITY I2)
   Fig. 3 (Sec. V-A)  : Detection-Level Label Poisoning Robustness (Raw F1 & Causal Attribution Verification)
   Fig. 4 (Sec. V-B)  : Causally Verified 7-Transform Obfuscation Evasion & Paired Benign-Wrapper / Syntax Twins
-  Fig. 5 (Sec. VI)   : 3-Dataset Core Ablation (Wild-GitHub Payload Groups + WCP Multi-Site & CVE Zero-Day HTTP Context)
+  Fig. 5 (Sec. VI)   : Core-Module Ablation (F1 & FPR across Wild-GitHub, WCP Multi-Site, and Evasion Suite)
   Fig. 6 (Appendix A): Native Emitted Wire-Span Compactness & HTTP Carrier Breakdown (44,299 HTTP Alerts)
   Fig. 7 (Appendix B): Pure-CPU Single-Thread Latency & Multi-Core Scaling
 """
@@ -311,96 +311,106 @@ def make_fig4_evasion_and_twins():
 
 
 def make_fig5_whitebox_ablation():
-    """Fig. 5 (Sec VI): 3-Dataset Core Ablation (Wild-GitHub Payload Groups & WCP Multi-Site + CVE Zero-Day HTTP Context)."""
-    d5 = json.load(open(os.path.join(RES_DIR, "exp5_ablation.json")))
-    wcp_ab = json.load(open(os.path.join(RES_DIR, "wcp_ablation.json")))
-    ca4 = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))["part4_ablation_causal"]
-    wp = d5["whitebox_payload_ablation"]
-    hm = d5["httpmulti_ablation"]
-    pa_c = ca4["payload_ablation"]
-    wcp_hm = wcp_ab["httpmulti_wcp"]
-    wcp_n = ca4["wcp_278site_neutral_fpr"]
+    """Fig. 5 (Sec VI): Core-Module Ablation (Standard F1 & FPR across Wild-GitHub, WCP Multi-Site, Evasion Suite)."""
+    sa = json.load(open(os.path.join(RES_DIR, "strict_ablation.json")))
+    pa = sa["panel_a_native_pipeline"]
+    pb_w = sa["panel_b_representation"]["wild_github"]
+    pb_h = sa["panel_b_representation"]["http_wcp_evasion"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.65, 3.05), gridspec_kw={"width_ratios": [1.24, 1.0]})
-    fig.subplots_adjust(wspace=0.33, top=0.78)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.65, 3.05), gridspec_kw={"width_ratios": [1.18, 1.0]})
+    fig.subplots_adjust(wspace=0.28, top=0.77)
 
-    ab_a = [
-        ("Full_128d", "Full_128d", "Full PVec2x (128d)"),
-        ("WhiteBox_Only_100d", "Whitebox_Only_100d", "White-Box Only (100d)"),
-        ("wo_EncodingSyntaxBalance", "wo_EncodingSyntax", "w/o Encoding/Balance"),
-        ("wo_PurityAndSuppressors", "wo_PuritySuppressors", "w/o Purity/Suppressors"),
-        ("wo_AttackPrimitives", "wo_AttackPrimitives", "w/o Attack Primitives"),
-        ("OpaqueSketch_Only_12d", "OpaqueSketch_Only", "Sketch Only (12d)"),
+    # Panel (a): Native Runtime Pipeline Module Ablation (F1 %)
+    ds_keys = ["wild_github", "wcp_multisite", "evasion_suite"]
+    ds_lbls = ["Wild-GitHub\n(3,554)", "WCP Multi-Site\n(4,000)", "Evasion Suite\n(8,000)"]
+    pipe_specs = [
+        ("full_native", "Full SecVec", C_RED, ""),
+        ("wo_zero_truncation", "w/o Zero-Truncation", C_BLUE, "//"),
+        ("wo_screening_context", "w/o Screening & Ctx", C_TEAL, ".."),
+        ("wo_multifield_http", "w/o Multi-Field HTTP", C_ORANGE, "xx"),
+        ("wo_recursive_decoding", "w/o Rec. Decoding", C_PURPLE, "\\\\"),
     ]
-    y1 = np.arange(len(ab_a))
-    h1 = 0.24
-    mac_v = [wp[k5]["wild_macro14"] * 100.0 for k5, _, _ in ab_a]
-    sec_v = [pa_c[kc]["sec_concept_shap_share"] * 100.0 for _, kc, _ in ab_a]
-    nb_v = [(1.0 - pa_c[kc]["blank_fpr"]) * 100.0 for _, kc, _ in ab_a]
+    x1 = np.array([0.0, 1.38, 2.85])
+    w1 = 0.21
+    for idx_ds, dk in enumerate(ds_keys):
+        present = [(k, lbl, col, h) for (k, lbl, col, h) in pipe_specs if k in pa[dk]]
+        m = len(present)
+        for j, (k, lbl, col, h) in enumerate(present):
+            val = pa[dk][k]["f1"] * 100.0
+            bx = x1[idx_ds] + (j - (m - 1) / 2.0) * w1
+            ax1.bar(
+                bx, val, width=w1 * 0.88, color=col, edgecolor="#222222", linewidth=0.45,
+                hatch=h, alpha=0.93, label=lbl if idx_ds == 1 else None,
+            )
+            xn = -0.025 if (idx_ds > 0 and j == 0) else (0.025 if (idx_ds > 0 and j == 1) else 0.0)
+            ax1.text(
+                bx + xn, val + 1.6, f"{val:.1f}", ha="center", va="bottom", fontsize=4.9,
+                fontweight="bold" if k == "full_native" else "normal",
+                color=C_RED if k == "full_native" else "#222222",
+            )
 
-    ax1.barh(y1 - h1, mac_v, height=h1, color=C_RED, edgecolor="#222222", linewidth=0.45, label="CWE-14 F1")
-    ax1.barh(y1, sec_v, height=h1, color=C_TEAL, edgecolor="#222222", linewidth=0.45, hatch="..", label="Concept SHAP")
-    ax1.barh(y1 + h1, nb_v, height=h1, color=C_AMBER, edgecolor="#222222", linewidth=0.45, hatch="xx", label="Null Safe (1−Blank FPR)")
+    ax1.set_xticks(x1)
+    ax1.set_xticklabels(ds_lbls, fontsize=6.9)
+    ax1.set_ylabel("Detection F1 (%)")
+    ax1.set_ylim(0, 113.0)
+    ax1.set_xlabel("(a) Native Pipeline Modules (F1)", fontsize=7.8, labelpad=6)
+    style_ax(ax1, "y")
+    ax1.legend(
+        loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=3, frameon=True,
+        edgecolor="#888888", fontsize=5.4, handlelength=1.0, columnspacing=0.45,
+    )
 
-    _wb_box = dict(facecolor="white", edgecolor="none", pad=0.18, alpha=0.92)
-    for idx in range(len(ab_a)):
-        sfx = "†" if idx == 1 else ""
-        ax1.text(sec_v[idx] + 1.8, y1[idx], f"{sec_v[idx]:.1f}%{sfx}", va="center", ha="left", fontsize=5.3,
-                 fontweight="bold", color=C_TEAL, bbox=_wb_box, zorder=6)
-    ax1.text(mac_v[0] + 1.8, y1[0] - h1, f"{mac_v[0]:.1f}%", va="center", ha="left", fontsize=5.2,
-             fontweight="bold", color=C_RED, bbox=_wb_box, zorder=6)
-    ax1.text(nb_v[1] + 1.8, y1[1] + h1, f"{nb_v[1]:.1f}%", va="center", ha="left", fontsize=5.3,
-             fontweight="bold", color="#7D3C00", bbox=_wb_box, zorder=6)
-    ax1.text(nb_v[5] + 1.8, y1[5] + h1, f"{nb_v[5]:.1f}%", va="center", ha="left", fontsize=5.3,
-             fontweight="bold", color="#7D3C00", bbox=_wb_box, zorder=6)
-    ax1.text(mac_v[4] + 1.8, y1[4] - h1, f"{mac_v[4]:.1f}%", va="center", ha="left", fontsize=5.3,
-             fontweight="bold", color=C_RED, bbox=_wb_box, zorder=6)
-    ax1.text(mac_v[5] + 1.8, y1[5] - h1, f"{mac_v[5]:.1f}%", va="center", ha="left", fontsize=5.3,
-             fontweight="bold", color=C_RED, bbox=_wb_box, zorder=6)
-
-    ax1.set_yticks(y1)
-    ax1.set_yticklabels([lbl for _, _, lbl in ab_a], fontsize=6.9)
-    ax1.set_ylim(len(ab_a) - 0.35, -0.58)
-    ax1.set_xlim(0.0, 114.0)
-    ax1.set_xlabel("(a) Wild-GitHub Payload White-Box Groups (%)", fontsize=7.8, labelpad=6)
-    style_ax(ax1, "x")
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, 1.03), ncol=3, frameon=True, edgecolor="#888888",
-               fontsize=5.6, handlelength=1.0, columnspacing=0.5)
-
-    # Panel (b): Multi-Field HTTP Context on WCP Multi-Site & CVE Zero-Day
-    grp_lbls = ["WCP Multi-Site\nPaired C-Rec", "WCP 278-Site\nNeutral Safe", "CVE Zero-Day\nMacro-F1"]
-    x2 = np.arange(len(grp_lbls)) * 1.18
+    # Panel (b): White-Box Feature Representation Ablation (F1 & FPR %)
+    grp_lbls = ["Wild-GH\nF1 ↑", "WCP\nF1 ↑", "Wild-GH\nFPR ↓", "WCP\nFPR ↓", "Evasion\nFPR ↓"]
+    rep_specs = [
+        ("full_whitebox", "Full White-Box", C_RED, ""),
+        ("wo_local_context", "w/o Local Field Ctx", C_BLUE, "//"),
+        ("wo_whitebox_sketch", "w/o White-Box (Sketch)", C_AMBER, "xx"),
+    ]
+    x2 = np.arange(len(grp_lbls)) * 1.12
     w2 = 0.28
-    ctx_specs = [
-        ("Full_248d_Global+Local", "Full 248d (Global+Local)", C_RED, ""),
-        ("Global_Only_128d", "Global-Only (128d)", C_BLUE, "//"),
-        ("Local_Only_120d", "Local-Only (120d)", C_ORANGE, ".."),
+    data_b = [
+        [("full_whitebox", pb_w["full_whitebox"]["f1"] * 100.0), ("wo_whitebox_sketch", pb_w["wo_whitebox_sketch"]["f1"] * 100.0)],
+        [("full_whitebox", pb_h["full_whitebox"]["wcp"]["f1"] * 100.0), ("wo_local_context", pb_h["wo_local_context"]["wcp"]["f1"] * 100.0), ("wo_whitebox_sketch", pb_h["wo_whitebox_sketch"]["wcp"]["f1"] * 100.0)],
+        [("full_whitebox", pb_w["full_whitebox"]["fpr"] * 100.0), ("wo_whitebox_sketch", pb_w["wo_whitebox_sketch"]["fpr"] * 100.0)],
+        [("full_whitebox", pb_h["full_whitebox"]["wcp"]["fpr"] * 100.0), ("wo_local_context", pb_h["wo_local_context"]["wcp"]["fpr"] * 100.0), ("wo_whitebox_sketch", pb_h["wo_whitebox_sketch"]["wcp"]["fpr"] * 100.0)],
+        [("full_whitebox", pb_h["full_whitebox"]["evasion"]["fpr"] * 100.0), ("wo_local_context", pb_h["wo_local_context"]["evasion"]["fpr"] * 100.0), ("wo_whitebox_sketch", pb_h["wo_whitebox_sketch"]["evasion"]["fpr"] * 100.0)],
     ]
-    for i, (ckey, lbl, col, hatch) in enumerate(ctx_specs):
-        vals = [
-            wcp_hm[ckey]["c_rec"] * 100.0,
-            (1.0 - wcp_n[ckey]) * 100.0,
-            hm["CVE"][ckey]["macro_f1"] * 100.0,
-        ]
-        off = (i - 1.0) * w2
-        ax2.bar(x2 + off, vals, width=w2, color=col, edgecolor="#222222", linewidth=0.5, hatch=hatch, alpha=0.92, label=lbl)
-        for j, (bx, v) in enumerate(zip(x2 + off, vals)):
-            if j == 1 and v >= 99.9:
-                x_nudge = -0.055 if i == 0 else 0.045
-                lbl_s = "100"
-            else:
-                x_nudge = -0.035 if i == 0 else (0.035 if i == 2 else 0.0)
-                lbl_s = f"{v:.1f}"
-            ax2.text(bx + x_nudge, v + 1.8, lbl_s, ha="center", va="bottom", fontsize=5.3,
-                     fontweight="bold" if i == 0 else "normal", color=col if i == 0 else "#222222")
+    spec_map = {k: (lbl, col, h) for k, lbl, col, h in rep_specs}
+    labeled = set()
+    for gi, items in enumerate(data_b):
+        m = len(items)
+        for j, (k, val) in enumerate(items):
+            lbl, col, h = spec_map[k]
+            bx = x2[gi] + (j - (m - 1) / 2.0) * w2
+            use_lbl = lbl if k not in labeled else None
+            labeled.add(k)
+            ax2.bar(
+                bx, val, width=w2 * 0.88, color=col, edgecolor="#222222", linewidth=0.45,
+                hatch=h, alpha=0.93, label=use_lbl,
+            )
+            xn = 0.0
+            if gi == 1:
+                xn = -0.12 if j == 0 else (0.08 if j == 1 else 0.05)
+            elif gi == 3:
+                xn = -0.10 if j == 0 else (0.06 if j == 1 else 0.0)
+            ax2.text(
+                bx + xn, val + 1.8, f"{val:.1f}", ha="center", va="bottom", fontsize=4.8,
+                fontweight="bold" if k == "full_whitebox" else "normal",
+                color=C_RED if k == "full_whitebox" else "#222222",
+            )
+
+    ax2.axvline(1.68, color="#888888", linestyle=":", linewidth=0.9, zorder=1)
     ax2.set_xticks(x2)
-    ax2.set_xticklabels(grp_lbls, fontsize=6.6)
+    ax2.set_xticklabels(grp_lbls, fontsize=6.5)
     ax2.set_ylabel("Percentage (%)")
-    ax2.set_ylim(0, 114.0)
-    ax2.set_xlabel("(b) HTTP Context (WCP & CVE Zero-Day)", fontsize=7.8, labelpad=6)
+    ax2.set_ylim(0, 113.0)
+    ax2.set_xlabel("(b) White-Box Features (F1 & FPR)", fontsize=7.8, labelpad=6)
     style_ax(ax2, "y")
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True, edgecolor="#888888",
-               fontsize=5.8, handlelength=1.1, columnspacing=0.5)
+    ax2.legend(
+        loc="lower center", bbox_to_anchor=(0.50, 1.03), ncol=2, frameon=True,
+        edgecolor="#888888", fontsize=5.5, handlelength=1.0, columnspacing=0.45,
+    )
 
     save_fig(fig, "fig5_whitebox_ablation")
 

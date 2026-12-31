@@ -580,109 +580,71 @@ def gen_tab5_evasion_twins():
 
 
 def gen_tab6_ablation():
-    """Table VI (Sec VI): Controlled Ablation Across 3 Core Benchmarks (Wild-GitHub, WCP Multi-Site, CVE Zero-Day)."""
-    d5 = json.load(open(os.path.join(RES_DIR, "exp5_ablation.json")))
-    wcp_ab = json.load(open(os.path.join(RES_DIR, "wcp_ablation.json")))
-    ca_all = json.load(open(os.path.join(RES_DIR, "causal_grounded_audit.json")))
-    ca4 = ca_all["part4_ablation_causal"]
-    fa_http = ca_all["part1_http_field_attribution"]
-    wp = d5["whitebox_payload_ablation"]
-    hm = d5["httpmulti_ablation"]
-    pa_c = ca4["payload_ablation"]
-    ma_c = ca4["matryoshka_ablation"]
-    wcp_hm = wcp_ab["httpmulti_wcp"]
-    wcp_nat = wcp_ab["native_secvec"]
-    wcp_n = ca4["wcp_278site_neutral_fpr"]
+    """Table VI (Sec VI): Strict Core-Module Ablation (F1 & FPR across Wild-GitHub, WCP Multi-Site, Evasion Suite)."""
+    sa = json.load(open(os.path.join(RES_DIR, "strict_ablation.json")))
+    pa = sa["panel_a_native_pipeline"]
+    pb_w = sa["panel_b_representation"]["wild_github"]
+    pb_h = sa["panel_b_representation"]["http_wcp_evasion"]
+
+    def cell(m, bold=False):
+        if m is None:
+            return "-- & --"
+        f1_s = f3(m["f1"])
+        fpr_s = pct(m["fpr"])
+        if bold:
+            return f"\\textbf{{{f1_s}}} & \\textbf{{{fpr_s}}}"
+        return f"{f1_s} & {fpr_s}"
 
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{Controlled feature-space, prefix-width, and HTTP-context ablations across three core benchmarks (\textbf{Wild-GitHub}, \textbf{WCP Multi-Site}, and \textbf{CVE Zero-Day}; 0\% location supervision, 3-seed scratch means).}",
+        r"\caption{Core-module ablation study reporting standard detection \textbf{F1} and \textbf{FPR} across three balanced benchmarks: \textbf{Wild-GitHub} (3,554 payloads incl.\ 54\,KB documents and hard negatives), \textbf{WCP Multi-Site} (4,000 requests across 268 unseen websites), and \textbf{Evasion Suite} (8,000 paired obfuscated attacks and wrapped benign requests).}",
         r"\label{tab:ablation}",
         r"\scriptsize",
-        r"\setlength{\tabcolsep}{4.6pt}",
-        r"\resizebox{\linewidth}{!}{%",
-        r"\begin{tabular}{l|c|cccc|cc}",
+        r"\setlength{\tabcolsep}{6.2pt}",
+        r"\begin{tabular}{l|cc|cc|cc}",
         r"\toprule",
-        r"\textbf{(A) Payload White-Box Feature Groups (Wild-GitHub, 128d \texttt{PVec2x})} & \textbf{Dim} & \textbf{F1\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{Prose FPR\,$\downarrow$} & \textbf{CWE-14 F1\,$\uparrow$} & \textbf{Blank FPR\,$\downarrow$} & \textbf{Concept SHAP\,$\uparrow$} \\",
+        r"\multirow{2}{*}{\textbf{Ablation Variant}} & \multicolumn{2}{c|}{\textbf{Wild-GitHub (3,554)}} & \multicolumn{2}{c|}{\textbf{WCP Multi-Site (4,000)}} & \multicolumn{2}{c}{\textbf{Evasion Suite (8,000)}} \\",
+        r" & \textbf{F1\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{F1\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{F1\,$\uparrow$} & \textbf{FPR\,$\downarrow$} \\",
+        r"\midrule",
+        r"\rowcolor{secrowbg}\multicolumn{7}{l}{\textbf{(A) Runtime Pipeline Modules (Native SecVec v0.3.8, 0\% Target Training)}} \\",
         r"\midrule",
     ]
-    part_a = [
-        ("Full_128d", "Full_128d", r"\textbf{Full \texttt{PVec2x} (White-Box + Greybox + Sketch)}"),
-        ("WhiteBox_Only_100d", "Whitebox_Only_100d", r"White-Box Only (w/o Greybox \& Opaque Sketch)"),
-        ("wo_AttackPrimitives", "wo_AttackPrimitives", r"\quad w/o Attack Primitives \& Sub-Primitives (\texttt{[24..39, 64..75, 82..87]})"),
-        ("wo_PurityAndSuppressors", "wo_PuritySuppressors", r"\quad w/o Benign Purity \& Suppressors (\texttt{[0..7, 60..62, 76..82]})"),
-        ("wo_EncodingSyntaxBalance", "wo_EncodingSyntax", r"\quad w/o Encoding \& Lexical Syntax-Balance (\texttt{[16..23, 63]})"),
-        ("OpaqueSketch_Only_12d", "OpaqueSketch_Only", r"Opaque N-gram Sketch Only (No White-Box, \texttt{[48..59]})"),
+
+    rows_a = [
+        ("full_native", r"\textbf{Full SecVec (Native)}", True),
+        ("wo_zero_truncation", r"\quad w/o Zero-Truncation Segmentation (700\,B prefix cap)", False),
+        ("wo_screening_context", r"\quad w/o Per-Field Screening \& Context Exoneration", False),
+        ("wo_multifield_http", r"\quad w/o Multi-Field HTTP Parsing (flat raw-text scan)", False),
+        ("wo_recursive_decoding", r"\quad w/o Bounded Recursive Decoding (raw-byte scan only)", False),
     ]
-    for k5, kc, lbl in part_a:
-        v, c = wp[k5], pa_c[kc]
-        is_f = (k5 == "Full_128d")
-        is_wb_only = (k5 == "WhiteBox_Only_100d")
-        B = lambda s: (r"\textbf{" + s + "}") if is_f else s
-        sec_sh_s = (pct(c["sec_concept_shap_share"], 1) + "$^\\dagger$") if is_wb_only else B(pct(c["sec_concept_shap_share"], 1))
-        lines.append(
-            f"{lbl} & {v['dim']} & {B(f3(v['wild_f1']))} & {B(pct(v['wild_fpr']))} & {B(pct(c['prose_fpr'], 1))} & "
-            f"{f3(v['wild_macro14'])} & {B(pct(c['blank_fpr'], 1))} & {sec_sh_s} \\\\"
-        )
+    for k, lbl, is_full in rows_a:
+        w = pa["wild_github"].get(k)
+        c = pa["wcp_multisite"].get(k)
+        e = pa["evasion_suite"].get(k)
+        lines.append(f"{lbl} & {cell(w, is_full)} & {cell(c, is_full)} & {cell(e, is_full)} \\\\")
 
     lines.extend([
-        r"\midrule\midrule",
-        r"\textbf{(B) Matryoshka Prefix Width (Wild-GitHub)} & \textbf{Dim (WB\%)} & \textbf{F1\,$\uparrow$} & \textbf{FPR\,$\downarrow$} & \textbf{Prose FPR\,$\downarrow$} & \textbf{CWE-14 F1\,$\uparrow$} & \textbf{Blank FPR\,$\downarrow$} & \textbf{Concept SHAP\,$\uparrow$} \\",
+        r"\midrule",
+        r"\rowcolor{secrowbg}\multicolumn{7}{l}{\textbf{(B) White-Box Feature Representation (Retrained From Scratch, 3-Seed Means)}} \\",
         r"\midrule",
     ])
-    for k5, kc, lbl, dim_s in [
-        ("Matryoshka_64d", "PVec_64d", r"Compact Prefix (\texttt{PVec}, Core L7 Primitives)", "64 (68.8\\%)"),
-        ("Full_128d", "PVec2x_128d", r"\textbf{Canonical Prefix (\texttt{PVec2x}, +Sub-Primitives \& Suppressors)}", r"\textbf{128 (78.1\%)}"),
-        ("Matryoshka_256d", "PVec4x_256d", r"Extended Prefix (\texttt{PVec4x}, +Transport \& Wide Sketch)", "256 (60.9\\%)"),
-    ]:
-        v, c = wp[k5], ma_c[kc]
-        is_128 = (k5 == "Full_128d")
-        B = lambda s: (r"\textbf{" + s + "}") if is_128 else s
-        lines.append(
-            f"{lbl} & {dim_s} & {B(f3(v['wild_f1']))} & {B(pct(v['wild_fpr']))} & {B(pct(c['prose_fpr'], 1))} & "
-            f"{B(f3(v['wild_macro14']))} & {B(pct(c['blank_fpr'], 1))} & {B(pct(c['sec_concept_shap_share'], 1))} \\\\"
-        )
-
-    lines.extend([
-        r"\midrule\midrule",
-        r"\textbf{(C) Multi-Field HTTP Context (WCP Multi-Site \& CVE Zero-Day)} & \textbf{Dim} & \textbf{WCP F1\,$\uparrow$} & \textbf{WCP FPR\,$\downarrow$} & \textbf{WCP C-Rec\,$\uparrow$} & \textbf{WCP Neut\,$\downarrow$} & \textbf{CVE Macro\,$\uparrow$} & \textbf{CVE C-Rec / JF\,$\uparrow$} \\",
-        r"\midrule",
-    ])
-    part_c = [
-        ("Full_248d_Global+Local", r"\textbf{Full \texttt{HTTPMulti} (Global Request + Local Field Context)}", "248"),
-        ("Global_Only_128d", r"\quad Global Request Vector Only (\texttt{[0..127]})", "128"),
-        ("Local_Only_120d", r"\quad Local Field-Aggregation Context Only (\texttt{[128..247]})", "120"),
+    rows_b = [
+        ("full_whitebox", r"\textbf{Full White-Box SecVec (128d / 248d)}", True),
+        ("wo_local_context", r"\quad w/o Local Field Context (128d Global Only)", False),
+        ("wo_whitebox_sketch", r"\quad w/o White-Box Features (12d Opaque Sketch Only)", False),
     ]
-    for key, lbl, dim in part_c:
-        wc = wcp_hm[key]
-        cv = hm["CVE"][key]
-        is_full = key.startswith("Full_")
-        is_loc = key.startswith("Local_")
-        cve_cr = f3(ca4["httpmulti_ablation"]["CVE"][key]["c_rec_strict"])
-        wcp_f1_s = (r"\textbf{" + f3(wc["f1"]) + "}") if is_loc else f3(wc["f1"])
-        wcp_fpr_s = f"\\textbf{{{pct(wc['fpr'])}}}" if is_full else pct(wc["fpr"])
-        wcp_cr_s = (r"\textbf{" + f3(wc["c_rec"]) + "}") if is_loc else f3(wc["c_rec"])
-        wcp_nt_s = (r"\textbf{" + pct(wcp_n[key], 1) + "}") if is_full else pct(wcp_n[key], 1)
-        cve_mac_s = (r"\textbf{" + f3(cv["macro_f1"]) + "}") if is_full else f3(cv["macro_f1"])
-        lines.append(
-            f"{lbl} & {dim} & {wcp_f1_s} & {wcp_fpr_s} & {wcp_cr_s} & {wcp_nt_s} & {cve_mac_s} & {cve_cr} / 0.000 \\\\"
-        )
-    sv_cv_cr = f3(ca_all["part1_http_causal_detection"]["CVE"]["SecVec_Native"]["c_rec_strict"])
-    sv_cv_jf = f3(fa_http["CVE"]["SecVec_Native"]["jf_rec_span"])
-    lines.append(r"\midrule")
-    lines.append(
-        f"\\textbf{{SecVec Native Multi-Field Scanner (0\\% target train)}} & 128d/fld & "
-        f"{f3(wcp_nat['f1'])} & \\textbf{{{pct(wcp_nat['fpr'])}}} & {f3(wcp_nat['c_rec'])} & \\textbf{{0.0\\%}} & -- & "
-        f"\\textbf{{{sv_cv_cr} / {sv_cv_jf}}} \\\\"
-    )
+    for k, lbl, is_full in rows_b:
+        w = pb_w.get(k)
+        c = pb_h[k]["wcp"]
+        e = pb_h[k]["evasion"]
+        lines.append(f"{lbl} & {cell(w, is_full)} & {cell(c, is_full)} & {cell(e, is_full)} \\\\")
 
     lines.extend([
         r"\bottomrule",
-        r"\end{tabular}%",
-        r"}",
+        r"\end{tabular}",
         r"\vspace{2pt}",
-        r"\par\noindent\scriptsize Note: Panels (A)--(B) retrain identical classifiers from scratch on \texttt{wild\_train} (3-seed means over Wild-GitHub Holdout). \textbf{Prose FPR}: false-positive rate on hard-negative natural prose; \textbf{CWE-14 F1}: 14-class CWE attack Macro-F1; \textbf{Blank FPR}: false alerts on empty space-masked strings; \textbf{Concept SHAP}: exact \texttt{TreeSHAP} attribution share on explicit security concepts (\texttt{[16..39, 60..87]}: attack primitives, benign suppressors, and encoding/syntax cues) across all 1,709 Holdout attacks. $\dagger$ Removing the 28d greybox/sketch buffer (\texttt{White-Box Only 100d}) slightly raises \texttt{Concept SHAP} mechanically while breaking null-boundary calibration (\textbf{Blank FPR}: 0.0\%$\to$75.8\%, \textbf{Prose FPR}: 3.3\%$\to$4.7\%). Panel (C) evaluates \textbf{WCP Multi-Site} (275 train $\to$ 268 unseen websites, 4,000 paired in-place requests) alongside \textbf{CVE Zero-Day} (499 disjoint CVEs, 5-class Macro-F1 and \texttt{C-Rec}/\texttt{JF-Rec}); \textbf{WCP Neut} audits false alerts on neutral \texttt{GET /x?k=1} when trained across the full 278-site WCP corpus (0.0\% for Global+Local vs.\ 100.0\% for Local-Only).",
+        r"\par\noindent\scriptsize Note: Full reference rows are shown in bold; \texttt{--} indicates HTTP-specific modules not applicable to bare payloads in Wild-GitHub. In Panel~(A), each row disables one native pipeline module at a time without retraining (\texttt{w/o Per-Field Screening \& Context Exoneration} uses single-pass \texttt{Predict2x} on payloads and request-level \texttt{HTTPMultiModel} on HTTP; \texttt{w/o Bounded Recursive Decoding} caps decoding via \texttt{MaxDecodeBytes=1} while retaining full raw-byte scanning). In Panel~(B), identical tree classifiers are trained from scratch on \texttt{wild\_train} (Wild-GitHub) and 275-site \texttt{WCP Multi-Site} train (evaluated on 268 unseen WCP sites and zero-shot on Evasion Suite).",
         r"\end{table*}",
     ])
     write_tex("tab6_ablation", "\n".join(lines))
